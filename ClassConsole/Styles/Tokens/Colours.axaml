@@ -1,0 +1,137 @@
+<!--
+    Material Design 3 colour roles: https://m3.material.io/styles/color/roles
+
+    These are M3's baseline scheme (seed #6750A4). To use a different seed colour, generate a scheme at
+    https://material-foundation.github.io/material-theme-builder/ and replace the hex values below,
+    keeping the keys the same.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+
+        <ResourceDictionary x:Key="Light">
+            <Color x:Key="PrimaryColor">#6750A4</Color>
+            <Color x:Key="OnPrimaryColor">#FFFFFF</Color>
+            <Color x:Key="PrimaryContainerColor">#EADDFF</Color>
+            <Color x:Key="OnPrimaryContainerColor">#21005D</Color>
+
+            <Color x:Key="SecondaryColor">#625B71</Color>
+            <Color x:Key="OnSecondaryColor">#FFFFFF</Color>
+            <Color x:Key="SecondaryContainerColor">#E8DEF8</Color>
+            <Color x:Key="OnSecondaryContainerColor">#1D192B</Color>
+
+            <Color x:Key="TertiaryColor">#7D5260</Color>
+            <Color x:Key="OnTertiaryColor">#FFFFFF</Color>
+            <Color x:Key="TertiaryContainerColor">#FFD8E4</Color>
+            <Color x:Key="OnTertiaryContainerColor">#31111D</Color>
+
+            <Color x:Key="ErrorColor">#B3261E</Color>
+            <Color x:Key="OnErrorColor">#FFFFFF</Color>
+            <Color x:Key="ErrorContainerColor">#F9DEDC</Color>
+            <Color x:Key="OnErrorContainerColor">#410E0B</Color>
+
+            <Color x:Key="SurfaceColor">#FEF7FF</Color>
+            <Color x:Key="OnSurfaceColor">#1D1B20</Color>
+            <Color x:Key="SurfaceVariantColor">#E7E0EC</Color>
+            <Color x:Key="OnSurfaceVariantColor">#49454F</Color>
+            <Color x:Key="SurfaceDimColor">#DED8E1</Color>
+            <Color x:Key="SurfaceBrightColor">#FEF7FF</Color>
+            <Color x:Key="SurfaceContainerLowestColor">#FFFFFF</Color>
+            <Color x:Key="SurfaceContainerLowColor">#F7F2FA</Color>
+            <Color x:Key="SurfaceContainerColor">#F3EDF7</Color>
+            <Color x:Key="SurfaceContainerHighColor">#ECE6F0</Color>
+            <Color x:Key="SurfaceContainerHighestColor">#E6E0E9</Color>
+
+            <Color x:Key="OutlineColor">#79747E</Color>
+            <Color x:Key="OutlineVariantColor">#CAC4D0</Color>
+
+            <Color x:Key="InverseSurfaceColor">#322F35</Color>
+            <Color x:Key="InverseOnSurfaceColor">#F5EFF7</Color>
+            <Color x:Key="InversePrimaryColor">#D0BCFF</Color>
+
+            <Color x:Key="ScrimColor">#000000</Color>
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Dark">
+            <Color x:Key="PrimaryColor">#D0BCFF</Color>
+            <Color x:Key="OnPrimaryColor">#381E72</Color>
+            <Color x:Key="PrimaryContainerColor">#4F378B</Color>
+            <Color x:Key="OnPrimaryContainerColor">#EADDFF</Color>
+
+            <Color x:Key="SecondaryColor">#CCC2DC</Color>
+            <Color x:Key="OnSecondaryColor">#332D41</Color>
+            <Color x:Key="SecondaryContainerColor">#4A4458</Color>
+            <Color x:Key="OnSecondaryContainerColor">#E8DEF8</Color>
+
+            <Color x:Key="TertiaryColor">#EFB8C8</Color>
+            <Color x:Key="OnTertiaryColor">#492532</Color>
+            <Color x:Key="TertiaryContainerColor">#633B48</Color>
+            <Color x:Key="OnTertiaryContainerColor">#FFD8E4</Color>
+
+            <Color x:Key="ErrorColor">#F2B8B5</Color>
+            <Color x:Key="OnErrorColor">#601410</Color>
+            <Color x:Key="ErrorContainerColor">#8C1D18</Color>
+            <Color x:Key="OnErrorContainerColor">#F9DEDC</Color>
+
+            <Color x:Key="SurfaceColor">#141218</Color>
+            <Color x:Key="OnSurfaceColor">#E6E0E9</Color>
+            <Color x:Key="SurfaceVariantColor">#49454F</Color>
+            <Color x:Key="OnSurfaceVariantColor">#CAC4D0</Color>
+            <Color x:Key="SurfaceDimColor">#141218</Color>
+            <Color x:Key="SurfaceBrightColor">#3B383E</Color>
+            <Color x:Key="SurfaceContainerLowestColor">#0F0D13</Color>
+            <Color x:Key="SurfaceContainerLowColor">#1D1B20</Color>
+            <Color x:Key="SurfaceContainerColor">#211F26</Color>
+            <Color x:Key="SurfaceContainerHighColor">#2B2930</Color>
+            <Color x:Key="SurfaceContainerHighestColor">#36343B</Color>
+
+            <Color x:Key="OutlineColor">#938F99</Color>
+            <Color x:Key="OutlineVariantColor">#49454F</Color>
+
+            <Color x:Key="InverseSurfaceColor">#E6E0E9</Color>
+            <Color x:Key="InverseOnSurfaceColor">#322F35</Color>
+            <Color x:Key="InversePrimaryColor">#6750A4</Color>
+
+            <Color x:Key="ScrimColor">#000000</Color>
+        </ResourceDictionary>
+
+    </ResourceDictionary.ThemeDictionaries>
+
+    <!-- One brush per colour role, following the light or dark colour above -->
+    <SolidColorBrush x:Key="PrimaryBrush" Color="{DynamicResource PrimaryColor}" />
+    <SolidColorBrush x:Key="OnPrimaryBrush" Color="{DynamicResource OnPrimaryColor}" />
+    <SolidColorBrush x:Key="PrimaryContainerBrush" Color="{DynamicResource PrimaryContainerColor}" />
+    <SolidColorBrush x:Key="OnPrimaryContainerBrush" Color="{DynamicResource OnPrimaryContainerColor}" />
+    <SolidColorBrush x:Key="SecondaryBrush" Color="{DynamicResource SecondaryColor}" />
+    <SolidColorBrush x:Key="OnSecondaryBrush" Color="{DynamicResource OnSecondaryColor}" />
+    <SolidColorBrush x:Key="SecondaryContainerBrush" Color="{DynamicResource SecondaryContainerColor}" />
+    <SolidColorBrush x:Key="OnSecondaryContainerBrush" Color="{DynamicResource OnSecondaryContainerColor}" />
+    <SolidColorBrush x:Key="TertiaryBrush" Color="{DynamicResource TertiaryColor}" />
+    <SolidColorBrush x:Key="OnTertiaryBrush" Color="{DynamicResource OnTertiaryColor}" />
+    <SolidColorBrush x:Key="TertiaryContainerBrush" Color="{DynamicResource TertiaryContainerColor}" />
+    <SolidColorBrush x:Key="OnTertiaryContainerBrush" Color="{DynamicResource OnTertiaryContainerColor}" />
+    <SolidColorBrush x:Key="ErrorBrush" Color="{DynamicResource ErrorColor}" />
+    <SolidColorBrush x:Key="OnErrorBrush" Color="{DynamicResource OnErrorColor}" />
+    <SolidColorBrush x:Key="ErrorContainerBrush" Color="{DynamicResource ErrorContainerColor}" />
+    <SolidColorBrush x:Key="OnErrorContainerBrush" Color="{DynamicResource OnErrorContainerColor}" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="{DynamicResource SurfaceColor}" />
+    <SolidColorBrush x:Key="OnSurfaceBrush" Color="{DynamicResource OnSurfaceColor}" />
+    <SolidColorBrush x:Key="SurfaceVariantBrush" Color="{DynamicResource SurfaceVariantColor}" />
+    <SolidColorBrush x:Key="OnSurfaceVariantBrush" Color="{DynamicResource OnSurfaceVariantColor}" />
+    <SolidColorBrush x:Key="SurfaceDimBrush" Color="{DynamicResource SurfaceDimColor}" />
+    <SolidColorBrush x:Key="SurfaceBrightBrush" Color="{DynamicResource SurfaceBrightColor}" />
+    <SolidColorBrush x:Key="SurfaceContainerLowestBrush" Color="{DynamicResource SurfaceContainerLowestColor}" />
+    <SolidColorBrush x:Key="SurfaceContainerLowBrush" Color="{DynamicResource SurfaceContainerLowColor}" />
+    <SolidColorBrush x:Key="SurfaceContainerBrush" Color="{DynamicResource SurfaceContainerColor}" />
+    <SolidColorBrush x:Key="SurfaceContainerHighBrush" Color="{DynamicResource SurfaceContainerHighColor}" />
+    <SolidColorBrush x:Key="SurfaceContainerHighestBrush" Color="{DynamicResource SurfaceContainerHighestColor}" />
+    <SolidColorBrush x:Key="OutlineBrush" Color="{DynamicResource OutlineColor}" />
+    <SolidColorBrush x:Key="OutlineVariantBrush" Color="{DynamicResource OutlineVariantColor}" />
+    <SolidColorBrush x:Key="InverseSurfaceBrush" Color="{DynamicResource InverseSurfaceColor}" />
+    <SolidColorBrush x:Key="InverseOnSurfaceBrush" Color="{DynamicResource InverseOnSurfaceColor}" />
+    <SolidColorBrush x:Key="InversePrimaryBrush" Color="{DynamicResource InversePrimaryColor}" />
+    <SolidColorBrush x:Key="ScrimBrush" Color="{DynamicResource ScrimColor}" />
+
+    <!-- Not an M3 role: the colour behind a text field's floating label. Override it where a field sits on something other than Surface. -->
+    <SolidColorBrush x:Key="TextFieldLabelBackgroundBrush" Color="{DynamicResource SurfaceColor}" />
+</ResourceDictionary>

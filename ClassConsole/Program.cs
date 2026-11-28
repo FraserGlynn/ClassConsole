@@ -1,0 +1,60 @@
+﻿using Avalonia;
+using Serilog;
+using System;
+using System.IO;
+
+namespace ClassConsole
+{
+    public sealed class Program
+    {
+        // Avalonia isn't ready until AppMain runs, so nothing here should touch Avalonia apart from building the app.
+        [STAThread]
+        public static void Main(string[] args)
+        {
+            ConfigureLogging();
+            Log.Information("ClassConsole starting");
+
+            try
+            {
+                BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+            }
+            catch (Exception ex)
+            {
+                Log.Fatal(ex, "ClassConsole closed because of an unhandled error");
+                throw;
+            }
+            finally
+            {
+                Log.Information("ClassConsole closing");
+                Log.CloseAndFlush();
+            }
+        }
+
+        // Also used by the XAML previewer in Visual Studio and Rider, so don't remove it.
+        public static AppBuilder BuildAvaloniaApp()
+        {
+            return AppBuilder.Configure<App>()
+                .UsePlatformDetect()
+#if DEBUG
+                .WithDeveloperTools()
+#endif
+                .LogToTrace();
+        }
+
+        private static void ConfigureLogging()
+        {
+            Log.Logger = new LoggerConfiguration()
+#if DEBUG
+                .MinimumLevel.Debug()
+#else
+                .MinimumLevel.Information()
+#endif
+                .WriteTo.File(
+                    Path.Combine(ApplicationPaths.LogsFolder, "ClassConsole-.log"),
+                    rollingInterval: RollingInterval.Day,
+                    retainedFileCountLimit: 14,
+                    outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {SourceContext}: {Message:lj}{NewLine}{Exception}")
+                .CreateLogger();
+        }
+    }
+}

@@ -1,0 +1,21 @@
+# Build output
+bin/
+obj/
+
+# IDEs
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+
+# Rider / ReSharper
+_ReSharper*/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log
