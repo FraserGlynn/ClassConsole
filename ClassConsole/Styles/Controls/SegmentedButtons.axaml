@@ -1,0 +1,83 @@
+<!--
+    M3 segmented button: https://m3.material.io/components/segmented-buttons/specs
+    Each segment is a RadioButton sharing a GroupName. Give the first and last segments the First and Last classes for the rounded ends.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ControlTheme x:Key="SegmentedButton" TargetType="RadioButton">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="MinWidth" Value="48" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Name="PART_Container"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}" />
+                    <Border Name="PART_StateLayer"
+                            Background="{TemplateBinding Foreground}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Opacity="0"
+                            IsHitTestVisible="False" />
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="8"
+                                Margin="{TemplateBinding Padding}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center">
+                        <PathIcon Name="PART_Check"
+                                  Data="{StaticResource CheckIcon}"
+                                  Width="18" Height="18"
+                                  Foreground="{TemplateBinding Foreground}"
+                                  IsVisible="False" />
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          VerticalAlignment="Center" />
+                    </StackPanel>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^.First">
+            <Setter Property="CornerRadius" Value="20,0,0,20" />
+        </Style>
+        <Style Selector="^.Last">
+            <Setter Property="CornerRadius" Value="0,20,20,0" />
+        </Style>
+        <!-- Segments share their outline with the one before -->
+        <Style Selector="^:not(.First)">
+            <Setter Property="Margin" Value="-1,0,0,0" />
+        </Style>
+
+        <Style Selector="^:checked">
+            <Setter Property="Background" Value="{DynamicResource SecondaryContainerBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource OnSecondaryContainerBrush}" />
+        </Style>
+        <Style Selector="^:checked /template/ PathIcon#PART_Check">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <Style Selector="^:pointerover /template/ Border#PART_StateLayer">
+            <Setter Property="Opacity" Value="{StaticResource StateHoverOpacity}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_StateLayer">
+            <Setter Property="Opacity" Value="{StaticResource StateFocusOpacity}" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#PART_StateLayer">
+            <Setter Property="Opacity" Value="{StaticResource StatePressedOpacity}" />
+        </Style>
+    </ControlTheme>
+
+</ResourceDictionary>

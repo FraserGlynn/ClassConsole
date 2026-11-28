@@ -929,6 +929,17 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Google won't let the service account use these scopes:
+        ///{0}
+        ///In the Google Admin console, add them to the service account's domain-wide delegation (the setup guide explains how). Changes can take a few minutes to start working..
+        /// </summary>
+        public static string GoogleError_ScopesNotGranted {
+            get {
+                return ResourceManager.GetString("GoogleError_ScopesNotGranted", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to ClassConsole uses a Google service account to see every classroom in your organisation. Set one up using the setup guide, then add its key file in settings..
         /// </summary>
         public static string MainWindow_ConnectBody {
@@ -1190,11 +1201,38 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to That isn't a private key. It should start with -----BEGIN PRIVATE KEY-----..
+        /// </summary>
+        public static string Settings_Error_PrivateKeyInvalid {
+            get {
+                return ResourceManager.GetString("Settings_Error_PrivateKeyInvalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Enter the service account's full email address. It ends in .iam.gserviceaccount.com..
+        /// </summary>
+        public static string Settings_Error_ServiceAccountEmailInvalid {
+            get {
+                return ResourceManager.GetString("Settings_Error_ServiceAccountEmailInvalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Choose a service account key file.
         /// </summary>
         public static string Settings_KeyFileDialogTitle {
             get {
                 return ResourceManager.GetString("Settings_KeyFileDialogTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Key file.
+        /// </summary>
+        public static string Settings_KeyFileMode {
+            get {
+                return ResourceManager.GetString("Settings_KeyFileMode", resourceCulture);
             }
         }
 
@@ -1208,6 +1246,15 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Enter manually.
+        /// </summary>
+        public static string Settings_ManualMode {
+            get {
+                return ResourceManager.GetString("Settings_ManualMode", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to No key file chosen yet.
         /// </summary>
         public static string Settings_NoKeyFile {
@@ -1217,11 +1264,47 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Private key.
+        /// </summary>
+        public static string Settings_PrivateKey {
+            get {
+                return ResourceManager.GetString("Settings_PrivateKey", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Paste the private key, or the whole JSON key file to fill in both..
+        /// </summary>
+        public static string Settings_PrivateKeyHelp {
+            get {
+                return ResourceManager.GetString("Settings_PrivateKeyHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A key is saved. Paste a new one to replace it..
+        /// </summary>
+        public static string Settings_PrivateKeySaved {
+            get {
+                return ResourceManager.GetString("Settings_PrivateKeySaved", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Service account: {0}.
         /// </summary>
         public static string Settings_ServiceAccount {
             get {
                 return ResourceManager.GetString("Settings_ServiceAccount", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Service account email.
+        /// </summary>
+        public static string Settings_ServiceAccountEmail {
+            get {
+                return ResourceManager.GetString("Settings_ServiceAccountEmail", resourceCulture);
             }
         }
 

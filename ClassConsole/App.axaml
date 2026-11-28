@@ -21,6 +21,7 @@
                 <ResourceInclude Source="/Styles/Controls/Chips.axaml" />
                 <ResourceInclude Source="/Styles/Controls/Menus.axaml" />
                 <ResourceInclude Source="/Styles/Controls/CheckBoxes.axaml" />
+                <ResourceInclude Source="/Styles/Controls/SegmentedButtons.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

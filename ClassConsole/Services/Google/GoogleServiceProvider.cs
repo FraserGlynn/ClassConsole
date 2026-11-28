@@ -76,7 +76,7 @@ namespace ClassConsole.Services.Google
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    classroomProblem = GoogleErrors.ToClassConsoleException(ex, adminEmail).Message;
+                    classroomProblem = GoogleErrors.ToClassConsoleException(ex, adminEmail, GoogleScopes.Classroom).Message;
                 }
             }
 
@@ -90,7 +90,7 @@ namespace ClassConsole.Services.Google
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    directoryProblem = GoogleErrors.ToClassConsoleException(ex, adminEmail).Message;
+                    directoryProblem = GoogleErrors.ToClassConsoleException(ex, adminEmail, GoogleScopes.Directory).Message;
                 }
             }
 

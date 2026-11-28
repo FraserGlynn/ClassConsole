@@ -52,7 +52,7 @@ namespace ClassConsole.Services.Google
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail);
+                throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail, GoogleScopes.Classroom);
             }
         }
 
@@ -73,7 +73,7 @@ namespace ClassConsole.Services.Google
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail);
+                throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail, GoogleScopes.Classroom);
             }
         }
 
@@ -125,7 +125,7 @@ namespace ClassConsole.Services.Google
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail);
+                throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail, GoogleScopes.Classroom);
             }
         }
 
@@ -141,7 +141,7 @@ namespace ClassConsole.Services.Google
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail);
+                throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail, GoogleScopes.Classroom);
             }
         }
 

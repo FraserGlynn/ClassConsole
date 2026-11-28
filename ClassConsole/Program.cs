@@ -53,6 +53,8 @@ namespace ClassConsole
                     Path.Combine(ApplicationPaths.LogsFolder, "ClassConsole-.log"),
                     rollingInterval: RollingInterval.Day,
                     retainedFileCountLimit: 14,
+                    // Lets a second copy of the app log to the same file rather than losing everything
+                    shared: true,
                     outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {SourceContext}: {Message:lj}{NewLine}{Exception}")
                 .CreateLogger();
         }

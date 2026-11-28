@@ -349,6 +349,11 @@
   <data name="GoogleError_PermissionDenied" xml:space="preserve">
     <value>{0} doesn't have permission to do this. ClassConsole needs to act as a Google Workspace admin.</value>
   </data>
+  <data name="GoogleError_ScopesNotGranted" xml:space="preserve">
+    <value>Google won't let the service account use these scopes:
+{0}
+In the Google Admin console, add them to the service account's domain-wide delegation (the setup guide explains how). Changes can take a few minutes to start working.</value>
+  </data>
   <data name="MainWindow_ConnectBody" xml:space="preserve">
     <value>ClassConsole uses a Google service account to see every classroom in your organisation. Set one up using the setup guide, then add its key file in settings.</value>
   </data>
@@ -436,17 +441,41 @@
   <data name="Settings_Error_KeyFileUnreadable" xml:space="preserve">
     <value>That file isn't a service account key. Choose the JSON key file you downloaded for the service account in Google Cloud.</value>
   </data>
+  <data name="Settings_Error_PrivateKeyInvalid" xml:space="preserve">
+    <value>That isn't a private key. It should start with -----BEGIN PRIVATE KEY-----.</value>
+  </data>
+  <data name="Settings_Error_ServiceAccountEmailInvalid" xml:space="preserve">
+    <value>Enter the service account's full email address. It ends in .iam.gserviceaccount.com.</value>
+  </data>
   <data name="Settings_KeyFileDialogTitle" xml:space="preserve">
     <value>Choose a service account key file</value>
+  </data>
+  <data name="Settings_KeyFileMode" xml:space="preserve">
+    <value>Key file</value>
   </data>
   <data name="Settings_KeyFileType" xml:space="preserve">
     <value>Service account key</value>
   </data>
+  <data name="Settings_ManualMode" xml:space="preserve">
+    <value>Enter manually</value>
+  </data>
   <data name="Settings_NoKeyFile" xml:space="preserve">
     <value>No key file chosen yet</value>
   </data>
+  <data name="Settings_PrivateKey" xml:space="preserve">
+    <value>Private key</value>
+  </data>
+  <data name="Settings_PrivateKeyHelp" xml:space="preserve">
+    <value>Paste the private key, or the whole JSON key file to fill in both.</value>
+  </data>
+  <data name="Settings_PrivateKeySaved" xml:space="preserve">
+    <value>A key is saved. Paste a new one to replace it.</value>
+  </data>
   <data name="Settings_ServiceAccount" xml:space="preserve">
     <value>Service account: {0}</value>
+  </data>
+  <data name="Settings_ServiceAccountEmail" xml:space="preserve">
+    <value>Service account email</value>
   </data>
   <data name="Settings_TestConnection" xml:space="preserve">
     <value>Test connection</value>

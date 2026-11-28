@@ -449,6 +449,7 @@ namespace ClassConsole.ViewModels
                         catch (ClassConsoleException ex)
                         {
                             _logger.Warning(ex, "Couldn't load details for classroom {ClassroomId}", row.Classroom.Id);
+                            row.DetailsFailed();
                         }
                     }, cancellationToken);
                 }

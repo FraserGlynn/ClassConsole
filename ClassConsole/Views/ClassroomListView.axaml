@@ -105,9 +105,45 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn x:DataType="vm:ClassroomListItemViewModel" Header="{x:Static resources:Strings.Column_Owner}" Binding="{Binding Owner}" Width="1.5*" MinWidth="180" CanUserSort="False" />
-                        <DataGridTextColumn x:DataType="vm:ClassroomListItemViewModel" Header="{x:Static resources:Strings.Column_Teachers}" Binding="{Binding Teachers}" Width="104" CanUserSort="False" />
-                        <DataGridTextColumn x:DataType="vm:ClassroomListItemViewModel" Header="{x:Static resources:Strings.Column_Students}" Binding="{Binding Students}" Width="104" CanUserSort="False" />
+                        <DataGridTemplateColumn Header="{x:Static resources:Strings.Column_Owner}" Width="1.5*" MinWidth="180" CanUserSort="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="vm:ClassroomListItemViewModel">
+                                    <Panel Margin="12,0">
+                                        <TextBlock VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Text="{Binding Owner}"
+                                                   ToolTip.Tip="{Binding Owner}" />
+                                        <Border Classes="Skeleton" Width="140" IsVisible="{Binding IsLoadingDetails}" />
+                                    </Panel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="{x:Static resources:Strings.Column_Teachers}" Width="104" CanUserSort="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="vm:ClassroomListItemViewModel">
+                                    <Panel Margin="12,0">
+                                        <TextBlock VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Text="{Binding Teachers}"
+                                                   ToolTip.Tip="{Binding Teachers}" />
+                                        <Border Classes="Skeleton" Width="24" IsVisible="{Binding IsLoadingDetails}" />
+                                    </Panel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="{x:Static resources:Strings.Column_Students}" Width="104" CanUserSort="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="vm:ClassroomListItemViewModel">
+                                    <Panel Margin="12,0">
+                                        <TextBlock VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Text="{Binding Students}"
+                                                   ToolTip.Tip="{Binding Students}" />
+                                        <Border Classes="Skeleton" Width="24" IsVisible="{Binding IsLoadingDetails}" />
+                                    </Panel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                         <DataGridTextColumn x:DataType="vm:ClassroomListItemViewModel" Header="{x:Static resources:Strings.Column_Created}" Binding="{Binding Created}" Width="116" SortMemberPath="CreatedOn" />
                         <DataGridTextColumn x:DataType="vm:ClassroomListItemViewModel" Header="{x:Static resources:Strings.Column_Updated}" Binding="{Binding Updated}" Width="116" SortMemberPath="UpdatedOn" />
                     </DataGrid.Columns>
