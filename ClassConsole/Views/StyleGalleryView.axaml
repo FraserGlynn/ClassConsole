@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="using:ClassConsole.Controls"
              mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="1600"
              x:Class="ClassConsole.Views.StyleGalleryView">
 
@@ -168,10 +169,50 @@
             </Border>
 
             <Border Classes="Card">
+                <StackPanel Spacing="16">
+                    <TextBlock Classes="TitleMedium SectionTitle" Text="Search, chips and menus" />
+                    <WrapPanel ItemSpacing="12" LineSpacing="12">
+                        <TextBox Theme="{StaticResource SearchField}" Width="400" PlaceholderText="Search names and sections">
+                            <TextBox.InnerLeftContent>
+                                <PathIcon Data="{StaticResource SearchIcon}" />
+                            </TextBox.InnerLeftContent>
+                        </TextBox>
+                        <controls:DropdownField Width="280" Label="States" Content="Active, Archived" />
+                        <controls:DropdownField Width="280" Label="Open" Content="Active" IsChecked="True" />
+                    </WrapPanel>
+                    <WrapPanel ItemSpacing="8" LineSpacing="8">
+                        <Border Classes="InputChip">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="Name contains &quot;maths&quot;" />
+                                <Button Theme="{StaticResource ChipRemoveButton}">
+                                    <PathIcon Data="{StaticResource CloseIcon}" Width="18" Height="18" />
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </WrapPanel>
+                    <!-- Drawn in place here rather than in a popup -->
+                    <Border Classes="MenuSurface" HorizontalAlignment="Left" Margin="0">
+                        <StackPanel>
+                            <Button Theme="{StaticResource MenuItemButton}" Content="Name contains &quot;maths&quot;" />
+                            <ToggleButton Theme="{StaticResource MenuSelectableItem}" IsChecked="True">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <PathIcon Data="{StaticResource CheckIcon}" Width="18" Height="18" />
+                                    <TextBlock Text="Active" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ToggleButton>
+                            <ToggleButton Theme="{StaticResource MenuSelectableItem}" Content="Archived" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="Card">
                 <StackPanel>
                     <TextBlock Classes="TitleMedium SectionTitle" Text="Icons" />
                     <WrapPanel ItemSpacing="16" LineSpacing="16">
                         <PathIcon Data="{StaticResource AddIcon}" ToolTip.Tip="Add" />
+                        <PathIcon Data="{StaticResource ArrowDropDownIcon}" ToolTip.Tip="Arrow drop down" />
+                        <PathIcon Data="{StaticResource CheckIcon}" ToolTip.Tip="Check" />
                         <PathIcon Data="{StaticResource ArchiveIcon}" ToolTip.Tip="Archive" />
                         <PathIcon Data="{StaticResource CloseIcon}" ToolTip.Tip="Close" />
                         <PathIcon Data="{StaticResource DeleteIcon}" ToolTip.Tip="Delete" />

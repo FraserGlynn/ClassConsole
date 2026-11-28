@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:ClassConsole.ViewModels"
         xmlns:views="using:ClassConsole.Views"
+        xmlns:filtering="using:ClassConsole.Views.Filtering"
         xmlns:resources="using:ClassConsole.Resources"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -75,9 +76,10 @@
                             Command="{Binding OpenSettingsCommand}" />
                 </StackPanel>
 
-                <Panel IsVisible="{Binding ShowClassroomList}">
+                <DockPanel IsVisible="{Binding ShowClassroomList}">
+                    <filtering:ClassroomFilterBarView DockPanel.Dock="Top" DataContext="{Binding FilterBar}" />
                     <views:ClassroomListView DataContext="{Binding ClassroomList}" />
-                </Panel>
+                </DockPanel>
 
                 <views:StyleGalleryView IsVisible="{Binding IsStyleGalleryOpen}" />
             </Panel>

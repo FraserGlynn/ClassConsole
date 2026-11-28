@@ -1,0 +1,108 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="using:ClassConsole.Controls"
+             xmlns:resources="using:ClassConsole.Resources"
+             xmlns:vm="using:ClassConsole.ViewModels.Filtering"
+             mc:Ignorable="d" d:DesignWidth="1200"
+             x:Class="ClassConsole.Views.Filtering.ClassroomFilterBarView"
+             x:DataType="vm:ClassroomFilterBarViewModel">
+
+    <!-- The top margin leaves room for the States field's label -->
+    <StackPanel Margin="16,8,16,12" Spacing="12">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+            <Panel>
+                <TextBox Name="SearchBox"
+                         Theme="{StaticResource SearchField}"
+                         Width="400"
+                         PlaceholderText="{x:Static resources:Strings.FilterBar_SearchPlaceholder}"
+                         Text="{Binding SearchText}">
+                    <TextBox.InnerLeftContent>
+                        <PathIcon Data="{StaticResource SearchIcon}" />
+                    </TextBox.InnerLeftContent>
+                    <TextBox.KeyBindings>
+                        <KeyBinding Gesture="Enter" Command="{Binding AddFirstSuggestionCommand}" />
+                    </TextBox.KeyBindings>
+                </TextBox>
+
+                <!-- Turns what's been typed into a filter chip -->
+                <Popup PlacementTarget="{Binding #SearchBox}"
+                       Placement="BottomEdgeAlignedLeft"
+                       IsLightDismissEnabled="True"
+                       IsOpen="{Binding IsSuggestionsOpen, Mode=TwoWay}">
+                    <Border Classes="MenuSurface">
+                        <ItemsControl ItemsSource="{Binding Suggestions}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:FilterSuggestionViewModel">
+                                    <Button Theme="{StaticResource MenuItemButton}"
+                                            Content="{Binding Text}"
+                                            Command="{Binding AddCommand}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </Popup>
+            </Panel>
+
+            <Panel>
+                <controls:DropdownField Name="StatesField"
+                                        Width="280"
+                                        Label="{x:Static resources:Strings.FilterBar_States}"
+                                        Content="{Binding StatesText}"
+                                        IsChecked="{Binding IsStateMenuOpen, Mode=TwoWay}" />
+
+                <Popup PlacementTarget="{Binding #StatesField}"
+                       Placement="BottomEdgeAlignedLeft"
+                       IsLightDismissEnabled="True"
+                       IsOpen="{Binding IsStateMenuOpen, Mode=TwoWay}">
+                    <Border Classes="MenuSurface" Width="{Binding #StatesField.Bounds.Width}">
+                        <ItemsControl ItemsSource="{Binding StateOptions}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:StateOptionViewModel">
+                                    <ToggleButton Theme="{StaticResource MenuSelectableItem}"
+                                                  IsChecked="{Binding IsSelected}">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <PathIcon Data="{StaticResource CheckIcon}"
+                                                      Width="18" Height="18"
+                                                      IsVisible="{Binding IsSelected}" />
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </ToggleButton>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </Popup>
+            </Panel>
+
+            <Button Theme="{StaticResource TextButton}"
+                    VerticalAlignment="Center"
+                    IsVisible="{Binding HasChips}"
+                    Content="{x:Static resources:Strings.FilterBar_ClearFilters}"
+                    Command="{Binding ClearFiltersCommand}" />
+        </StackPanel>
+
+        <ItemsControl ItemsSource="{Binding Chips}" IsVisible="{Binding HasChips}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:FilterChipViewModel">
+                    <Border Classes="InputChip">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding Text}" />
+                            <Button Theme="{StaticResource ChipRemoveButton}"
+                                    Command="{Binding RemoveCommand}"
+                                    ToolTip.Tip="{x:Static resources:Strings.FilterBar_RemoveFilter}">
+                                <PathIcon Data="{StaticResource CloseIcon}" Width="18" Height="18" />
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

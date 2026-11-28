@@ -27,9 +27,9 @@ namespace ClassConsole.Stores
         /// <summary>
         /// If loading fails or is cancelled, the classrooms already loaded are kept.
         /// </summary>
-        public async Task LoadAsync(IReadOnlyList<ClassroomState> states, IProgress<int>? progress, CancellationToken cancellationToken)
+        public async Task LoadAsync(ClassroomQuery query, IProgress<int>? progress, CancellationToken cancellationToken)
         {
-            List<ClassroomModel> classrooms = await _classroomInteraction.ListClassroomsAsync(states, progress, cancellationToken);
+            List<ClassroomModel> classrooms = await _classroomInteraction.ListClassroomsAsync(query, progress, cancellationToken);
 
             _classrooms = classrooms;
             HasLoaded = true;

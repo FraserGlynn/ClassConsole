@@ -15,7 +15,7 @@ namespace ClassConsole.Services.Google
 
         event EventHandler? ConnectionChanged;
 
-        Task<List<ClassroomModel>> ListClassroomsAsync(IReadOnlyList<ClassroomState> states, IProgress<int>? progress, CancellationToken cancellationToken);
+        Task<List<ClassroomModel>> ListClassroomsAsync(ClassroomQuery query, IProgress<int>? progress, CancellationToken cancellationToken);
 
         /// <summary>
         /// Fills in the owner's email and the teacher and student counts.

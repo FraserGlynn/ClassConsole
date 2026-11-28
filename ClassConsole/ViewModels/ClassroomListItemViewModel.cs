@@ -10,9 +10,13 @@ namespace ClassConsole.ViewModels
 
         public string Name => Classroom.Name;
         public string Section => Classroom.Section;
-        public string State => GetStateName(Classroom.State);
+        public string State => ClassroomStateNames.GetName(Classroom.State);
         public string Created => FormatDate(Classroom.CreatedOn);
         public string Updated => FormatDate(Classroom.UpdatedOn);
+
+        // So the date columns sort by date rather than by the text shown
+        public DateTimeOffset? CreatedOn => Classroom.CreatedOn;
+        public DateTimeOffset? UpdatedOn => Classroom.UpdatedOn;
 
         public string Owner
         {
@@ -51,25 +55,6 @@ namespace ClassConsole.ViewModels
 
             // Uses the computer's own date format, e.g. 28/11/2026 in the UK
             return date.Value.LocalDateTime.ToString("d");
-        }
-
-        private static string GetStateName(ClassroomState state)
-        {
-            switch (state)
-            {
-                case ClassroomState.Active:
-                    return Strings.ClassroomState_Active;
-                case ClassroomState.Archived:
-                    return Strings.ClassroomState_Archived;
-                case ClassroomState.Provisioned:
-                    return Strings.ClassroomState_Provisioned;
-                case ClassroomState.Declined:
-                    return Strings.ClassroomState_Declined;
-                case ClassroomState.Suspended:
-                    return Strings.ClassroomState_Suspended;
-                default:
-                    return Strings.ClassroomState_Unknown;
-            }
         }
     }
 }

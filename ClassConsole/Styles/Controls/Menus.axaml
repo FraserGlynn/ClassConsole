@@ -1,0 +1,24 @@
+<!-- M3 vertical menus: https://m3.material.io/components/menus/specs -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ControlTheme x:Key="MenuItemButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+        <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}" />
+        <Setter Property="CornerRadius" Value="{StaticResource CornerExtraSmall}" />
+        <Setter Property="MinHeight" Value="48" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="FontWeight" Value="Regular" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </ControlTheme>
+
+    <!-- A menu item that can be selected, e.g. in the state menu. Put a check mark in the content for when it's selected. -->
+    <ControlTheme x:Key="MenuSelectableItem" TargetType="ToggleButton" BasedOn="{StaticResource MenuItemButton}">
+        <Style Selector="^:checked">
+            <Setter Property="Background" Value="{DynamicResource TertiaryContainerBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource OnTertiaryContainerBrush}" />
+            <Setter Property="CornerRadius" Value="{StaticResource CornerMedium}" />
+        </Style>
+    </ControlTheme>
+
+</ResourceDictionary>

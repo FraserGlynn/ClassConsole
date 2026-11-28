@@ -8,126 +8,146 @@
              x:Class="ClassConsole.Views.ClassroomListView"
              x:DataType="vm:ClassroomListViewModel">
 
-    <DockPanel>
-        <!-- Paging footer -->
-        <Border DockPanel.Dock="Bottom"
-                BorderThickness="0,1,0,0"
+    <Panel>
+        <!-- The table, with a thin border and its paging footer inside, like M3's examples -->
+        <Border IsVisible="{Binding ShowClassrooms}"
+                Margin="16,0,16,16"
+                BorderThickness="1"
                 BorderBrush="{DynamicResource OutlineVariantBrush}"
-                IsVisible="{Binding ShowClassrooms}">
-            <StackPanel Orientation="Horizontal"
-                        HorizontalAlignment="Right"
-                        Spacing="8"
-                        Margin="16,8">
-                <TextBlock Classes="BodySmall"
-                           VerticalAlignment="Center"
-                           Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                           Text="{x:Static resources:Strings.Paging_RowsPerPage}" />
-                <ComboBox ItemsSource="{Binding PageSizeOptions}"
-                          SelectedItem="{Binding PageSize}"
-                          MinWidth="80"
-                          VerticalAlignment="Center" />
-                <TextBlock Classes="BodySmall"
-                           VerticalAlignment="Center"
-                           Margin="24,0"
-                           MinWidth="120"
-                           TextAlignment="Right"
-                           Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                           Text="{Binding PageSummary}" />
-                <Button Theme="{StaticResource IconButton}"
-                        Command="{Binding FirstPageCommand}"
-                        ToolTip.Tip="{x:Static resources:Strings.Paging_FirstPage}">
-                    <PathIcon Data="{StaticResource FirstPageIcon}" />
-                </Button>
-                <Button Theme="{StaticResource IconButton}"
-                        Command="{Binding PreviousPageCommand}"
-                        ToolTip.Tip="{x:Static resources:Strings.Paging_PreviousPage}">
-                    <PathIcon Data="{StaticResource ChevronLeftIcon}" />
-                </Button>
-                <Button Theme="{StaticResource IconButton}"
-                        Command="{Binding NextPageCommand}"
-                        ToolTip.Tip="{x:Static resources:Strings.Paging_NextPage}">
-                    <PathIcon Data="{StaticResource ChevronRightIcon}" />
-                </Button>
-                <Button Theme="{StaticResource IconButton}"
-                        Command="{Binding LastPageCommand}"
-                        ToolTip.Tip="{x:Static resources:Strings.Paging_LastPage}">
-                    <PathIcon Data="{StaticResource LastPageIcon}" />
-                </Button>
-            </StackPanel>
+                CornerRadius="{StaticResource CornerMedium}"
+                ClipToBounds="True">
+            <DockPanel>
+                <!-- Paging footer -->
+                <Border DockPanel.Dock="Bottom"
+                        BorderThickness="0,1,0,0"
+                        BorderBrush="{DynamicResource OutlineVariantBrush}">
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Right"
+                                Spacing="8"
+                                Margin="16,8">
+                        <TextBlock Classes="BodySmall"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                   Text="{x:Static resources:Strings.Paging_RowsPerPage}" />
+                        <ComboBox ItemsSource="{Binding PageSizeOptions}"
+                                  SelectedItem="{Binding PageSize}"
+                                  MinWidth="80"
+                                  VerticalAlignment="Center" />
+                        <TextBlock Classes="BodySmall"
+                                   VerticalAlignment="Center"
+                                   Margin="24,0"
+                                   MinWidth="120"
+                                   TextAlignment="Right"
+                                   Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                   Text="{Binding PageSummary}" />
+                        <Button Theme="{StaticResource IconButton}"
+                                Command="{Binding FirstPageCommand}"
+                                ToolTip.Tip="{x:Static resources:Strings.Paging_FirstPage}">
+                            <PathIcon Data="{StaticResource FirstPageIcon}" />
+                        </Button>
+                        <Button Theme="{StaticResource IconButton}"
+                                Command="{Binding PreviousPageCommand}"
+                                ToolTip.Tip="{x:Static resources:Strings.Paging_PreviousPage}">
+                            <PathIcon Data="{StaticResource ChevronLeftIcon}" />
+                        </Button>
+                        <Button Theme="{StaticResource IconButton}"
+                                Command="{Binding NextPageCommand}"
+                                ToolTip.Tip="{x:Static resources:Strings.Paging_NextPage}">
+                            <PathIcon Data="{StaticResource ChevronRightIcon}" />
+                        </Button>
+                        <Button Theme="{StaticResource IconButton}"
+                                Command="{Binding LastPageCommand}"
+                                ToolTip.Tip="{x:Static resources:Strings.Paging_LastPage}">
+                            <PathIcon Data="{StaticResource LastPageIcon}" />
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <DataGrid ItemsSource="{Binding Rows}"
+                          IsReadOnly="True"
+                          CanUserSortColumns="True"
+                          CanUserReorderColumns="False"
+                          SelectionMode="Single">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn x:DataType="vm:ClassroomListItemViewModel" Header="{x:Static resources:Strings.Column_Name}" Binding="{Binding Name}" Width="2*" MinWidth="200" />
+                        <DataGridTextColumn x:DataType="vm:ClassroomListItemViewModel" Header="{x:Static resources:Strings.Column_Section}" Binding="{Binding Section}" Width="*" MinWidth="100" />
+                        <DataGridTextColumn x:DataType="vm:ClassroomListItemViewModel" Header="{x:Static resources:Strings.Column_State}" Binding="{Binding State}" Width="110" />
+                        <DataGridTextColumn x:DataType="vm:ClassroomListItemViewModel" Header="{x:Static resources:Strings.Column_Owner}" Binding="{Binding Owner}" Width="1.5*" MinWidth="160" CanUserSort="False" />
+                        <DataGridTextColumn x:DataType="vm:ClassroomListItemViewModel" Header="{x:Static resources:Strings.Column_Teachers}" Binding="{Binding Teachers}" Width="120" CanUserSort="False" />
+                        <DataGridTextColumn x:DataType="vm:ClassroomListItemViewModel" Header="{x:Static resources:Strings.Column_Students}" Binding="{Binding Students}" Width="120" CanUserSort="False" />
+                        <DataGridTextColumn x:DataType="vm:ClassroomListItemViewModel" Header="{x:Static resources:Strings.Column_Created}" Binding="{Binding Created}" Width="130" SortMemberPath="CreatedOn" />
+                        <DataGridTextColumn x:DataType="vm:ClassroomListItemViewModel" Header="{x:Static resources:Strings.Column_Updated}" Binding="{Binding Updated}" Width="130" SortMemberPath="UpdatedOn" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
         </Border>
 
-        <Panel>
-            <DataGrid ItemsSource="{Binding PageRows}"
-                      IsVisible="{Binding ShowClassrooms}"
-                      IsReadOnly="True"
-                      CanUserSortColumns="False"
-                      CanUserReorderColumns="False"
-                      SelectionMode="Single">
-                <DataGrid.Columns>
-                    <DataGridTextColumn x:DataType="vm:ClassroomListItemViewModel" Header="{x:Static resources:Strings.Column_Name}" Binding="{Binding Name}" Width="2*" MinWidth="200" />
-                    <DataGridTextColumn x:DataType="vm:ClassroomListItemViewModel" Header="{x:Static resources:Strings.Column_Section}" Binding="{Binding Section}" Width="*" MinWidth="100" />
-                    <DataGridTextColumn x:DataType="vm:ClassroomListItemViewModel" Header="{x:Static resources:Strings.Column_State}" Binding="{Binding State}" Width="110" />
-                    <DataGridTextColumn x:DataType="vm:ClassroomListItemViewModel" Header="{x:Static resources:Strings.Column_Owner}" Binding="{Binding Owner}" Width="1.5*" MinWidth="160" />
-                    <DataGridTextColumn x:DataType="vm:ClassroomListItemViewModel" Header="{x:Static resources:Strings.Column_Teachers}" Binding="{Binding Teachers}" Width="120" />
-                    <DataGridTextColumn x:DataType="vm:ClassroomListItemViewModel" Header="{x:Static resources:Strings.Column_Students}" Binding="{Binding Students}" Width="120" />
-                    <DataGridTextColumn x:DataType="vm:ClassroomListItemViewModel" Header="{x:Static resources:Strings.Column_Created}" Binding="{Binding Created}" Width="130" />
-                    <DataGridTextColumn x:DataType="vm:ClassroomListItemViewModel" Header="{x:Static resources:Strings.Column_Updated}" Binding="{Binding Updated}" Width="130" />
-                </DataGrid.Columns>
-            </DataGrid>
+        <!-- Loading -->
+        <StackPanel IsVisible="{Binding IsLoading}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="16"
+                    Width="320">
+            <ProgressBar IsIndeterminate="True" />
+            <TextBlock Classes="BodyLarge"
+                       HorizontalAlignment="Center"
+                       Text="{Binding LoadingText}" />
+            <Button Theme="{StaticResource TextButton}"
+                    HorizontalAlignment="Center"
+                    Content="{x:Static resources:Strings.ClassroomList_Cancel}"
+                    Command="{Binding CancelLoadCommand}" />
+        </StackPanel>
 
-            <!-- Loading -->
-            <StackPanel IsVisible="{Binding IsLoading}"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Spacing="16"
-                        Width="320">
-                <ProgressBar IsIndeterminate="True" />
-                <TextBlock Classes="BodyLarge"
-                           HorizontalAlignment="Center"
-                           Text="{Binding LoadingText}" />
-                <Button Theme="{StaticResource TextButton}"
-                        HorizontalAlignment="Center"
-                        Content="{x:Static resources:Strings.ClassroomList_Cancel}"
-                        Command="{Binding CancelLoadCommand}" />
-            </StackPanel>
+        <!-- Couldn't load -->
+        <StackPanel IsVisible="{Binding ShowError}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="12"
+                    MaxWidth="520">
+            <PathIcon Data="{StaticResource ErrorIcon}"
+                      Width="40" Height="40"
+                      Foreground="{DynamicResource ErrorBrush}" />
+            <TextBlock Classes="HeadlineSmall"
+                       HorizontalAlignment="Center"
+                       Text="{x:Static resources:Strings.ClassroomList_LoadFailedTitle}" />
+            <TextBlock Classes="BodyMedium"
+                       TextWrapping="Wrap"
+                       TextAlignment="Center"
+                       Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                       Text="{Binding ErrorMessage}" />
+            <Button Theme="{StaticResource FilledButton}"
+                    HorizontalAlignment="Center"
+                    Margin="0,8,0,0"
+                    Content="{x:Static resources:Strings.ClassroomList_TryAgain}"
+                    Command="{Binding LoadCommand}" />
+        </StackPanel>
 
-            <!-- Couldn't load -->
-            <StackPanel IsVisible="{Binding ShowError}"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Spacing="12"
-                        MaxWidth="520">
-                <PathIcon Data="{StaticResource ErrorIcon}"
-                          Width="40" Height="40"
-                          Foreground="{DynamicResource ErrorBrush}" />
-                <TextBlock Classes="HeadlineSmall"
-                           HorizontalAlignment="Center"
-                           Text="{x:Static resources:Strings.ClassroomList_LoadFailedTitle}" />
-                <TextBlock Classes="BodyMedium"
-                           TextWrapping="Wrap"
-                           TextAlignment="Center"
-                           Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                           Text="{Binding ErrorMessage}" />
-                <Button Theme="{StaticResource FilledButton}"
-                        HorizontalAlignment="Center"
-                        Margin="0,8,0,0"
-                        Content="{x:Static resources:Strings.ClassroomList_TryAgain}"
-                        Command="{Binding LoadCommand}" />
-            </StackPanel>
+        <!-- Nothing matches the filters -->
+        <StackPanel IsVisible="{Binding ShowNoMatches}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="8">
+            <TextBlock Classes="HeadlineSmall"
+                       HorizontalAlignment="Center"
+                       Text="{x:Static resources:Strings.ClassroomList_NoMatchesTitle}" />
+            <TextBlock Classes="BodyMedium"
+                       HorizontalAlignment="Center"
+                       Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                       Text="{x:Static resources:Strings.ClassroomList_NoMatchesBody}" />
+        </StackPanel>
 
-            <!-- Nothing found -->
-            <StackPanel IsVisible="{Binding ShowNoClassrooms}"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Spacing="8">
-                <TextBlock Classes="HeadlineSmall"
-                           HorizontalAlignment="Center"
-                           Text="{x:Static resources:Strings.ClassroomList_NoClassroomsTitle}" />
-                <TextBlock Classes="BodyMedium"
-                           HorizontalAlignment="Center"
-                           Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                           Text="{x:Static resources:Strings.ClassroomList_NoClassroomsBody}" />
-            </StackPanel>
-        </Panel>
-    </DockPanel>
+        <!-- Nothing found -->
+        <StackPanel IsVisible="{Binding ShowNoClassrooms}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="8">
+            <TextBlock Classes="HeadlineSmall"
+                       HorizontalAlignment="Center"
+                       Text="{x:Static resources:Strings.ClassroomList_NoClassroomsTitle}" />
+            <TextBlock Classes="BodyMedium"
+                       HorizontalAlignment="Center"
+                       Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                       Text="{x:Static resources:Strings.ClassroomList_NoClassroomsBody}" />
+        </StackPanel>
+    </Panel>
 </UserControl>

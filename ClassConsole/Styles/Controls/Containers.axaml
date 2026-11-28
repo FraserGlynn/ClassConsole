@@ -1,0 +1,29 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- M3 input chip, holding the chip's text and a ChipRemoveButton -->
+    <Style Selector="Border.InputChip">
+        <Setter Property="Height" Value="32" />
+        <Setter Property="CornerRadius" Value="{StaticResource CornerSmall}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlineVariantBrush}" />
+        <Setter Property="Padding" Value="12,0,4,0" />
+    </Style>
+    <Style Selector="Border.InputChip TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource OnSurfaceVariantBrush}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- What a menu sits on. The margin leaves room for the shadow inside the popup. -->
+    <Style Selector="Border.MenuSurface">
+        <Setter Property="Background" Value="{DynamicResource SurfaceContainerLowBrush}" />
+        <Setter Property="CornerRadius" Value="{StaticResource CornerLarge}" />
+        <Setter Property="BoxShadow" Value="{StaticResource Elevation2}" />
+        <Setter Property="Padding" Value="4" />
+        <Setter Property="Margin" Value="8" />
+        <Setter Property="MinWidth" Value="200" />
+    </Style>
+
+</Styles>

@@ -1,0 +1,78 @@
+<!-- M3 checkbox: https://m3.material.io/components/checkbox/specs -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ControlTheme x:Key="M3CheckBox" TargetType="CheckBox">
+        <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid ColumnDefinitions="Auto,*" Background="{TemplateBinding Background}">
+                    <Panel Width="40" Height="40">
+                        <Border Name="PART_StateLayer"
+                                CornerRadius="{StaticResource CornerFull}"
+                                Background="{DynamicResource OnSurfaceBrush}"
+                                Opacity="0" />
+                        <Border Name="PART_Box"
+                                Width="18" Height="18"
+                                CornerRadius="2"
+                                BorderThickness="2"
+                                BorderBrush="{DynamicResource OnSurfaceVariantBrush}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center">
+                            <Panel>
+                                <PathIcon Name="PART_Check"
+                                          Data="{StaticResource CheckIcon}"
+                                          Width="14" Height="14"
+                                          Foreground="{DynamicResource OnPrimaryBrush}"
+                                          IsVisible="False" />
+                                <Border Name="PART_Dash"
+                                        Width="10" Height="2"
+                                        Background="{DynamicResource OnPrimaryBrush}"
+                                        IsVisible="False" />
+                            </Panel>
+                        </Border>
+                    </Panel>
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Grid.Column="1"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Margin="4,0,0,0"
+                                      VerticalAlignment="Center"
+                                      IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:checked /template/ Border#PART_Box, ^:indeterminate /template/ Border#PART_Box">
+            <Setter Property="Background" Value="{DynamicResource PrimaryBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="^:checked /template/ PathIcon#PART_Check">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:indeterminate /template/ Border#PART_Dash">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:checked /template/ Border#PART_StateLayer">
+            <Setter Property="Background" Value="{DynamicResource PrimaryBrush}" />
+        </Style>
+
+        <Style Selector="^:pointerover /template/ Border#PART_StateLayer">
+            <Setter Property="Opacity" Value="{StaticResource StateHoverOpacity}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_StateLayer">
+            <Setter Property="Opacity" Value="{StaticResource StateFocusOpacity}" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#PART_StateLayer">
+            <Setter Property="Opacity" Value="{StaticResource StatePressedOpacity}" />
+        </Style>
+
+        <Style Selector="^:disabled /template/ Border#PART_Box">
+            <Setter Property="Opacity" Value="{StaticResource DisabledContentOpacity}" />
+        </Style>
+    </ControlTheme>
+
+</ResourceDictionary>

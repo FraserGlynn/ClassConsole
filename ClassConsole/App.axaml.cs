@@ -2,12 +2,14 @@
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
+using ClassConsole.Filtering;
 using ClassConsole.Services;
 using ClassConsole.Services.Google;
 using ClassConsole.Services.Settings;
 using ClassConsole.Stores;
 using ClassConsole.ViewModels;
 using ClassConsole.ViewModels.Dialogs;
+using ClassConsole.ViewModels.Filtering;
 using ClassConsole.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
@@ -72,10 +74,12 @@ namespace ClassConsole
             AddClassroomInteraction(services, useDemoData);
 
             services.AddSingleton<ClassroomsStore>();
+            services.AddSingleton<ClassroomFilterManager>();
             services.AddSingleton<DialogNavigationStore>();
             services.AddSingleton<DialogFactory>();
 
             services.AddSingleton<ClassroomListViewModel>();
+            services.AddSingleton<ClassroomFilterBarViewModel>();
             services.AddSingleton<MainViewModel>();
         }
 

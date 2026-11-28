@@ -18,6 +18,9 @@
                 <ResourceInclude Source="/Styles/Controls/Buttons.axaml" />
                 <ResourceInclude Source="/Styles/Controls/TextFields.axaml" />
                 <ResourceInclude Source="/Styles/Controls/Dialog.axaml" />
+                <ResourceInclude Source="/Styles/Controls/Chips.axaml" />
+                <ResourceInclude Source="/Styles/Controls/Menus.axaml" />
+                <ResourceInclude Source="/Styles/Controls/CheckBoxes.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
@@ -37,5 +40,6 @@
         <StyleInclude Source="/Styles/Controls/Icons.axaml" />
         <StyleInclude Source="/Styles/Controls/Progress.axaml" />
         <StyleInclude Source="/Styles/Controls/DataGrid.axaml" />
+        <StyleInclude Source="/Styles/Controls/Containers.axaml" />
     </Application.Styles>
 </Application>
