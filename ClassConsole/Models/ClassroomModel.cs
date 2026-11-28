@@ -22,5 +22,27 @@ namespace ClassConsole.Models
         public int? TeacherCount { get; set; }
         public int? StudentCount { get; set; }
         public bool HasDetails { get; set; }
+
+        /// <summary>
+        /// Copies over what Google sent back after a change. The owner and counts are kept unless the owner changed.
+        /// </summary>
+        public void UpdateFrom(ClassroomModel updated)
+        {
+            if (updated.OwnerId != OwnerId)
+            {
+                OwnerEmail = null;
+                HasDetails = false;
+            }
+
+            Name = updated.Name;
+            Section = updated.Section;
+            Room = updated.Room;
+            Heading = updated.Heading;
+            Description = updated.Description;
+            State = updated.State;
+            OwnerId = updated.OwnerId;
+            CreatedOn = updated.CreatedOn;
+            UpdatedOn = updated.UpdatedOn;
+        }
     }
 }

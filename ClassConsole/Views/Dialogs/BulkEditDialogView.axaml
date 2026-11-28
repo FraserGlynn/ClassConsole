@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:ClassConsole.Controls"
+             xmlns:dialogs="using:ClassConsole.Views.Dialogs"
+             xmlns:vm="using:ClassConsole.ViewModels.Dialogs"
+             x:Class="ClassConsole.Views.Dialogs.BulkEditDialogView"
+             x:DataType="vm:BulkEditDialogViewModel">
+
+    <controls:Dialog Title="{Binding Title}"
+                     CancelText="{Binding CancelButtonText}"
+                     CancelCommand="{Binding CancelButtonCommand}"
+                     ConfirmText="{Binding ConfirmButtonText}"
+                     ConfirmCommand="{Binding ConfirmButtonCommand}">
+
+        <StackPanel Width="480">
+            <StackPanel IsVisible="{Binding IsConfirming}" Spacing="16">
+                <TextBlock Classes="BodyMedium"
+                           TextWrapping="Wrap"
+                           Text="{Binding Message}" />
+
+                <ItemsControl ItemsSource="{Binding Fields}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="12" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:BulkEditFieldViewModel">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <CheckBox Theme="{StaticResource M3CheckBox}"
+                                          VerticalAlignment="Top"
+                                          Margin="0,8,8,0"
+                                          IsChecked="{Binding IsIncluded}"
+                                          ToolTip.Tip="{Binding Label}" />
+                                <TextBox Grid.Column="1"
+                                         Theme="{StaticResource OutlinedTextField}"
+                                         PlaceholderText="{Binding Label}"
+                                         AcceptsReturn="{Binding IsMultiline}"
+                                         IsEnabled="{Binding IsIncluded}"
+                                         Text="{Binding Value}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Classes="BodyMedium"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource ErrorBrush}"
+                           Text="{Binding ErrorMessage}"
+                           IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+
+            <dialogs:ClassroomActionStatusView />
+        </StackPanel>
+
+    </controls:Dialog>
+
+    <UserControl.Styles>
+        <Style Selector="TextBox[AcceptsReturn=True]">
+            <Setter Property="Height" Value="120" />
+        </Style>
+    </UserControl.Styles>
+</UserControl>

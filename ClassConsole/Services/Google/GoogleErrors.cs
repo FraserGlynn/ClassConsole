@@ -80,7 +80,46 @@ namespace ClassConsole.Services.Google
                 return string.Format(Strings.GoogleError_InvalidGrant, adminEmail);
             }
 
+            if (exception.HttpStatusCode == HttpStatusCode.NotFound)
+            {
+                return Strings.GoogleError_ClassroomNotFound;
+            }
+
+            string? reasonMessage = GetReasonMessage(exception);
+            if (reasonMessage != null)
+            {
+                return reasonMessage;
+            }
+
             return string.Format(Strings.GoogleError_Other, exception.Error?.Message ?? exception.Message);
+        }
+
+        // Google puts the reason a change was refused at the start of its message, e.g. "@CourseNotModifiable The course is not modifiable"
+        private static string? GetReasonMessage(GoogleApiException exception)
+        {
+            string message = exception.Error?.Message ?? string.Empty;
+
+            if (message.Contains("CourseNotModifiable", StringComparison.Ordinal))
+            {
+                return Strings.GoogleError_CourseNotModifiable;
+            }
+
+            if (message.Contains("CourseTitleCannotContainUrl", StringComparison.Ordinal))
+            {
+                return Strings.GoogleError_CourseTitleCannotContainUrl;
+            }
+
+            if (message.Contains("InactiveCourseOwner", StringComparison.Ordinal))
+            {
+                return Strings.GoogleError_InactiveCourseOwner;
+            }
+
+            if (message.Contains("IneligibleOwner", StringComparison.Ordinal))
+            {
+                return Strings.GoogleError_IneligibleOwner;
+            }
+
+            return null;
         }
 
         private static bool IsApiNotEnabled(GoogleApiException exception)

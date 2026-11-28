@@ -1,10 +1,13 @@
 using ClassConsole.Models;
+using Google;
 using Google.Apis.Classroom.v1;
 using Google.Apis.Classroom.v1.Data;
+using Serilog;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using CourseStatesEnum = Google.Apis.Classroom.v1.CoursesResource.ListRequest.CourseStatesEnum;
@@ -13,9 +16,11 @@ namespace ClassConsole.Services.Google
 {
     public class ClassroomInteraction : IClassroomInteraction
     {
+        private static readonly ILogger _logger = Log.ForContext<ClassroomInteraction>();
+
         private readonly GoogleServiceProvider _googleServiceProvider;
-        private readonly ClassroomClient _classroomClient;
-        private readonly DirectoryClient _directoryClient;
+        private readonly IClassroomClient _classroomClient;
+        private readonly IDirectoryClient _directoryClient;
 
         // Lots of classrooms share an owner, so this saves a lot of calls
         private readonly ConcurrentDictionary<string, string?> _ownerEmails = new();
@@ -24,7 +29,7 @@ namespace ClassConsole.Services.Google
 
         public bool CanConnect => _googleServiceProvider.HasCredentials;
 
-        public ClassroomInteraction(GoogleServiceProvider googleServiceProvider, ClassroomClient classroomClient, DirectoryClient directoryClient)
+        public ClassroomInteraction(GoogleServiceProvider googleServiceProvider, IClassroomClient classroomClient, IDirectoryClient directoryClient)
         {
             _googleServiceProvider = googleServiceProvider;
             _classroomClient = classroomClient;
@@ -72,6 +77,74 @@ namespace ClassConsole.Services.Google
             }
         }
 
+        public async Task<ClassroomModel> UpdateClassroomAsync(string classroomId, ClassroomChanges changes, CancellationToken cancellationToken)
+        {
+            Course course = new();
+            List<string> fields = new();
+
+            if (changes.Name != null)
+            {
+                course.Name = changes.Name;
+                fields.Add("name");
+            }
+
+            if (changes.Section != null)
+            {
+                course.Section = changes.Section;
+                fields.Add("section");
+            }
+
+            if (changes.Room != null)
+            {
+                course.Room = changes.Room;
+                fields.Add("room");
+            }
+
+            if (changes.Heading != null)
+            {
+                course.DescriptionHeading = changes.Heading;
+                fields.Add("descriptionHeading");
+            }
+
+            if (changes.Description != null)
+            {
+                course.Description = changes.Description;
+                fields.Add("description");
+            }
+
+            if (changes.State != null)
+            {
+                course.CourseState = ToCourseState(changes.State.Value).ToString();
+                fields.Add("courseState");
+            }
+
+            try
+            {
+                Course updatedCourse = await _classroomClient.PatchCourseAsync(classroomId, course, string.Join(",", fields), cancellationToken);
+                return ToClassroomModel(updatedCourse);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail);
+            }
+        }
+
+        public async Task DeleteClassroomAsync(string classroomId, CancellationToken cancellationToken)
+        {
+            try
+            {
+                await _classroomClient.DeleteCourseAsync(classroomId, cancellationToken);
+            }
+            catch (GoogleApiException ex) when (ex.HttpStatusCode == HttpStatusCode.NotFound)
+            {
+                // Already gone, which is what we wanted. This can happen if a retry follows a delete that worked.
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail);
+            }
+        }
+
         private async Task<string?> GetOwnerEmailAsync(string ownerId, CancellationToken cancellationToken)
         {
             if (_ownerEmails.TryGetValue(ownerId, out string? ownerEmail))
@@ -79,7 +152,18 @@ namespace ClassConsole.Services.Google
                 return ownerEmail;
             }
 
-            ownerEmail = await _directoryClient.GetUserEmailAsync(ownerId, cancellationToken);
+            try
+            {
+                ownerEmail = await _directoryClient.GetUserEmailAsync(ownerId, cancellationToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // The teacher and student counts still work without the owner, e.g. if the Directory scope hasn't been granted.
+                // It's remembered as unknown so we don't keep asking for every classroom they own.
+                _logger.Warning(ex, "Couldn't look up owner {OwnerId}", ownerId);
+                ownerEmail = null;
+            }
+
             _ownerEmails[ownerId] = ownerEmail;
             return ownerEmail;
         }

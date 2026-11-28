@@ -106,6 +106,20 @@
             <Setter Property="LetterSpacing" Value="0.4" />
         </Style>
 
+        <!-- Multi-line fields start at the top, with the label where the first line would be -->
+        <Style Selector="^[AcceptsReturn=True]">
+            <Setter Property="Padding" Value="16,16" />
+            <Setter Property="VerticalContentAlignment" Value="Top" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="^[AcceptsReturn=True] /template/ Border#PART_LabelBackground">
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Margin" Value="12,16,0,0" />
+        </Style>
+        <Style Selector="^[AcceptsReturn=True]:focus-within /template/ Border#PART_LabelBackground, ^[AcceptsReturn=True]:not(:empty) /template/ Border#PART_LabelBackground">
+            <Setter Property="Margin" Value="12,-8,0,0" />
+        </Style>
+
         <Style Selector="^:disabled">
             <Setter Property="Cursor" Value="Arrow" />
         </Style>

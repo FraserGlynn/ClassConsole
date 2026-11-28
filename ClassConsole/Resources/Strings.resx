@@ -58,29 +58,80 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="ActivateDialog_Action" xml:space="preserve">
+    <value>Make active</value>
+  </data>
+  <data name="ActivateDialog_Failures" xml:space="preserve">
+    <value>{0} couldn't be made active</value>
+  </data>
+  <data name="ActivateDialog_Message" xml:space="preserve">
+    <value>Make {0} active? Teachers and students will be able to use them as normal again.</value>
+  </data>
+  <data name="ActivateDialog_Result" xml:space="preserve">
+    <value>Made {0} active.</value>
+  </data>
+  <data name="ActivateDialog_Title" xml:space="preserve">
+    <value>Make classrooms active</value>
+  </data>
   <data name="App_Title" xml:space="preserve">
     <value>ClassConsole</value>
+  </data>
+  <data name="ArchiveDialog_Action" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="ArchiveDialog_Failures" xml:space="preserve">
+    <value>{0} couldn't be archived</value>
+  </data>
+  <data name="ArchiveDialog_Message" xml:space="preserve">
+    <value>Archive {0}? Teachers and students can still see archived classrooms, but nothing can be changed in them until they're made active again.</value>
+  </data>
+  <data name="ArchiveDialog_Result" xml:space="preserve">
+    <value>Archived {0}.</value>
+  </data>
+  <data name="ArchiveDialog_Title" xml:space="preserve">
+    <value>Archive classrooms</value>
+  </data>
+  <data name="BulkEditDialog_Action" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="BulkEditDialog_Failures" xml:space="preserve">
+    <value>{0} couldn't be updated</value>
+  </data>
+  <data name="BulkEditDialog_Message" xml:space="preserve">
+    <value>Editing {0}. Only the ticked fields are changed, and each one gets the same value.</value>
+  </data>
+  <data name="BulkEditDialog_Result" xml:space="preserve">
+    <value>Updated {0}.</value>
+  </data>
+  <data name="BulkEditDialog_Title" xml:space="preserve">
+    <value>Edit classrooms</value>
+  </data>
+  <data name="ClassroomAction_Done" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="ClassroomAction_Progress" xml:space="preserve">
+    <value>{0:N0} of {1:N0} done</value>
+  </data>
+  <data name="ClassroomAction_Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="ClassroomAction_Stopped" xml:space="preserve">
+    <value>Stopped after {0:N0} of {1:N0}.</value>
   </data>
   <data name="ClassroomList_Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
-  <data name="ClassroomList_Loading" xml:space="preserve">
-    <value>Loading classrooms…</value>
+  <data name="ClassroomList_LoadCancelled" xml:space="preserve">
+    <value>Loading was cancelled before it finished.</value>
   </data>
   <data name="ClassroomList_LoadedCount" xml:space="preserve">
     <value>Loaded {0:N0} classrooms so far</value>
   </data>
-  <data name="ClassroomList_LoadCancelled" xml:space="preserve">
-    <value>Loading was cancelled before it finished.</value>
-  </data>
   <data name="ClassroomList_LoadFailedTitle" xml:space="preserve">
     <value>Couldn't load classrooms</value>
   </data>
-  <data name="ClassroomList_NoMatchesBody" xml:space="preserve">
-    <value>Try changing or clearing the filters.</value>
-  </data>
-  <data name="ClassroomList_NoMatchesTitle" xml:space="preserve">
-    <value>No classrooms match</value>
+  <data name="ClassroomList_Loading" xml:space="preserve">
+    <value>Loading classrooms…</value>
   </data>
   <data name="ClassroomList_NoClassroomsBody" xml:space="preserve">
     <value>There are no classrooms in the states being loaded.</value>
@@ -88,8 +139,17 @@
   <data name="ClassroomList_NoClassroomsTitle" xml:space="preserve">
     <value>No classrooms found</value>
   </data>
+  <data name="ClassroomList_NoMatchesBody" xml:space="preserve">
+    <value>Try changing or clearing the filters.</value>
+  </data>
+  <data name="ClassroomList_NoMatchesTitle" xml:space="preserve">
+    <value>No classrooms match</value>
+  </data>
   <data name="ClassroomList_OwnerUnknown" xml:space="preserve">
     <value>Unknown</value>
+  </data>
+  <data name="ClassroomList_SelectAll" xml:space="preserve">
+    <value>Select all matching classrooms</value>
   </data>
   <data name="ClassroomList_TryAgain" xml:space="preserve">
     <value>Try again</value>
@@ -136,6 +196,93 @@
   <data name="Column_Updated" xml:space="preserve">
     <value>Updated</value>
   </data>
+  <data name="Count_Classroom" xml:space="preserve">
+    <value>{0:N0} classroom</value>
+  </data>
+  <data name="Count_Classrooms" xml:space="preserve">
+    <value>{0:N0} classrooms</value>
+  </data>
+  <data name="DeleteDialog_Action" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="DeleteDialog_ArchiveAndDeleteAction" xml:space="preserve">
+    <value>Archive and delete</value>
+  </data>
+  <data name="DeleteDialog_ArchiveFirst" xml:space="preserve">
+    <value>Any that are still active will be archived first, the same as Google Classroom asks you to.</value>
+  </data>
+  <data name="DeleteDialog_Failures" xml:space="preserve">
+    <value>{0} couldn't be deleted</value>
+  </data>
+  <data name="DeleteDialog_Message" xml:space="preserve">
+    <value>Delete {0}? This can't be undone.</value>
+  </data>
+  <data name="DeleteDialog_Result" xml:space="preserve">
+    <value>Deleted {0}.</value>
+  </data>
+  <data name="DeleteDialog_Title" xml:space="preserve">
+    <value>Delete classrooms</value>
+  </data>
+  <data name="Details_AboutHeading" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="Details_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Details_Created" xml:space="preserve">
+    <value>Created</value>
+  </data>
+  <data name="Details_Discard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="Details_Id" xml:space="preserve">
+    <value>Classroom ID</value>
+  </data>
+  <data name="Details_Loading" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="Details_Owner" xml:space="preserve">
+    <value>Owner</value>
+  </data>
+  <data name="Details_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Details_State" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="Details_Students" xml:space="preserve">
+    <value>Students</value>
+  </data>
+  <data name="Details_Teachers" xml:space="preserve">
+    <value>Teachers</value>
+  </data>
+  <data name="Details_Updated" xml:space="preserve">
+    <value>Last updated</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Dialog_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Edit_Error_NameRequired" xml:space="preserve">
+    <value>Every classroom needs a name.</value>
+  </data>
+  <data name="Field_Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Field_Heading" xml:space="preserve">
+    <value>Heading</value>
+  </data>
+  <data name="Field_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Field_Room" xml:space="preserve">
+    <value>Room</value>
+  </data>
+  <data name="Field_Section" xml:space="preserve">
+    <value>Section</value>
+  </data>
   <data name="Filter_NameContains" xml:space="preserve">
     <value>Name contains</value>
   </data>
@@ -166,8 +313,23 @@
   <data name="GoogleError_ApiNotEnabled" xml:space="preserve">
     <value>The {0} isn't turned on in the service account's Google Cloud project. Turn it on, wait a few minutes, then try again.</value>
   </data>
+  <data name="GoogleError_ClassroomNotFound" xml:space="preserve">
+    <value>This classroom no longer exists. Someone may have deleted it.</value>
+  </data>
+  <data name="GoogleError_CourseNotModifiable" xml:space="preserve">
+    <value>Google won't let this classroom be changed in its current state.</value>
+  </data>
+  <data name="GoogleError_CourseTitleCannotContainUrl" xml:space="preserve">
+    <value>Classroom names can't contain a web address.</value>
+  </data>
   <data name="GoogleError_DelegationNotAuthorised" xml:space="preserve">
     <value>Google won't let the service account act as {0}. In the Google Admin console, check that domain-wide delegation is set up for this service account's client ID, with every scope listed in the setup guide.</value>
+  </data>
+  <data name="GoogleError_InactiveCourseOwner" xml:space="preserve">
+    <value>The classroom's owner has been suspended or deleted, so it can't be changed until it has a new owner.</value>
+  </data>
+  <data name="GoogleError_IneligibleOwner" xml:space="preserve">
+    <value>The classroom's owner isn't allowed to own classrooms.</value>
   </data>
   <data name="GoogleError_InvalidGrant" xml:space="preserve">
     <value>Google turned down the sign-in. Check that {0} is a real user in your organisation, and that the key file is still valid (it may have been deleted in Google Cloud).</value>
@@ -205,12 +367,6 @@
   <data name="MainWindow_Settings" xml:space="preserve">
     <value>Settings</value>
   </data>
-  <data name="Dialog_Cancel" xml:space="preserve">
-    <value>Cancel</value>
-  </data>
-  <data name="Dialog_Save" xml:space="preserve">
-    <value>Save</value>
-  </data>
   <data name="Paging_FirstPage" xml:space="preserve">
     <value>First page</value>
   </data>
@@ -235,6 +391,24 @@
   <data name="SecretStore_Exception_SecretTooLarge" xml:space="preserve">
     <value>That's too large to save in Windows Credential Manager.</value>
   </data>
+  <data name="SelectionBar_Activate" xml:space="preserve">
+    <value>Make active</value>
+  </data>
+  <data name="SelectionBar_Archive" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="SelectionBar_ClearSelection" xml:space="preserve">
+    <value>Clear selection</value>
+  </data>
+  <data name="SelectionBar_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="SelectionBar_Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="SelectionBar_Selected" xml:space="preserve">
+    <value>{0:N0} selected</value>
+  </data>
   <data name="Settings_AdminEmail" xml:space="preserve">
     <value>Admin email</value>
   </data>
@@ -244,11 +418,17 @@
   <data name="Settings_ChooseKeyFile" xml:space="preserve">
     <value>Choose key file…</value>
   </data>
+  <data name="Settings_ClassroomTestFailed" xml:space="preserve">
+    <value>Couldn't read classrooms. {0}</value>
+  </data>
   <data name="Settings_ConnectionBody" xml:space="preserve">
     <value>ClassConsole connects using a service account with domain-wide delegation. The setup guide explains how to create one and download its key file.</value>
   </data>
   <data name="Settings_ConnectionHeading" xml:space="preserve">
     <value>Google connection</value>
+  </data>
+  <data name="Settings_DirectoryTestFailed" xml:space="preserve">
+    <value>Couldn't look up users, so classroom owners will show as Unknown. {0}</value>
   </data>
   <data name="Settings_Error_AdminEmailInvalid" xml:space="preserve">
     <value>Enter the admin's full email address.</value>
@@ -271,11 +451,11 @@
   <data name="Settings_TestConnection" xml:space="preserve">
     <value>Test connection</value>
   </data>
-  <data name="Settings_TestSucceeded" xml:space="preserve">
-    <value>Connected. ClassConsole can read classrooms and users.</value>
-  </data>
   <data name="Settings_Testing" xml:space="preserve">
     <value>Testing the connection…</value>
+  </data>
+  <data name="Settings_TestSucceeded" xml:space="preserve">
+    <value>Connected. ClassConsole can read classrooms and users.</value>
   </data>
   <data name="Settings_Title" xml:space="preserve">
     <value>Settings</value>

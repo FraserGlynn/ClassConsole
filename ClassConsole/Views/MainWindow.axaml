@@ -78,7 +78,54 @@
 
                 <DockPanel IsVisible="{Binding ShowClassroomList}">
                     <filtering:ClassroomFilterBarView DockPanel.Dock="Top" DataContext="{Binding FilterBar}" />
-                    <views:ClassroomListView DataContext="{Binding ClassroomList}" />
+                    <Border DockPanel.Dock="Right"
+                            Classes="SideSheet"
+                            IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <ContentControl Content="{Binding Details}" />
+                    </Border>
+                    <Panel>
+                        <views:ClassroomListView DataContext="{Binding ClassroomList}" />
+
+                        <!--
+                            M3 floating toolbar for the selected classrooms: https://m3.material.io/components/toolbars/guidelines
+                            Sits above the paging footer so that stays usable.
+                        -->
+                        <Border Classes="FloatingToolbar"
+                                Margin="16,0,16,88"
+                                IsVisible="{Binding SelectionBar.HasSelection}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Button Theme="{StaticResource IconButton}"
+                                        Command="{Binding SelectionBar.ClearSelectionCommand}"
+                                        ToolTip.Tip="{x:Static resources:Strings.SelectionBar_ClearSelection}">
+                                    <PathIcon Data="{StaticResource CloseIcon}" />
+                                </Button>
+                                <TextBlock Classes="TitleMedium"
+                                           VerticalAlignment="Center"
+                                           Margin="4,0,16,0"
+                                           Text="{Binding SelectionBar.SelectedText}" />
+                                <Button Theme="{StaticResource IconButton}"
+                                        Command="{Binding SelectionBar.EditCommand}"
+                                        ToolTip.Tip="{x:Static resources:Strings.SelectionBar_Edit}">
+                                    <PathIcon Data="{StaticResource EditIcon}" />
+                                </Button>
+                                <Button Theme="{StaticResource IconButton}"
+                                        Command="{Binding SelectionBar.ArchiveCommand}"
+                                        ToolTip.Tip="{x:Static resources:Strings.SelectionBar_Archive}">
+                                    <PathIcon Data="{StaticResource ArchiveIcon}" />
+                                </Button>
+                                <Button Theme="{StaticResource IconButton}"
+                                        Command="{Binding SelectionBar.ActivateCommand}"
+                                        ToolTip.Tip="{x:Static resources:Strings.SelectionBar_Activate}">
+                                    <PathIcon Data="{StaticResource UnarchiveIcon}" />
+                                </Button>
+                                <Button Theme="{StaticResource IconButton}"
+                                        Command="{Binding SelectionBar.DeleteCommand}"
+                                        ToolTip.Tip="{x:Static resources:Strings.SelectionBar_Delete}">
+                                    <PathIcon Data="{StaticResource DeleteIcon}" />
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </Panel>
                 </DockPanel>
 
                 <views:StyleGalleryView IsVisible="{Binding IsStyleGalleryOpen}" />

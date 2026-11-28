@@ -37,6 +37,8 @@ ClassConsole connects using a **service account** with **domain-wide delegation*
    | `classroom.profile.emails` | Teachers' and students' email addresses |
    | `admin.directory.user.readonly` | Looking up each classroom owner's email address |
 
+ClassConsole signs in to Classroom and the Directory separately, so if the Directory scope is missing, classrooms still load but their owners show as Unknown. **Test connection** in settings says which part isn't working.
+
 Changes to delegation can take a few minutes to start working.
 
 ### 4. Connect ClassConsole

@@ -6,6 +6,7 @@ using Google.Apis.Classroom.v1;
 using Google.Apis.Http;
 using Google.Apis.Services;
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -54,30 +55,65 @@ namespace ClassConsole.Services.Google
         }
 
         /// <summary>
-        /// Checks the details work without saving them.
+        /// Checks the details work without saving them. Classroom and Directory are checked separately,
+        /// so the message says which one isn't set up.
         /// </summary>
         public async Task TestConnectionAsync(string adminEmail, string serviceAccountEmail, string privateKey, CancellationToken cancellationToken)
         {
             ConnectionDetails connectionDetails = new(adminEmail, serviceAccountEmail, privateKey);
+            string? classroomProblem = null;
+            string? directoryProblem = null;
 
-            using (ClassroomService classroomService = new(CreateInitializer(connectionDetails)))
-            using (DirectoryService directoryService = new(CreateInitializer(connectionDetails)))
+            using (ClassroomService classroomService = new(CreateInitializer(connectionDetails, GoogleScopes.Classroom)))
             {
                 ConfigureRetries(classroomService);
-                ConfigureRetries(directoryService);
 
                 try
                 {
                     CoursesResource.ListRequest listRequest = classroomService.Courses.List();
                     listRequest.PageSize = 1;
                     await listRequest.ExecuteAsync(cancellationToken);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    classroomProblem = GoogleErrors.ToClassConsoleException(ex, adminEmail).Message;
+                }
+            }
 
+            using (DirectoryService directoryService = new(CreateInitializer(connectionDetails, GoogleScopes.Directory)))
+            {
+                ConfigureRetries(directoryService);
+
+                try
+                {
                     await directoryService.Users.Get(adminEmail).ExecuteAsync(cancellationToken);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    throw GoogleErrors.ToClassConsoleException(ex, adminEmail);
+                    directoryProblem = GoogleErrors.ToClassConsoleException(ex, adminEmail).Message;
                 }
+            }
+
+            // e.g. a bad key fails both the same way, so there's no need to say it twice
+            if (classroomProblem != null && classroomProblem == directoryProblem)
+            {
+                throw new ClassConsoleException(classroomProblem);
+            }
+
+            List<string> problems = new();
+            if (classroomProblem != null)
+            {
+                problems.Add(string.Format(Strings.Settings_ClassroomTestFailed, classroomProblem));
+            }
+
+            if (directoryProblem != null)
+            {
+                problems.Add(string.Format(Strings.Settings_DirectoryTestFailed, directoryProblem));
+            }
+
+            if (problems.Count > 0)
+            {
+                throw new ClassConsoleException(string.Join(Environment.NewLine + Environment.NewLine, problems));
             }
         }
 
@@ -124,14 +160,14 @@ namespace ClassConsole.Services.Google
                     throw new ClassConsoleException(Strings.GoogleError_NotConnected);
                 }
 
-                _classroomService = new ClassroomService(CreateInitializer(_connectionDetails));
-                _directoryService = new DirectoryService(CreateInitializer(_connectionDetails));
+                _classroomService = new ClassroomService(CreateInitializer(_connectionDetails, GoogleScopes.Classroom));
+                _directoryService = new DirectoryService(CreateInitializer(_connectionDetails, GoogleScopes.Directory));
                 ConfigureRetries(_classroomService);
                 ConfigureRetries(_directoryService);
             }
         }
 
-        private static BaseClientService.Initializer CreateInitializer(ConnectionDetails connectionDetails)
+        private static BaseClientService.Initializer CreateInitializer(ConnectionDetails connectionDetails, string[] scopes)
         {
             ServiceAccountCredential credential;
             try
@@ -139,7 +175,7 @@ namespace ClassConsole.Services.Google
                 ServiceAccountCredential.Initializer credentialInitializer = new ServiceAccountCredential.Initializer(connectionDetails.ServiceAccountEmail)
                 {
                     User = connectionDetails.AdminEmail,
-                    Scopes = GoogleScopes.All
+                    Scopes = scopes
                 }.FromPrivateKey(connectionDetails.PrivateKey);
 
                 credential = new ServiceAccountCredential(credentialInitializer);

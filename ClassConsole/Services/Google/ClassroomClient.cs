@@ -8,10 +8,11 @@ using System.Threading.Tasks;
 
 namespace ClassConsole.Services.Google
 {
-    public class ClassroomClient
+    public class ClassroomClient : IClassroomClient
     {
         // Only asking for the fields we use so the responses are smaller
-        private const string CourseFields = "courses(id,name,section,room,descriptionHeading,description,courseState,ownerId,creationTime,updateTime),nextPageToken";
+        private const string CourseFields = "id,name,section,room,descriptionHeading,description,courseState,ownerId,creationTime,updateTime";
+        private const string CourseListFields = "courses(" + CourseFields + "),nextPageToken";
         private const string TeacherFields = "teachers(userId),nextPageToken";
         private const string StudentFields = "students(userId),nextPageToken";
 
@@ -31,7 +32,7 @@ namespace ClassConsole.Services.Google
 
             CoursesResource.ListRequest request = _googleServiceProvider.GetClassroomService().Courses.List();
             request.CourseStatesList = new Repeatable<CoursesResource.ListRequest.CourseStatesEnum>(states);
-            request.Fields = CourseFields;
+            request.Fields = CourseListFields;
 
             do
             {
@@ -46,6 +47,21 @@ namespace ClassConsole.Services.Google
             } while (string.IsNullOrEmpty(request.PageToken) == false);
 
             return courses;
+        }
+
+        public async Task<Course> PatchCourseAsync(string courseId, Course course, string updateMask, CancellationToken cancellationToken)
+        {
+            CoursesResource.PatchRequest request = _googleServiceProvider.GetClassroomService().Courses.Patch(course, courseId);
+            request.UpdateMask = updateMask;
+            request.Fields = CourseFields;
+
+            return await request.ExecuteAsync(cancellationToken);
+        }
+
+        public async Task DeleteCourseAsync(string courseId, CancellationToken cancellationToken)
+        {
+            CoursesResource.DeleteRequest request = _googleServiceProvider.GetClassroomService().Courses.Delete(courseId);
+            await request.ExecuteAsync(cancellationToken);
         }
 
         public async Task<int> CountTeachersAsync(string courseId, CancellationToken cancellationToken)
