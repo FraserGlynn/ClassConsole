@@ -1,5 +1,6 @@
 using ClassConsole.Models;
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace ClassConsole.Services.Settings
 {
@@ -17,6 +18,17 @@ namespace ClassConsole.Services.Settings
 
         public int PageSize { get; set; } = 50;
         public List<ClassroomState> IncludedStates { get; set; } = new() { ClassroomState.Active };
+
+        [JsonIgnore]
+        public bool HasCredentials
+        {
+            get
+            {
+                return string.IsNullOrWhiteSpace(AdminEmail) == false
+                    && string.IsNullOrWhiteSpace(ServiceAccountEmail) == false
+                    && string.IsNullOrWhiteSpace(PrivateKey) == false;
+            }
+        }
 
         // Make sure that it's read only through the interface.
         IReadOnlyList<ClassroomState> IUserSettings.IncludedStates => IncludedStates.AsReadOnly();

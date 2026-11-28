@@ -1,0 +1,64 @@
+<!--
+    M3 dialog: https://m3.material.io/components/dialogs/specs
+    No shadow, M3 uses the Surface Container High colour to show elevation instead.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="using:ClassConsole.Controls">
+
+    <ControlTheme x:Key="{x:Type controls:Dialog}" TargetType="controls:Dialog">
+        <Setter Property="Background" Value="{DynamicResource SurfaceContainerHighBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource OnSurfaceVariantBrush}" />
+        <Setter Property="CornerRadius" Value="{StaticResource CornerExtraLarge}" />
+        <Setter Property="Padding" Value="24" />
+        <Setter Property="MinWidth" Value="280" />
+        <Setter Property="MaxWidth" Value="560" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                    <!-- So text field labels match the dialog's background -->
+                    <Border.Resources>
+                        <SolidColorBrush x:Key="TextFieldLabelBackgroundBrush" Color="{DynamicResource SurfaceContainerHighColor}" />
+                    </Border.Resources>
+
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top"
+                                   Classes="HeadlineSmall"
+                                   Text="{TemplateBinding Title}"
+                                   Foreground="{DynamicResource OnSurfaceBrush}"
+                                   Margin="0,0,0,16" />
+
+                        <StackPanel DockPanel.Dock="Bottom"
+                                    Orientation="Horizontal"
+                                    HorizontalAlignment="Right"
+                                    Spacing="8"
+                                    Margin="0,24,0,0">
+                            <Button Theme="{StaticResource TextButton}"
+                                    Content="{TemplateBinding CancelText}"
+                                    Command="{TemplateBinding CancelCommand}"
+                                    IsVisible="{TemplateBinding CancelCommand, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <Button Theme="{StaticResource TextButton}"
+                                    Content="{TemplateBinding ConfirmText}"
+                                    Command="{TemplateBinding ConfirmCommand}"
+                                    IsVisible="{TemplateBinding ConfirmCommand, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+
+                        <ProgressBar DockPanel.Dock="Top"
+                                     IsIndeterminate="True"
+                                     IsVisible="{TemplateBinding IsBusy}"
+                                     Margin="0,0,0,16" />
+
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    </DockPanel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+</ResourceDictionary>

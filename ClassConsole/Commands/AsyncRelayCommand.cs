@@ -5,12 +5,8 @@ using System.Threading.Tasks;
 namespace ClassConsole.Commands
 {
     /// <summary>
-    /// A command that runs asynchronous work. It can't be run again until the current run has finished.
+    /// Can't be run again until the current run has finished.
     /// </summary>
-    /// <remarks>
-    /// View models should handle the errors they expect themselves. Anything that still gets this far is
-    /// logged rather than rethrown, because rethrowing from here would close the app.
-    /// </remarks>
     public class AsyncRelayCommand : Command
     {
         private static readonly ILogger _logger = Log.ForContext<AsyncRelayCommand>();
@@ -73,6 +69,7 @@ namespace ClassConsole.Commands
             }
             catch (Exception ex)
             {
+                // Logged rather than rethrown, as rethrowing from here would close the app
                 _logger.Error(ex, "Unhandled error running a command");
             }
             finally

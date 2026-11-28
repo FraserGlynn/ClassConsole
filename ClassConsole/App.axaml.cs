@@ -2,12 +2,17 @@
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
+using ClassConsole.Services;
+using ClassConsole.Services.Google;
 using ClassConsole.Services.Settings;
+using ClassConsole.Stores;
 using ClassConsole.ViewModels;
+using ClassConsole.ViewModels.Dialogs;
 using ClassConsole.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace ClassConsole
@@ -27,23 +32,26 @@ namespace ClassConsole
         {
             RegisterUnhandledExceptionHandlers();
 
-            ServiceCollection services = new();
-            ConfigureServices(services);
-            _serviceProvider = services.BuildServiceProvider();
-
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
-                desktop.MainWindow = new MainWindow
-                {
-                    DataContext = _serviceProvider.GetRequiredService<MainViewModel>()
-                };
+                bool useDemoData = desktop.Args?.Contains("--demo") == true;
+
+                ServiceCollection services = new();
+                ConfigureServices(services, useDemoData);
+                _serviceProvider = services.BuildServiceProvider();
+
+                MainViewModel mainViewModel = _serviceProvider.GetRequiredService<MainViewModel>();
+                MainWindow mainWindow = new() { DataContext = mainViewModel };
+                mainWindow.Opened += async (sender, e) => await mainViewModel.StartAsync();
+
+                desktop.MainWindow = mainWindow;
                 desktop.Exit += Desktop_Exit;
             }
 
             base.OnFrameworkInitializationCompleted();
         }
 
-        private static void ConfigureServices(IServiceCollection services)
+        private static void ConfigureServices(IServiceCollection services, bool useDemoData)
         {
             if (OperatingSystem.IsWindows())
             {
@@ -55,8 +63,33 @@ namespace ClassConsole
             }
 
             services.AddSingleton<ISettingsService, SettingsService>();
+            services.AddSingleton<IFileDialogService, FileDialogService>();
 
+            services.AddSingleton<IGoogleRequestPolicy, DefaultGoogleRequestPolicy>();
+            services.AddSingleton<GoogleServiceProvider>();
+            services.AddSingleton<ClassroomClient>();
+            services.AddSingleton<DirectoryClient>();
+            AddClassroomInteraction(services, useDemoData);
+
+            services.AddSingleton<ClassroomsStore>();
+            services.AddSingleton<DialogNavigationStore>();
+            services.AddSingleton<DialogFactory>();
+
+            services.AddSingleton<ClassroomListViewModel>();
             services.AddSingleton<MainViewModel>();
+        }
+
+        private static void AddClassroomInteraction(IServiceCollection services, bool useDemoData)
+        {
+#if DEBUG
+            if (useDemoData)
+            {
+                _logger.Information("Using demo classrooms instead of Google");
+                services.AddSingleton<IClassroomInteraction, Services.Demo.DemoClassroomInteraction>();
+                return;
+            }
+#endif
+            services.AddSingleton<IClassroomInteraction, ClassroomInteraction>();
         }
 
         private void Desktop_Exit(object? sender, ControlledApplicationLifetimeExitEventArgs e)

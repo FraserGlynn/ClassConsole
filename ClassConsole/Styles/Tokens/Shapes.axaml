@@ -1,9 +1,4 @@
-<!--
-    Material Design 3 shape, elevation and state tokens.
-    Shape: https://m3.material.io/styles/shape/corner-radius-scale
-    Elevation: https://m3.material.io/styles/elevation/tokens
-    States: https://m3.material.io/foundations/interaction/states/state-layers
--->
+<!-- M3 shape, elevation and state tokens: https://m3.material.io/styles -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:system="using:System">
@@ -14,7 +9,6 @@
     <CornerRadius x:Key="CornerMedium">12</CornerRadius>
     <CornerRadius x:Key="CornerLarge">16</CornerRadius>
     <CornerRadius x:Key="CornerExtraLarge">28</CornerRadius>
-    <!-- Big enough to make anything we use it on fully rounded at the ends -->
     <CornerRadius x:Key="CornerFull">999</CornerRadius>
 
     <BoxShadows x:Key="Elevation0">none</BoxShadows>

@@ -15,45 +15,81 @@
         Background="{DynamicResource SurfaceBrush}"
         Foreground="{DynamicResource OnSurfaceBrush}">
 
-    <Design.DataContext>
-        <!-- Only used by the XAML previewer. The real DataContext is set in App.axaml.cs. -->
-        <vm:MainViewModel />
-    </Design.DataContext>
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Escape" Command="{Binding CloseDialogCommand}" />
+    </Window.KeyBindings>
 
-    <DockPanel>
-        <!-- M3 small top app bar -->
-        <Grid DockPanel.Dock="Top"
-              Height="64"
-              Margin="16,0,8,0"
-              ColumnDefinitions="*,Auto">
-            <TextBlock Classes="TitleLarge"
-                       Text="{x:Static resources:Strings.App_Title}"
-                       VerticalAlignment="Center" />
-            <Button Grid.Column="1"
-                    Theme="{StaticResource IconButton}"
-                    IsVisible="{Binding IsDebugBuild}"
-                    Command="{Binding ToggleStyleGalleryCommand}"
-                    ToolTip.Tip="{x:Static resources:Strings.MainWindow_OpenStyleGallery}">
-                <PathIcon Data="{StaticResource PaletteIcon}" />
-            </Button>
-        </Grid>
+    <Panel>
+        <DockPanel>
+            <!-- Top app bar -->
+            <Grid DockPanel.Dock="Top"
+                  Height="64"
+                  Margin="16,0,8,0"
+                  ColumnDefinitions="*,Auto">
+                <TextBlock Classes="TitleLarge"
+                           Text="{x:Static resources:Strings.App_Title}"
+                           VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                    <Button Theme="{StaticResource IconButton}"
+                            IsVisible="{Binding ShowClassroomList}"
+                            Command="{Binding ClassroomList.LoadCommand}"
+                            ToolTip.Tip="{x:Static resources:Strings.MainWindow_Refresh}">
+                        <PathIcon Data="{StaticResource RefreshIcon}" />
+                    </Button>
+                    <Button Theme="{StaticResource IconButton}"
+                            Command="{Binding OpenSettingsCommand}"
+                            ToolTip.Tip="{x:Static resources:Strings.MainWindow_Settings}">
+                        <PathIcon Data="{StaticResource SettingsIcon}" />
+                    </Button>
+                    <Button Theme="{StaticResource IconButton}"
+                            IsVisible="{Binding IsDebugBuild}"
+                            Command="{Binding ToggleStyleGalleryCommand}"
+                            ToolTip.Tip="{x:Static resources:Strings.MainWindow_OpenStyleGallery}">
+                        <PathIcon Data="{StaticResource PaletteIcon}" />
+                    </Button>
+                </StackPanel>
+            </Grid>
 
-        <Panel>
-            <StackPanel IsVisible="{Binding !IsStyleGalleryOpen}"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Spacing="8">
-                <TextBlock Classes="HeadlineSmall"
-                           HorizontalAlignment="Center"
-                           Text="{x:Static resources:Strings.MainWindow_EmptyTitle}" />
-                <TextBlock Classes="BodyMedium"
-                           HorizontalAlignment="Center"
-                           Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                           Text="{x:Static resources:Strings.MainWindow_EmptyBody}" />
-            </StackPanel>
+            <Panel>
+                <!-- First run: no credentials saved yet -->
+                <StackPanel IsVisible="{Binding ShowConnectPrompt}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            MaxWidth="480"
+                            Spacing="12">
+                    <PathIcon Data="{StaticResource SchoolIcon}"
+                              Width="48" Height="48"
+                              Foreground="{DynamicResource PrimaryBrush}" />
+                    <TextBlock Classes="HeadlineSmall"
+                               HorizontalAlignment="Center"
+                               Text="{x:Static resources:Strings.MainWindow_ConnectTitle}" />
+                    <TextBlock Classes="BodyMedium"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center"
+                               Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                               Text="{x:Static resources:Strings.MainWindow_ConnectBody}" />
+                    <Button Theme="{StaticResource FilledButton}"
+                            HorizontalAlignment="Center"
+                            Margin="0,12,0,0"
+                            Content="{x:Static resources:Strings.MainWindow_ConnectButton}"
+                            Command="{Binding OpenSettingsCommand}" />
+                </StackPanel>
 
-            <views:StyleGalleryView IsVisible="{Binding IsStyleGalleryOpen}" />
+                <Panel IsVisible="{Binding ShowClassroomList}">
+                    <views:ClassroomListView DataContext="{Binding ClassroomList}" />
+                </Panel>
+
+                <views:StyleGalleryView IsVisible="{Binding IsStyleGalleryOpen}" />
+            </Panel>
+        </DockPanel>
+
+        <!-- Dialogs -->
+        <Panel IsVisible="{Binding IsDialogOpen}">
+            <Border Background="{DynamicResource ScrimBrush}" Opacity="0.32" />
+            <ContentControl Content="{Binding CurrentDialog}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
         </Panel>
-    </DockPanel>
+    </Panel>
 
 </Window>

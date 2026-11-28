@@ -8,7 +8,7 @@ using System.Text;
 namespace ClassConsole.Services.Settings
 {
     /// <summary>
-    /// Keeps secrets in Windows Credential Manager, under "Windows Credentials" as "ClassConsole:{key}".
+    /// Saved under "Windows Credentials" as "ClassConsole:{key}".
     /// </summary>
     [SupportedOSPlatform("windows")]
     public class WindowsCredentialSecretStore : ISecretStore

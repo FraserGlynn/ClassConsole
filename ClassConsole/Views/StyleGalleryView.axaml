@@ -1,7 +1,4 @@
-<!--
-    A page for checking the M3 styling without needing to connect to Google. Only reachable in debug builds,
-    so its text isn't in Strings.resx.
--->
+<!-- Debug builds only, so the text isn't in Strings.resx -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"

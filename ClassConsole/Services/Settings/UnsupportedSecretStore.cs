@@ -3,8 +3,7 @@ using ClassConsole.Resources;
 namespace ClassConsole.Services.Settings
 {
     /// <summary>
-    /// Used on platforms where secure storage hasn't been built yet. Nothing can have been saved, so reading
-    /// a secret just finds nothing; saving one gives a clear error instead.
+    /// For platforms we haven't built secure storage for yet.
     /// </summary>
     public class UnsupportedSecretStore : ISecretStore
     {

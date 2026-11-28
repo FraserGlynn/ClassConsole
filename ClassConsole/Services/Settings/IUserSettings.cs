@@ -12,6 +12,8 @@ namespace ClassConsole.Services.Settings
         string ServiceAccountEmail { get; }
         string PrivateKey { get; }
 
+        bool HasCredentials { get; }
+
         int PageSize { get; }
         IReadOnlyList<ClassroomState> IncludedStates { get; }
     }

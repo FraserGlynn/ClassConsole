@@ -17,13 +17,13 @@
                 <ResourceInclude Source="/Styles/Icons.axaml" />
                 <ResourceInclude Source="/Styles/Controls/Buttons.axaml" />
                 <ResourceInclude Source="/Styles/Controls/TextFields.axaml" />
+                <ResourceInclude Source="/Styles/Controls/Dialog.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
 
     <Application.Styles>
-        <!-- Fluent stays underneath, so any control we haven't restyled yet still works.
-             Its accent and background are set to our M3 colours so those controls fit in. -->
+        <!-- Fluent stays underneath for any controls we haven't restyled yet -->
         <FluentTheme>
             <FluentTheme.Palettes>
                 <ColorPaletteResources x:Key="Light" Accent="#6750A4" RegionColor="#FEF7FF" />
@@ -31,7 +31,11 @@
             </FluentTheme.Palettes>
         </FluentTheme>
 
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+
         <StyleInclude Source="/Styles/Tokens/Typography.axaml" />
         <StyleInclude Source="/Styles/Controls/Icons.axaml" />
+        <StyleInclude Source="/Styles/Controls/Progress.axaml" />
+        <StyleInclude Source="/Styles/Controls/DataGrid.axaml" />
     </Application.Styles>
 </Application>
