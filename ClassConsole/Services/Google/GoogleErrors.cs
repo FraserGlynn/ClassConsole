@@ -2,6 +2,7 @@ using ClassConsole.Resources;
 using Google;
 using Google.Apis.Auth.OAuth2.Responses;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -15,22 +16,23 @@ namespace ClassConsole.Services.Google
     /// </summary>
     public static class GoogleErrors
     {
-        public static ClassConsoleException ToClassConsoleException(Exception exception, string adminEmail)
+        /// <param name="scopes">The scopes the request signed in with, so a refused sign-in can say which ones need granting.</param>
+        public static ClassConsoleException ToClassConsoleException(Exception exception, string adminEmail, IEnumerable<string>? scopes = null)
         {
             if (exception is ClassConsoleException classConsoleException)
             {
                 return classConsoleException;
             }
 
-            string message = GetMessage(exception, adminEmail);
+            string message = GetMessage(exception, adminEmail, scopes);
             return new ClassConsoleException(message, exception);
         }
 
-        private static string GetMessage(Exception exception, string adminEmail)
+        private static string GetMessage(Exception exception, string adminEmail, IEnumerable<string>? scopes)
         {
             if (exception is TokenResponseException tokenException)
             {
-                return GetSignInMessage(tokenException, adminEmail);
+                return GetSignInMessage(tokenException, adminEmail, scopes);
             }
 
             if (exception is GoogleApiException apiException)
@@ -47,12 +49,17 @@ namespace ClassConsole.Services.Google
         }
 
         // Errors from signing in as the service account, before any classroom request is made
-        private static string GetSignInMessage(TokenResponseException exception, string adminEmail)
+        private static string GetSignInMessage(TokenResponseException exception, string adminEmail, IEnumerable<string>? scopes)
         {
             switch (exception.Error?.Error)
             {
                 case "unauthorized_client":
                 case "access_denied":
+                    if (scopes != null)
+                    {
+                        return string.Format(Strings.GoogleError_ScopesNotGranted, string.Join(Environment.NewLine, scopes));
+                    }
+
                     return string.Format(Strings.GoogleError_DelegationNotAuthorised, adminEmail);
 
                 case "invalid_grant":

@@ -1,9 +1,13 @@
+using System;
 using System.Text.Json;
 
 namespace ClassConsole.Services.Google
 {
     public class ServiceAccountKey
     {
+        private const string PrivateKeyStart = "-----BEGIN PRIVATE KEY-----";
+        private const string PrivateKeyEnd = "-----END PRIVATE KEY-----";
+
         public string ClientEmail { get; }
         public string PrivateKey { get; }
 
@@ -40,6 +44,22 @@ namespace ClassConsole.Services.Google
             {
                 return null;
             }
+        }
+
+        /// <summary>
+        /// Tidies up a private key that's been pasted in. Returns null if it isn't one.
+        /// </summary>
+        public static string? TryReadPrivateKey(string text)
+        {
+            // Keys copied straight out of the JSON file have "\n" written out instead of new lines
+            string privateKey = text.Trim().Replace("\\n", "\n");
+
+            if (privateKey.StartsWith(PrivateKeyStart, StringComparison.Ordinal) == false || privateKey.Contains(PrivateKeyEnd, StringComparison.Ordinal) == false)
+            {
+                return null;
+            }
+
+            return privateKey + "\n";
         }
 
         private static string? GetString(JsonElement element, string propertyName)

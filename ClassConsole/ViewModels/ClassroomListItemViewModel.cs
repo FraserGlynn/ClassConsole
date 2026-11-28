@@ -9,6 +9,8 @@ namespace ClassConsole.ViewModels
     {
         private readonly SelectedClassroomsStore _selectedClassroomsStore;
 
+        private bool _haveDetailsFailed;
+
         public ClassroomModel Classroom { get; }
 
         public bool IsSelected
@@ -60,6 +62,11 @@ namespace ClassConsole.ViewModels
         public string Teachers => Classroom.TeacherCount?.ToString("N0") ?? string.Empty;
         public string Students => Classroom.StudentCount?.ToString("N0") ?? string.Empty;
 
+        /// <summary>
+        /// Shows placeholders in the owner and count cells until they've loaded. If loading fails they're left blank.
+        /// </summary>
+        public bool IsLoadingDetails => Classroom.HasDetails == false && _haveDetailsFailed == false;
+
         public ClassroomListItemViewModel(ClassroomModel classroom, SelectedClassroomsStore selectedClassroomsStore)
         {
             Classroom = classroom;
@@ -71,6 +78,13 @@ namespace ClassConsole.ViewModels
             OnPropertyChanged(nameof(Owner));
             OnPropertyChanged(nameof(Teachers));
             OnPropertyChanged(nameof(Students));
+            OnPropertyChanged(nameof(IsLoadingDetails));
+        }
+
+        public void DetailsFailed()
+        {
+            _haveDetailsFailed = true;
+            OnPropertyChanged(nameof(IsLoadingDetails));
         }
 
         public void RefreshSelection() => OnPropertyChanged(nameof(IsSelected));

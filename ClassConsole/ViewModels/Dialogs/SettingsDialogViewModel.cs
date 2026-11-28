@@ -1,3 +1,4 @@
+using Avalonia.Threading;
 using ClassConsole.Commands;
 using ClassConsole.Resources;
 using ClassConsole.Services;
@@ -26,6 +27,8 @@ namespace ClassConsole.ViewModels.Dialogs
         private readonly RelayCommand _saveCommand;
 
         private CancellationTokenSource? _testCancellation;
+
+        // The saved key, or one read from a key file. Never shown.
         private string _privateKey;
 
         public string AdminEmail
@@ -43,13 +46,75 @@ namespace ClassConsole.ViewModels.Dialogs
         public string ServiceAccountEmail
         {
             get => Get(string.Empty);
-            private set
+            set
             {
                 if (Set(value))
                 {
                     OnPropertyChanged(nameof(KeyFileSummary));
                     DetailsChanged();
                 }
+            }
+        }
+
+        /// <summary>
+        /// Which half of the segmented button is picked: a key file, or typing the details in.
+        /// </summary>
+        public bool IsManualEntry
+        {
+            get => Get<bool>();
+            set
+            {
+                if (Set(value))
+                {
+                    OnPropertyChanged(nameof(IsKeyFileEntry));
+                    DetailsChanged();
+                }
+            }
+        }
+
+        // Only acts on being ticked, the other button being unticked is handled by IsManualEntry
+        public bool IsKeyFileEntry
+        {
+            get
+            {
+                return IsManualEntry == false;
+            }
+            set
+            {
+                if (value)
+                {
+                    IsManualEntry = false;
+                }
+            }
+        }
+
+        /// <summary>
+        /// What's been pasted into the private key box. Left empty, the saved key is kept.
+        /// </summary>
+        public string PrivateKeyText
+        {
+            get => Get(string.Empty);
+            set
+            {
+                if (Set(value))
+                {
+                    ReadPastedKeyFile();
+                    OnPropertyChanged(nameof(PrivateKeyHelp));
+                    DetailsChanged();
+                }
+            }
+        }
+
+        public string PrivateKeyHelp
+        {
+            get
+            {
+                if (string.IsNullOrWhiteSpace(PrivateKeyText) && string.IsNullOrWhiteSpace(_privateKey) == false)
+                {
+                    return Strings.Settings_PrivateKeySaved;
+                }
+
+                return Strings.Settings_PrivateKeyHelp;
             }
         }
 
@@ -124,14 +189,36 @@ namespace ClassConsole.ViewModels.Dialogs
             }
 
             _privateKey = key.PrivateKey;
+            PrivateKeyText = string.Empty;
             ServiceAccountEmail = key.ClientEmail;
+            OnPropertyChanged(nameof(PrivateKeyHelp));
+        }
+
+        // If the whole key file was pasted in, both boxes are filled in from it
+        private void ReadPastedKeyFile()
+        {
+            if (PrivateKeyText.TrimStart().StartsWith('{') == false)
+            {
+                return;
+            }
+
+            ServiceAccountKey? key = ServiceAccountKey.TryRead(PrivateKeyText);
+            if (key == null)
+            {
+                return;
+            }
+
+            ServiceAccountEmail = key.ClientEmail;
+
+            // The text box ignores changes made while it's still updating us, so this waits until it's finished
+            Dispatcher.UIThread.Post(() => PrivateKeyText = key.PrivateKey);
         }
 
         private async Task TestConnectionAsync()
         {
-            if (IsAdminEmailValid() == false)
+            string? privateKey = CheckDetails();
+            if (privateKey == null)
             {
-                ErrorMessage = Strings.Settings_Error_AdminEmailInvalid;
                 return;
             }
 
@@ -142,7 +229,7 @@ namespace ClassConsole.ViewModels.Dialogs
 
             try
             {
-                await _googleServiceProvider.TestConnectionAsync(AdminEmail.Trim(), ServiceAccountEmail, _privateKey, _testCancellation.Token);
+                await _googleServiceProvider.TestConnectionAsync(AdminEmail.Trim(), ServiceAccountEmail.Trim(), privateKey, _testCancellation.Token);
                 InfoMessage = Strings.Settings_TestSucceeded;
             }
             catch (OperationCanceledException)
@@ -163,9 +250,9 @@ namespace ClassConsole.ViewModels.Dialogs
 
         private void Save()
         {
-            if (IsAdminEmailValid() == false)
+            string? privateKey = CheckDetails();
+            if (privateKey == null)
             {
-                ErrorMessage = Strings.Settings_Error_AdminEmailInvalid;
                 return;
             }
 
@@ -174,8 +261,8 @@ namespace ClassConsole.ViewModels.Dialogs
                 _settingsService.Update(settings =>
                 {
                     settings.AdminEmail = AdminEmail.Trim();
-                    settings.ServiceAccountEmail = ServiceAccountEmail;
-                    settings.PrivateKey = _privateKey;
+                    settings.ServiceAccountEmail = ServiceAccountEmail.Trim();
+                    settings.PrivateKey = privateKey;
                 });
 
                 Close();
@@ -187,14 +274,49 @@ namespace ClassConsole.ViewModels.Dialogs
             }
         }
 
-        private bool HasAllDetails()
+        /// <summary>
+        /// Shows what's wrong and returns null if the details can't be used, otherwise returns the private key to use.
+        /// </summary>
+        private string? CheckDetails()
         {
-            return string.IsNullOrWhiteSpace(AdminEmail) == false
-                && string.IsNullOrWhiteSpace(ServiceAccountEmail) == false
-                && string.IsNullOrWhiteSpace(_privateKey) == false;
+            if (IsEmailValid(AdminEmail) == false)
+            {
+                ErrorMessage = Strings.Settings_Error_AdminEmailInvalid;
+                return null;
+            }
+
+            if (IsEmailValid(ServiceAccountEmail) == false)
+            {
+                ErrorMessage = Strings.Settings_Error_ServiceAccountEmailInvalid;
+                return null;
+            }
+
+            if (UsesPastedKey())
+            {
+                string? pastedKey = ServiceAccountKey.TryReadPrivateKey(PrivateKeyText);
+                if (pastedKey == null)
+                {
+                    ErrorMessage = Strings.Settings_Error_PrivateKeyInvalid;
+                }
+
+                return pastedKey;
+            }
+
+            return _privateKey;
         }
 
-        private bool IsAdminEmailValid() => MailAddress.TryCreate(AdminEmail.Trim(), out MailAddress? _);
+        private bool HasAllDetails()
+        {
+            bool hasPrivateKey = UsesPastedKey() || string.IsNullOrWhiteSpace(_privateKey) == false;
+
+            return string.IsNullOrWhiteSpace(AdminEmail) == false
+                && string.IsNullOrWhiteSpace(ServiceAccountEmail) == false
+                && hasPrivateKey;
+        }
+
+        private bool UsesPastedKey() => IsManualEntry && string.IsNullOrWhiteSpace(PrivateKeyText) == false;
+
+        private static bool IsEmailValid(string email) => MailAddress.TryCreate(email.Trim(), out MailAddress? _);
 
         // Anything the last test said no longer applies once the details change
         private void DetailsChanged()

@@ -24,7 +24,20 @@
                        TextWrapping="Wrap"
                        Text="{x:Static resources:Strings.Settings_ConnectionBody}" />
 
-            <StackPanel Orientation="Horizontal" Spacing="12">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton Theme="{StaticResource SegmentedButton}"
+                             Classes="First"
+                             GroupName="KeyEntry"
+                             Content="{x:Static resources:Strings.Settings_KeyFileMode}"
+                             IsChecked="{Binding IsKeyFileEntry}" />
+                <RadioButton Theme="{StaticResource SegmentedButton}"
+                             Classes="Last"
+                             GroupName="KeyEntry"
+                             Content="{x:Static resources:Strings.Settings_ManualMode}"
+                             IsChecked="{Binding IsManualEntry}" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding IsKeyFileEntry}">
                 <Button Theme="{StaticResource OutlinedButton}"
                         Content="{x:Static resources:Strings.Settings_ChooseKeyFile}"
                         Command="{Binding ChooseKeyFileCommand}" />
@@ -34,6 +47,23 @@
                            MaxWidth="300"
                            Text="{Binding KeyFileSummary}"
                            ToolTip.Tip="{Binding KeyFileSummary}" />
+            </StackPanel>
+
+            <StackPanel Spacing="16" IsVisible="{Binding IsManualEntry}">
+                <TextBox Theme="{StaticResource OutlinedTextField}"
+                         PlaceholderText="{x:Static resources:Strings.Settings_ServiceAccountEmail}"
+                         Text="{Binding ServiceAccountEmail}" />
+                <StackPanel Spacing="4">
+                    <TextBox Theme="{StaticResource OutlinedTextField}"
+                             PlaceholderText="{x:Static resources:Strings.Settings_PrivateKey}"
+                             AcceptsReturn="True"
+                             Height="140"
+                             Text="{Binding PrivateKeyText}" />
+                    <TextBlock Classes="BodySmall"
+                               Margin="16,0,0,0"
+                               TextWrapping="Wrap"
+                               Text="{Binding PrivateKeyHelp}" />
+                </StackPanel>
             </StackPanel>
 
             <StackPanel Spacing="4" Margin="0,8,0,0">
