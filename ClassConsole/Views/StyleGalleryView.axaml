@@ -1,0 +1,191 @@
+<!--
+    A page for checking the M3 styling without needing to connect to Google. Only reachable in debug builds,
+    so its text isn't in Strings.resx.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="1600"
+             x:Class="ClassConsole.Views.StyleGalleryView">
+
+    <UserControl.Styles>
+        <Style Selector="Border.Card">
+            <Setter Property="Background" Value="{DynamicResource SurfaceContainerLowBrush}" />
+            <Setter Property="CornerRadius" Value="{StaticResource CornerMedium}" />
+            <Setter Property="Padding" Value="24" />
+        </Style>
+        <Style Selector="TextBlock.SectionTitle">
+            <Setter Property="Margin" Value="0,0,0,16" />
+        </Style>
+        <Style Selector="Border.ShapeSample">
+            <Setter Property="Width" Value="96" />
+            <Setter Property="Height" Value="64" />
+            <Setter Property="Background" Value="{DynamicResource PrimaryContainerBrush}" />
+        </Style>
+        <Style Selector="Border.ElevationSample">
+            <Setter Property="Width" Value="96" />
+            <Setter Property="Height" Value="64" />
+            <Setter Property="CornerRadius" Value="{StaticResource CornerMedium}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceContainerLowBrush}" />
+        </Style>
+        <Style Selector="StackPanel.Sample > TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer>
+        <StackPanel Margin="24,8,24,24" Spacing="24" MaxWidth="1100">
+
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="HeadlineSmall" Text="Style gallery" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                    <Button Theme="{StaticResource OutlinedButton}" Content="Light" Click="LightButton_Click" />
+                    <Button Theme="{StaticResource OutlinedButton}" Content="Dark" Click="DarkButton_Click" />
+                    <Button Theme="{StaticResource OutlinedButton}" Content="Follow system" Click="SystemButton_Click" />
+                </StackPanel>
+            </Grid>
+
+            <Border Classes="Card">
+                <StackPanel>
+                    <TextBlock Classes="TitleMedium SectionTitle" Text="Colour roles" />
+                    <WrapPanel Name="ColourSwatches" ItemSpacing="8" LineSpacing="8" />
+                </StackPanel>
+            </Border>
+
+            <Border Classes="Card">
+                <StackPanel Spacing="4">
+                    <TextBlock Classes="TitleMedium SectionTitle" Text="Type scale" />
+                    <TextBlock Classes="DisplayLarge" Text="Display Large" />
+                    <TextBlock Classes="DisplayMedium" Text="Display Medium" />
+                    <TextBlock Classes="DisplaySmall" Text="Display Small" />
+                    <TextBlock Classes="HeadlineLarge" Text="Headline Large" />
+                    <TextBlock Classes="HeadlineMedium" Text="Headline Medium" />
+                    <TextBlock Classes="HeadlineSmall" Text="Headline Small" />
+                    <TextBlock Classes="TitleLarge" Text="Title Large" />
+                    <TextBlock Classes="TitleMedium" Text="Title Medium" />
+                    <TextBlock Classes="TitleSmall" Text="Title Small" />
+                    <TextBlock Classes="BodyLarge" Text="Body Large: the quick brown fox jumps over the lazy dog" />
+                    <TextBlock Classes="BodyMedium" Text="Body Medium: the quick brown fox jumps over the lazy dog" />
+                    <TextBlock Classes="BodySmall" Text="Body Small: the quick brown fox jumps over the lazy dog" />
+                    <TextBlock Classes="LabelLarge" Text="Label Large" />
+                    <TextBlock Classes="LabelMedium" Text="Label Medium" />
+                    <TextBlock Classes="LabelSmall" Text="Label Small" />
+                </StackPanel>
+            </Border>
+
+            <Border Classes="Card">
+                <StackPanel Spacing="16">
+                    <TextBlock Classes="TitleMedium SectionTitle" Text="Shape and elevation" />
+                    <WrapPanel ItemSpacing="16" LineSpacing="16">
+                        <StackPanel Classes="Sample" Spacing="4">
+                            <Border Classes="ShapeSample" CornerRadius="{StaticResource CornerNone}" />
+                            <TextBlock Classes="LabelMedium" Text="None" />
+                        </StackPanel>
+                        <StackPanel Classes="Sample" Spacing="4">
+                            <Border Classes="ShapeSample" CornerRadius="{StaticResource CornerExtraSmall}" />
+                            <TextBlock Classes="LabelMedium" Text="Extra small" />
+                        </StackPanel>
+                        <StackPanel Classes="Sample" Spacing="4">
+                            <Border Classes="ShapeSample" CornerRadius="{StaticResource CornerSmall}" />
+                            <TextBlock Classes="LabelMedium" Text="Small" />
+                        </StackPanel>
+                        <StackPanel Classes="Sample" Spacing="4">
+                            <Border Classes="ShapeSample" CornerRadius="{StaticResource CornerMedium}" />
+                            <TextBlock Classes="LabelMedium" Text="Medium" />
+                        </StackPanel>
+                        <StackPanel Classes="Sample" Spacing="4">
+                            <Border Classes="ShapeSample" CornerRadius="{StaticResource CornerLarge}" />
+                            <TextBlock Classes="LabelMedium" Text="Large" />
+                        </StackPanel>
+                        <StackPanel Classes="Sample" Spacing="4">
+                            <Border Classes="ShapeSample" CornerRadius="{StaticResource CornerExtraLarge}" />
+                            <TextBlock Classes="LabelMedium" Text="Extra large" />
+                        </StackPanel>
+                        <StackPanel Classes="Sample" Spacing="4">
+                            <Border Classes="ShapeSample" CornerRadius="{StaticResource CornerFull}" />
+                            <TextBlock Classes="LabelMedium" Text="Full" />
+                        </StackPanel>
+                    </WrapPanel>
+                    <WrapPanel ItemSpacing="24" LineSpacing="16">
+                        <StackPanel Classes="Sample" Spacing="8">
+                            <Border Classes="ElevationSample" BoxShadow="{StaticResource Elevation0}" />
+                            <TextBlock Classes="LabelMedium" Text="Level 0" />
+                        </StackPanel>
+                        <StackPanel Classes="Sample" Spacing="8">
+                            <Border Classes="ElevationSample" BoxShadow="{StaticResource Elevation1}" />
+                            <TextBlock Classes="LabelMedium" Text="Level 1" />
+                        </StackPanel>
+                        <StackPanel Classes="Sample" Spacing="8">
+                            <Border Classes="ElevationSample" BoxShadow="{StaticResource Elevation2}" />
+                            <TextBlock Classes="LabelMedium" Text="Level 2" />
+                        </StackPanel>
+                        <StackPanel Classes="Sample" Spacing="8">
+                            <Border Classes="ElevationSample" BoxShadow="{StaticResource Elevation3}" />
+                            <TextBlock Classes="LabelMedium" Text="Level 3" />
+                        </StackPanel>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="Card">
+                <StackPanel Spacing="16">
+                    <TextBlock Classes="TitleMedium SectionTitle" Text="Buttons" />
+                    <WrapPanel ItemSpacing="12" LineSpacing="12">
+                        <Button Theme="{StaticResource FilledButton}" Content="Filled" />
+                        <Button Theme="{StaticResource TonalButton}" Content="Tonal" />
+                        <Button Theme="{StaticResource OutlinedButton}" Content="Outlined" />
+                        <Button Theme="{StaticResource TextButton}" Content="Text" />
+                        <Button Theme="{StaticResource IconButton}" ToolTip.Tip="Refresh">
+                            <PathIcon Data="{StaticResource RefreshIcon}" />
+                        </Button>
+                        <Button Theme="{StaticResource IconButton}" ToolTip.Tip="Settings">
+                            <PathIcon Data="{StaticResource SettingsIcon}" />
+                        </Button>
+                    </WrapPanel>
+                    <WrapPanel ItemSpacing="12" LineSpacing="12">
+                        <Button Theme="{StaticResource FilledButton}" Content="Filled" IsEnabled="False" />
+                        <Button Theme="{StaticResource TonalButton}" Content="Tonal" IsEnabled="False" />
+                        <Button Theme="{StaticResource OutlinedButton}" Content="Outlined" IsEnabled="False" />
+                        <Button Theme="{StaticResource TextButton}" Content="Text" IsEnabled="False" />
+                        <Button Theme="{StaticResource IconButton}" IsEnabled="False">
+                            <PathIcon Data="{StaticResource RefreshIcon}" />
+                        </Button>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="Card">
+                <Border.Resources>
+                    <!-- The card isn't plain Surface, so the floating label needs the card's colour behind it -->
+                    <SolidColorBrush x:Key="TextFieldLabelBackgroundBrush" Color="{DynamicResource SurfaceContainerLowColor}" />
+                </Border.Resources>
+                <StackPanel Spacing="16">
+                    <TextBlock Classes="TitleMedium SectionTitle" Text="Text fields" />
+                    <WrapPanel ItemSpacing="16" LineSpacing="16">
+                        <TextBox Theme="{StaticResource OutlinedTextField}" Width="280" PlaceholderText="Classroom name" />
+                        <TextBox Theme="{StaticResource OutlinedTextField}" Width="280" PlaceholderText="Section" Text="9X1" />
+                        <TextBox Theme="{StaticResource OutlinedTextField}" Width="280" PlaceholderText="Disabled" Text="Can't edit this" IsEnabled="False" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="Card">
+                <StackPanel>
+                    <TextBlock Classes="TitleMedium SectionTitle" Text="Icons" />
+                    <WrapPanel ItemSpacing="16" LineSpacing="16">
+                        <PathIcon Data="{StaticResource AddIcon}" ToolTip.Tip="Add" />
+                        <PathIcon Data="{StaticResource ArchiveIcon}" ToolTip.Tip="Archive" />
+                        <PathIcon Data="{StaticResource CloseIcon}" ToolTip.Tip="Close" />
+                        <PathIcon Data="{StaticResource DeleteIcon}" ToolTip.Tip="Delete" />
+                        <PathIcon Data="{StaticResource PaletteIcon}" ToolTip.Tip="Palette" />
+                        <PathIcon Data="{StaticResource RefreshIcon}" ToolTip.Tip="Refresh" />
+                        <PathIcon Data="{StaticResource SearchIcon}" ToolTip.Tip="Search" />
+                        <PathIcon Data="{StaticResource SettingsIcon}" ToolTip.Tip="Settings" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,137 @@
+<!--
+    Material Design 3 buttons: https://m3.material.io/components/buttons/specs
+    Use with <Button Theme="{StaticResource FilledButton}" />, or TonalButton, OutlinedButton, TextButton, IconButton.
+
+    Every theme is based on ButtonBase, which draws the container, a state layer (the tint shown on hover,
+    focus and press) and a focus ring for keyboard users.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ControlTheme x:Key="ButtonBase" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{StaticResource CornerFull}" />
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="Padding" Value="24,0" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Name="PART_FocusRing"
+                            Margin="-4"
+                            BorderThickness="3"
+                            BorderBrush="{DynamicResource SecondaryBrush}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            IsVisible="False" />
+                    <Border Name="PART_Container"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}" />
+                    <Border Name="PART_StateLayer"
+                            Background="{TemplateBinding Foreground}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Opacity="0"
+                            IsHitTestVisible="False">
+                        <Border.Transitions>
+                            <Transitions>
+                                <DoubleTransition Property="Opacity" Duration="{StaticResource StateTransitionDuration}" />
+                            </Transitions>
+                        </Border.Transitions>
+                    </Border>
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Padding="{TemplateBinding Padding}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      RecognizesAccessKey="True" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover /template/ Border#PART_StateLayer">
+            <Setter Property="Opacity" Value="{StaticResource StateHoverOpacity}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_StateLayer">
+            <Setter Property="Opacity" Value="{StaticResource StateFocusOpacity}" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#PART_StateLayer">
+            <Setter Property="Opacity" Value="{StaticResource StatePressedOpacity}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}" />
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+        <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Opacity" Value="{StaticResource DisabledContentOpacity}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="FilledButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+        <Setter Property="Background" Value="{DynamicResource PrimaryBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}" />
+
+        <Style Selector="^:pointerover /template/ Border#PART_Container">
+            <Setter Property="BoxShadow" Value="{StaticResource Elevation1}" />
+        </Style>
+        <Style Selector="^:disabled /template/ Border#PART_Container">
+            <Setter Property="Background" Value="{DynamicResource OnSurfaceBrush}" />
+            <Setter Property="Opacity" Value="{StaticResource DisabledContainerOpacity}" />
+            <Setter Property="BoxShadow" Value="{StaticResource Elevation0}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="TonalButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+        <Setter Property="Background" Value="{DynamicResource SecondaryContainerBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource OnSecondaryContainerBrush}" />
+
+        <Style Selector="^:pointerover /template/ Border#PART_Container">
+            <Setter Property="BoxShadow" Value="{StaticResource Elevation1}" />
+        </Style>
+        <Style Selector="^:disabled /template/ Border#PART_Container">
+            <Setter Property="Background" Value="{DynamicResource OnSurfaceBrush}" />
+            <Setter Property="Opacity" Value="{StaticResource DisabledContainerOpacity}" />
+            <Setter Property="BoxShadow" Value="{StaticResource Elevation0}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="OutlinedButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+
+        <Style Selector="^:focus-visible /template/ Border#PART_Container">
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+        </Style>
+        <Style Selector="^:disabled /template/ Border#PART_Container">
+            <Setter Property="BorderBrush" Value="{DynamicResource OnSurfaceBrush}" />
+            <Setter Property="Opacity" Value="{StaticResource DisabledContainerOpacity}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="TextButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+        <Setter Property="Padding" Value="12,0" />
+    </ControlTheme>
+
+    <ControlTheme x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+        <Setter Property="Foreground" Value="{DynamicResource OnSurfaceVariantBrush}" />
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="8" />
+    </ControlTheme>
+
+</ResourceDictionary>

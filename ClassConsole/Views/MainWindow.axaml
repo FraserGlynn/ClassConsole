@@ -1,0 +1,59 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ClassConsole.ViewModels"
+        xmlns:views="using:ClassConsole.Views"
+        xmlns:resources="using:ClassConsole.Resources"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
+        x:Class="ClassConsole.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="{x:Static resources:Strings.App_Title}"
+        Width="1200" Height="800"
+        MinWidth="800" MinHeight="500"
+        Background="{DynamicResource SurfaceBrush}"
+        Foreground="{DynamicResource OnSurfaceBrush}">
+
+    <Design.DataContext>
+        <!-- Only used by the XAML previewer. The real DataContext is set in App.axaml.cs. -->
+        <vm:MainViewModel />
+    </Design.DataContext>
+
+    <DockPanel>
+        <!-- M3 small top app bar -->
+        <Grid DockPanel.Dock="Top"
+              Height="64"
+              Margin="16,0,8,0"
+              ColumnDefinitions="*,Auto">
+            <TextBlock Classes="TitleLarge"
+                       Text="{x:Static resources:Strings.App_Title}"
+                       VerticalAlignment="Center" />
+            <Button Grid.Column="1"
+                    Theme="{StaticResource IconButton}"
+                    IsVisible="{Binding IsDebugBuild}"
+                    Command="{Binding ToggleStyleGalleryCommand}"
+                    ToolTip.Tip="{x:Static resources:Strings.MainWindow_OpenStyleGallery}">
+                <PathIcon Data="{StaticResource PaletteIcon}" />
+            </Button>
+        </Grid>
+
+        <Panel>
+            <StackPanel IsVisible="{Binding !IsStyleGalleryOpen}"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="8">
+                <TextBlock Classes="HeadlineSmall"
+                           HorizontalAlignment="Center"
+                           Text="{x:Static resources:Strings.MainWindow_EmptyTitle}" />
+                <TextBlock Classes="BodyMedium"
+                           HorizontalAlignment="Center"
+                           Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                           Text="{x:Static resources:Strings.MainWindow_EmptyBody}" />
+            </StackPanel>
+
+            <views:StyleGalleryView IsVisible="{Binding IsStyleGalleryOpen}" />
+        </Panel>
+    </DockPanel>
+
+</Window>

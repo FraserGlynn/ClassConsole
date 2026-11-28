@@ -1,0 +1,125 @@
+<!--
+    Material Design 3 outlined text field: https://m3.material.io/components/text-fields/specs
+    Use with <TextBox Theme="{StaticResource OutlinedTextField}" PlaceholderText="Label" />
+
+    PlaceholderText is shown as the M3 label. It sits inside the field while it's empty, then moves up onto
+    the outline once the field has focus or some text. The label's background has to match whatever the
+    field sits on. If the field isn't on the plain Surface colour, override the brush in the container, e.g.
+    <SolidColorBrush x:Key="TextFieldLabelBackgroundBrush" Color="{DynamicResource SurfaceContainerLowColor}" />
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ControlTheme x:Key="OutlinedTextField" TargetType="TextBox">
+        <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource CornerExtraSmall}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource PrimaryBrush}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource PrimaryContainerBrush}" />
+        <Setter Property="SelectionForegroundBrush" Value="{DynamicResource OnPrimaryContainerBrush}" />
+        <Setter Property="MinHeight" Value="56" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="LetterSpacing" Value="0.5" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Ibeam" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <!-- The floating label sits half above the field, so it mustn't be clipped -->
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Name="PART_Outline"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}" />
+
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <ContentPresenter Grid.Column="0"
+                                          Content="{TemplateBinding InnerLeftContent}"
+                                          VerticalAlignment="Center" />
+                        <ScrollViewer Name="PART_ScrollViewer"
+                                      Grid.Column="1"
+                                      Margin="{TemplateBinding Padding}"
+                                      HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                      VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}">
+                            <TextPresenter Name="PART_TextPresenter"
+                                           Text="{TemplateBinding Text, Mode=TwoWay}"
+                                           CaretIndex="{TemplateBinding CaretIndex}"
+                                           CaretBrush="{TemplateBinding CaretBrush}"
+                                           CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
+                                           SelectionStart="{TemplateBinding SelectionStart}"
+                                           SelectionEnd="{TemplateBinding SelectionEnd}"
+                                           SelectionBrush="{TemplateBinding SelectionBrush}"
+                                           SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                           TextAlignment="{TemplateBinding TextAlignment}"
+                                           TextWrapping="{TemplateBinding TextWrapping}"
+                                           LineHeight="{TemplateBinding LineHeight}"
+                                           LetterSpacing="{TemplateBinding LetterSpacing}"
+                                           PasswordChar="{TemplateBinding PasswordChar}"
+                                           RevealPassword="{TemplateBinding RevealPassword}"
+                                           HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </ScrollViewer>
+                        <ContentPresenter Grid.Column="2"
+                                          Content="{TemplateBinding InnerRightContent}"
+                                          VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Border Name="PART_LabelBackground"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            Margin="12,0,0,0"
+                            Padding="4,0"
+                            IsHitTestVisible="False">
+                        <TextBlock Name="PART_Label"
+                                   Text="{TemplateBinding PlaceholderText}"
+                                   Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                   FontSize="16"
+                                   LetterSpacing="0.5" />
+                    </Border>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover /template/ Border#PART_Outline">
+            <Setter Property="BorderBrush" Value="{DynamicResource OnSurfaceBrush}" />
+        </Style>
+
+        <Style Selector="^:focus-within /template/ Border#PART_Outline">
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="^:focus-within /template/ TextBlock#PART_Label">
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+        </Style>
+
+        <!-- Move the label up onto the outline once there's focus or some text -->
+        <Style Selector="^:focus-within /template/ Border#PART_LabelBackground, ^:not(:empty) /template/ Border#PART_LabelBackground">
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Margin" Value="12,-8,0,0" />
+            <Setter Property="Background" Value="{DynamicResource TextFieldLabelBackgroundBrush}" />
+        </Style>
+        <Style Selector="^:focus-within /template/ TextBlock#PART_Label, ^:not(:empty) /template/ TextBlock#PART_Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="LineHeight" Value="16" />
+            <Setter Property="LetterSpacing" Value="0.4" />
+        </Style>
+
+        <Style Selector="^:disabled">
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+        <Style Selector="^:disabled /template/ Border#PART_Outline">
+            <Setter Property="BorderBrush" Value="{DynamicResource OnSurfaceBrush}" />
+            <Setter Property="Opacity" Value="{StaticResource DisabledContainerOpacity}" />
+        </Style>
+        <Style Selector="^:disabled /template/ ScrollViewer#PART_ScrollViewer, ^:disabled /template/ TextBlock#PART_Label">
+            <Setter Property="Opacity" Value="{StaticResource DisabledContentOpacity}" />
+        </Style>
+    </ControlTheme>
+
+</ResourceDictionary>
