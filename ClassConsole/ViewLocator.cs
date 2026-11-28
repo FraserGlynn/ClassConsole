@@ -7,7 +7,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace ClassConsole
 {
     /// <summary>
-    /// Finds the view for a view model by name: ClassConsole.ViewModels.XViewModel shows ClassConsole.Views.XView.
+    /// XViewModel shows XView.
     /// </summary>
     [RequiresUnreferencedCode(
         "Finding views by name uses reflection, which trimming could remove.",
@@ -34,7 +34,7 @@ namespace ClassConsole
 
         public bool Match(object? data)
         {
-            return data is ViewModel;
+            return data is BaseViewModel;
         }
     }
 }

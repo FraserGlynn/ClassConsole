@@ -1,10 +1,4 @@
-<!--
-    Material Design 3 buttons: https://m3.material.io/components/buttons/specs
-    Use with <Button Theme="{StaticResource FilledButton}" />, or TonalButton, OutlinedButton, TextButton, IconButton.
-
-    Every theme is based on ButtonBase, which draws the container, a state layer (the tint shown on hover,
-    focus and press) and a focus ring for keyboard users.
--->
+<!-- M3 buttons: https://m3.material.io/components/buttons/specs -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 

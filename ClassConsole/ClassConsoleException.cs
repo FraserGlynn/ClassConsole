@@ -3,7 +3,7 @@ using System;
 namespace ClassConsole
 {
     /// <summary>
-    /// An error whose message is written for the person using the app, so it can be shown to them as it is.
+    /// The message is written for the user, so it can be shown to them as it is.
     /// </summary>
     public class ClassConsoleException : Exception
     {

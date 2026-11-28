@@ -1,21 +1,38 @@
 ﻿using ClassConsole.Commands;
+using ClassConsole.Services.Google;
+using ClassConsole.Stores;
+using ClassConsole.ViewModels.Dialogs;
+using System;
+using System.Threading.Tasks;
 using System.Windows.Input;
 
 namespace ClassConsole.ViewModels
 {
-    public class MainViewModel : ViewModel
+    public class MainViewModel : BaseViewModel
     {
-        private bool _isStyleGalleryOpen;
+        private readonly IClassroomInteraction _classroomInteraction;
+        private readonly DialogNavigationStore _dialogNavigationStore;
+        private readonly DialogFactory _dialogFactory;
+
+        public ClassroomListViewModel ClassroomList { get; }
+
+        public DialogViewModel? CurrentDialog => _dialogNavigationStore.CurrentDialog;
+        public bool IsDialogOpen => _dialogNavigationStore.IsOpen;
+
+        public bool CanConnect => _classroomInteraction.CanConnect;
+        public bool ShowConnectPrompt => CanConnect == false && IsStyleGalleryOpen == false;
+        public bool ShowClassroomList => CanConnect && IsStyleGalleryOpen == false;
+
         public bool IsStyleGalleryOpen
         {
-            get
-            {
-                return _isStyleGalleryOpen;
-            }
+            get => Get<bool>();
             set
             {
-                _isStyleGalleryOpen = value;
-                OnPropertyChanged(nameof(IsStyleGalleryOpen));
+                if (Set(value))
+                {
+                    OnPropertyChanged(nameof(ShowConnectPrompt));
+                    OnPropertyChanged(nameof(ShowClassroomList));
+                }
             }
         }
 
@@ -25,13 +42,56 @@ namespace ClassConsole.ViewModels
         public bool IsDebugBuild => false;
 #endif
 
+        public ICommand OpenSettingsCommand { get; }
+        public ICommand CloseDialogCommand { get; }
         public ICommand ToggleStyleGalleryCommand { get; }
 
-        public MainViewModel()
+        public MainViewModel(IClassroomInteraction classroomInteraction, ClassroomListViewModel classroomList, DialogNavigationStore dialogNavigationStore, DialogFactory dialogFactory)
         {
-            ToggleStyleGalleryCommand = new RelayCommand(ToggleStyleGallery);
+            _classroomInteraction = classroomInteraction;
+            _dialogNavigationStore = dialogNavigationStore;
+            _dialogFactory = dialogFactory;
+            ClassroomList = classroomList;
+
+            OpenSettingsCommand = new RelayCommand(OpenSettings);
+            CloseDialogCommand = new RelayCommand(_dialogNavigationStore.Close);
+            ToggleStyleGalleryCommand = new RelayCommand(() => IsStyleGalleryOpen = IsStyleGalleryOpen == false);
+
+            _dialogNavigationStore.CurrentDialogChanged += DialogNavigationStore_CurrentDialogChanged;
+            _classroomInteraction.ConnectionChanged += ClassroomInteraction_ConnectionChanged;
         }
 
-        private void ToggleStyleGallery() => IsStyleGalleryOpen = IsStyleGalleryOpen == false;
+        /// <summary>
+        /// Called once the window is showing.
+        /// </summary>
+        public async Task StartAsync()
+        {
+            if (CanConnect)
+            {
+                await ClassroomList.LoadCommand.ExecuteAsync();
+            }
+        }
+
+        public override void Dispose()
+        {
+            _dialogNavigationStore.CurrentDialogChanged -= DialogNavigationStore_CurrentDialogChanged;
+            _classroomInteraction.ConnectionChanged -= ClassroomInteraction_ConnectionChanged;
+            base.Dispose();
+        }
+
+        private void OpenSettings() => _dialogNavigationStore.Open(_dialogFactory.CreateSettingsDialog());
+
+        private void DialogNavigationStore_CurrentDialogChanged(object? sender, EventArgs e)
+        {
+            OnPropertyChanged(nameof(CurrentDialog));
+            OnPropertyChanged(nameof(IsDialogOpen));
+        }
+
+        private void ClassroomInteraction_ConnectionChanged(object? sender, EventArgs e)
+        {
+            OnPropertyChanged(nameof(CanConnect));
+            OnPropertyChanged(nameof(ShowConnectPrompt));
+            OnPropertyChanged(nameof(ShowClassroomList));
+        }
     }
 }

@@ -65,20 +65,308 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Nothing to show yet.
+        ///   Looks up a localized string similar to Cancel.
         /// </summary>
-        public static string MainWindow_EmptyTitle {
+        public static string ClassroomList_Cancel {
             get {
-                return ResourceManager.GetString("MainWindow_EmptyTitle", resourceCulture);
+                return ResourceManager.GetString("ClassroomList_Cancel", resourceCulture);
             }
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Connecting to Google Classroom arrives in the next phase..
+        ///   Looks up a localized string similar to Loading classrooms….
         /// </summary>
-        public static string MainWindow_EmptyBody {
+        public static string ClassroomList_Loading {
             get {
-                return ResourceManager.GetString("MainWindow_EmptyBody", resourceCulture);
+                return ResourceManager.GetString("ClassroomList_Loading", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Loaded {0:N0} classrooms so far.
+        /// </summary>
+        public static string ClassroomList_LoadedCount {
+            get {
+                return ResourceManager.GetString("ClassroomList_LoadedCount", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Loading was cancelled before it finished..
+        /// </summary>
+        public static string ClassroomList_LoadCancelled {
+            get {
+                return ResourceManager.GetString("ClassroomList_LoadCancelled", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't load classrooms.
+        /// </summary>
+        public static string ClassroomList_LoadFailedTitle {
+            get {
+                return ResourceManager.GetString("ClassroomList_LoadFailedTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to There are no classrooms in the states being loaded..
+        /// </summary>
+        public static string ClassroomList_NoClassroomsBody {
+            get {
+                return ResourceManager.GetString("ClassroomList_NoClassroomsBody", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No classrooms found.
+        /// </summary>
+        public static string ClassroomList_NoClassroomsTitle {
+            get {
+                return ResourceManager.GetString("ClassroomList_NoClassroomsTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unknown.
+        /// </summary>
+        public static string ClassroomList_OwnerUnknown {
+            get {
+                return ResourceManager.GetString("ClassroomList_OwnerUnknown", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Try again.
+        /// </summary>
+        public static string ClassroomList_TryAgain {
+            get {
+                return ResourceManager.GetString("ClassroomList_TryAgain", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Active.
+        /// </summary>
+        public static string ClassroomState_Active {
+            get {
+                return ResourceManager.GetString("ClassroomState_Active", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Archived.
+        /// </summary>
+        public static string ClassroomState_Archived {
+            get {
+                return ResourceManager.GetString("ClassroomState_Archived", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Declined.
+        /// </summary>
+        public static string ClassroomState_Declined {
+            get {
+                return ResourceManager.GetString("ClassroomState_Declined", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Provisioned.
+        /// </summary>
+        public static string ClassroomState_Provisioned {
+            get {
+                return ResourceManager.GetString("ClassroomState_Provisioned", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Suspended.
+        /// </summary>
+        public static string ClassroomState_Suspended {
+            get {
+                return ResourceManager.GetString("ClassroomState_Suspended", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unknown.
+        /// </summary>
+        public static string ClassroomState_Unknown {
+            get {
+                return ResourceManager.GetString("ClassroomState_Unknown", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Created.
+        /// </summary>
+        public static string Column_Created {
+            get {
+                return ResourceManager.GetString("Column_Created", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Name.
+        /// </summary>
+        public static string Column_Name {
+            get {
+                return ResourceManager.GetString("Column_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Owner.
+        /// </summary>
+        public static string Column_Owner {
+            get {
+                return ResourceManager.GetString("Column_Owner", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Section.
+        /// </summary>
+        public static string Column_Section {
+            get {
+                return ResourceManager.GetString("Column_Section", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to State.
+        /// </summary>
+        public static string Column_State {
+            get {
+                return ResourceManager.GetString("Column_State", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Students.
+        /// </summary>
+        public static string Column_Students {
+            get {
+                return ResourceManager.GetString("Column_Students", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Teachers.
+        /// </summary>
+        public static string Column_Teachers {
+            get {
+                return ResourceManager.GetString("Column_Teachers", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Updated.
+        /// </summary>
+        public static string Column_Updated {
+            get {
+                return ResourceManager.GetString("Column_Updated", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The {0} isn't turned on in the service account's Google Cloud project. Turn it on, wait a few minutes, then try again..
+        /// </summary>
+        public static string GoogleError_ApiNotEnabled {
+            get {
+                return ResourceManager.GetString("GoogleError_ApiNotEnabled", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Google won't let the service account act as {0}. In the Google Admin console, check that domain-wide delegation is set up for this service account's client ID, with every scope listed in the setup guide..
+        /// </summary>
+        public static string GoogleError_DelegationNotAuthorised {
+            get {
+                return ResourceManager.GetString("GoogleError_DelegationNotAuthorised", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Google turned down the sign-in. Check that {0} is a real user in your organisation, and that the key file is still valid (it may have been deleted in Google Cloud)..
+        /// </summary>
+        public static string GoogleError_InvalidGrant {
+            get {
+                return ResourceManager.GetString("GoogleError_InvalidGrant", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The private key in the key file couldn't be used. Try choosing the key file again..
+        /// </summary>
+        public static string GoogleError_InvalidKey {
+            get {
+                return ResourceManager.GetString("GoogleError_InvalidKey", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't reach Google. Check your internet connection and try again..
+        /// </summary>
+        public static string GoogleError_NoConnection {
+            get {
+                return ResourceManager.GetString("GoogleError_NoConnection", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to ClassConsole isn't connected to Google yet. Add a service account key in settings..
+        /// </summary>
+        public static string GoogleError_NotConnected {
+            get {
+                return ResourceManager.GetString("GoogleError_NotConnected", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Google returned an error: {0}.
+        /// </summary>
+        public static string GoogleError_Other {
+            get {
+                return ResourceManager.GetString("GoogleError_Other", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} doesn't have permission to do this. ClassConsole needs to act as a Google Workspace admin..
+        /// </summary>
+        public static string GoogleError_PermissionDenied {
+            get {
+                return ResourceManager.GetString("GoogleError_PermissionDenied", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to ClassConsole uses a Google service account to see every classroom in your organisation. Set one up using the setup guide, then add its key file in settings..
+        /// </summary>
+        public static string MainWindow_ConnectBody {
+            get {
+                return ResourceManager.GetString("MainWindow_ConnectBody", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Connect to Google.
+        /// </summary>
+        public static string MainWindow_ConnectButton {
+            get {
+                return ResourceManager.GetString("MainWindow_ConnectButton", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Connect ClassConsole to Google.
+        /// </summary>
+        public static string MainWindow_ConnectTitle {
+            get {
+                return ResourceManager.GetString("MainWindow_ConnectTitle", resourceCulture);
             }
         }
 
@@ -92,6 +380,96 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Refresh classrooms.
+        /// </summary>
+        public static string MainWindow_Refresh {
+            get {
+                return ResourceManager.GetString("MainWindow_Refresh", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Settings.
+        /// </summary>
+        public static string MainWindow_Settings {
+            get {
+                return ResourceManager.GetString("MainWindow_Settings", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        public static string Dialog_Cancel {
+            get {
+                return ResourceManager.GetString("Dialog_Cancel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Save.
+        /// </summary>
+        public static string Dialog_Save {
+            get {
+                return ResourceManager.GetString("Dialog_Save", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to First page.
+        /// </summary>
+        public static string Paging_FirstPage {
+            get {
+                return ResourceManager.GetString("Paging_FirstPage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Last page.
+        /// </summary>
+        public static string Paging_LastPage {
+            get {
+                return ResourceManager.GetString("Paging_LastPage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Next page.
+        /// </summary>
+        public static string Paging_NextPage {
+            get {
+                return ResourceManager.GetString("Paging_NextPage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Previous page.
+        /// </summary>
+        public static string Paging_PreviousPage {
+            get {
+                return ResourceManager.GetString("Paging_PreviousPage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Rows per page.
+        /// </summary>
+        public static string Paging_RowsPerPage {
+            get {
+                return ResourceManager.GetString("Paging_RowsPerPage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0:N0}–{1:N0} of {2:N0}.
+        /// </summary>
+        public static string Paging_Summary {
+            get {
+                return ResourceManager.GetString("Paging_Summary", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Saving credentials securely isn't supported on this operating system yet..
         /// </summary>
         public static string SecretStore_Exception_PlatformNotSupported {
@@ -101,11 +479,146 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to The value for '{0}' is too large to keep in Windows Credential Manager..
+        ///   Looks up a localized string similar to That's too large to save in Windows Credential Manager..
         /// </summary>
         public static string SecretStore_Exception_SecretTooLarge {
             get {
                 return ResourceManager.GetString("SecretStore_Exception_SecretTooLarge", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Admin email.
+        /// </summary>
+        public static string Settings_AdminEmail {
+            get {
+                return ResourceManager.GetString("Settings_AdminEmail", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A Google Workspace admin in your organisation. ClassConsole acts as this person..
+        /// </summary>
+        public static string Settings_AdminEmailHelp {
+            get {
+                return ResourceManager.GetString("Settings_AdminEmailHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Choose key file….
+        /// </summary>
+        public static string Settings_ChooseKeyFile {
+            get {
+                return ResourceManager.GetString("Settings_ChooseKeyFile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to ClassConsole connects using a service account with domain-wide delegation. The setup guide explains how to create one and download its key file..
+        /// </summary>
+        public static string Settings_ConnectionBody {
+            get {
+                return ResourceManager.GetString("Settings_ConnectionBody", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Google connection.
+        /// </summary>
+        public static string Settings_ConnectionHeading {
+            get {
+                return ResourceManager.GetString("Settings_ConnectionHeading", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Enter the admin's full email address..
+        /// </summary>
+        public static string Settings_Error_AdminEmailInvalid {
+            get {
+                return ResourceManager.GetString("Settings_Error_AdminEmailInvalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to That file isn't a service account key. Choose the JSON key file you downloaded for the service account in Google Cloud..
+        /// </summary>
+        public static string Settings_Error_KeyFileUnreadable {
+            get {
+                return ResourceManager.GetString("Settings_Error_KeyFileUnreadable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a service account key file.
+        /// </summary>
+        public static string Settings_KeyFileDialogTitle {
+            get {
+                return ResourceManager.GetString("Settings_KeyFileDialogTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Service account key.
+        /// </summary>
+        public static string Settings_KeyFileType {
+            get {
+                return ResourceManager.GetString("Settings_KeyFileType", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No key file chosen yet.
+        /// </summary>
+        public static string Settings_NoKeyFile {
+            get {
+                return ResourceManager.GetString("Settings_NoKeyFile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Service account: {0}.
+        /// </summary>
+        public static string Settings_ServiceAccount {
+            get {
+                return ResourceManager.GetString("Settings_ServiceAccount", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Test connection.
+        /// </summary>
+        public static string Settings_TestConnection {
+            get {
+                return ResourceManager.GetString("Settings_TestConnection", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Connected. ClassConsole can read classrooms and users..
+        /// </summary>
+        public static string Settings_TestSucceeded {
+            get {
+                return ResourceManager.GetString("Settings_TestSucceeded", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Testing the connection….
+        /// </summary>
+        public static string Settings_Testing {
+            get {
+                return ResourceManager.GetString("Settings_Testing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Settings.
+        /// </summary>
+        public static string Settings_Title {
+            get {
+                return ResourceManager.GetString("Settings_Title", resourceCulture);
             }
         }
     }

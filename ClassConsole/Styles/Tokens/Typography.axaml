@@ -1,7 +1,4 @@
-<!--
-    Material Design 3 type scale: https://m3.material.io/styles/typography/type-scale-tokens
-    Use these as classes, e.g. <TextBlock Classes="TitleMedium" />
--->
+<!-- M3 type scale: https://m3.material.io/styles/typography/type-scale-tokens -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 

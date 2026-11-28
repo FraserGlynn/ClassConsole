@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="using:ClassConsole.Controls"
+             xmlns:resources="using:ClassConsole.Resources"
+             xmlns:vm="using:ClassConsole.ViewModels.Dialogs"
+             mc:Ignorable="d"
+             x:Class="ClassConsole.Views.Dialogs.SettingsDialogView"
+             x:DataType="vm:SettingsDialogViewModel">
+
+    <controls:Dialog Title="{Binding Title}"
+                    IsBusy="{Binding IsBusy}"
+                    CancelText="{x:Static resources:Strings.Dialog_Cancel}"
+                    CancelCommand="{Binding CancelCommand}"
+                    ConfirmText="{x:Static resources:Strings.Dialog_Save}"
+                    ConfirmCommand="{Binding SaveCommand}">
+
+        <StackPanel Width="480" Spacing="16">
+            <TextBlock Classes="TitleSmall"
+                       Foreground="{DynamicResource OnSurfaceBrush}"
+                       Text="{x:Static resources:Strings.Settings_ConnectionHeading}" />
+            <TextBlock Classes="BodyMedium"
+                       TextWrapping="Wrap"
+                       Text="{x:Static resources:Strings.Settings_ConnectionBody}" />
+
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <Button Theme="{StaticResource OutlinedButton}"
+                        Content="{x:Static resources:Strings.Settings_ChooseKeyFile}"
+                        Command="{Binding ChooseKeyFileCommand}" />
+                <TextBlock Classes="BodyMedium"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           MaxWidth="300"
+                           Text="{Binding KeyFileSummary}"
+                           ToolTip.Tip="{Binding KeyFileSummary}" />
+            </StackPanel>
+
+            <StackPanel Spacing="4" Margin="0,8,0,0">
+                <TextBox Theme="{StaticResource OutlinedTextField}"
+                         PlaceholderText="{x:Static resources:Strings.Settings_AdminEmail}"
+                         Text="{Binding AdminEmail}" />
+                <TextBlock Classes="BodySmall"
+                           Margin="16,0,0,0"
+                           TextWrapping="Wrap"
+                           Text="{x:Static resources:Strings.Settings_AdminEmailHelp}" />
+            </StackPanel>
+
+            <Button Theme="{StaticResource TonalButton}"
+                    HorizontalAlignment="Left"
+                    Content="{x:Static resources:Strings.Settings_TestConnection}"
+                    Command="{Binding TestConnectionCommand}" />
+
+            <TextBlock Classes="BodyMedium"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource OnSurfaceBrush}"
+                       Text="{Binding InfoMessage}"
+                       IsVisible="{Binding InfoMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Classes="BodyMedium"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource ErrorBrush}"
+                       Text="{Binding ErrorMessage}"
+                       IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+
+    </controls:Dialog>
+</UserControl>

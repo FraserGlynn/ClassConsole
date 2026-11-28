@@ -14,7 +14,7 @@ namespace ClassConsole.Services.Settings
     {
         private static readonly ILogger _logger = Log.ForContext<SettingsService>();
 
-        // Used for settings.json, which must never contain secrets
+        // For settings.json, so leaves out secrets
         private static readonly JsonSerializerOptions _fileJsonOptions = new()
         {
             WriteIndented = true,
@@ -22,7 +22,7 @@ namespace ClassConsole.Services.Settings
             TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { LeaveOutSecretProperties } }
         };
 
-        // Used in memory only, for copying and comparing settings, so secrets are included
+        // For copying and comparing in memory, so includes secrets
         private static readonly JsonSerializerOptions _copyJsonOptions = new()
         {
             Converters = { new JsonStringEnumConverter() }
@@ -62,7 +62,7 @@ namespace ClassConsole.Services.Settings
                 return;
             }
 
-            // Secrets are saved first because they're the most likely to fail, for example if one is too large
+            // Saving secrets first as they're the most likely to fail
             SaveSecrets(updated, _current);
             SaveFile(updated);
 
@@ -161,8 +161,7 @@ namespace ClassConsole.Services.Settings
             }
             catch (JsonException ex)
             {
-                // Keep the damaged file so it can be looked at, and carry on with the defaults rather than
-                // stopping the app from opening
+                // Keeping the damaged file to look at, and carrying on with the defaults
                 string backupFilePath = _filePath + ".broken";
                 _logger.Error(ex, "The settings file at {FilePath} couldn't be read. It has been copied to {BackupFilePath} and the default settings are being used.", _filePath, backupFilePath);
                 File.Copy(_filePath, backupFilePath, overwrite: true);
@@ -178,7 +177,7 @@ namespace ClassConsole.Services.Settings
                 Directory.CreateDirectory(folder);
             }
 
-            // Write to a temporary file first, so a crash part way through can't leave a half-written settings file
+            // Writing to a temporary file first so a crash can't leave a half-written settings file
             string temporaryFilePath = _filePath + ".tmp";
             File.WriteAllText(temporaryFilePath, JsonSerializer.Serialize(settings, _fileJsonOptions));
             File.Move(temporaryFilePath, _filePath, overwrite: true);

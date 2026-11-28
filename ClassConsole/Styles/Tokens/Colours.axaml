@@ -1,9 +1,6 @@
 <!--
-    Material Design 3 colour roles: https://m3.material.io/styles/color/roles
-
-    These are M3's baseline scheme (seed #6750A4). To use a different seed colour, generate a scheme at
-    https://material-foundation.github.io/material-theme-builder/ and replace the hex values below,
-    keeping the keys the same.
+    M3 colour roles: https://m3.material.io/styles/color/roles
+    This is M3's baseline scheme. To change it, generate one at https://material-foundation.github.io/material-theme-builder/
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -97,7 +94,6 @@
 
     </ResourceDictionary.ThemeDictionaries>
 
-    <!-- One brush per colour role, following the light or dark colour above -->
     <SolidColorBrush x:Key="PrimaryBrush" Color="{DynamicResource PrimaryColor}" />
     <SolidColorBrush x:Key="OnPrimaryBrush" Color="{DynamicResource OnPrimaryColor}" />
     <SolidColorBrush x:Key="PrimaryContainerBrush" Color="{DynamicResource PrimaryContainerColor}" />
@@ -132,6 +128,6 @@
     <SolidColorBrush x:Key="InversePrimaryBrush" Color="{DynamicResource InversePrimaryColor}" />
     <SolidColorBrush x:Key="ScrimBrush" Color="{DynamicResource ScrimColor}" />
 
-    <!-- Not an M3 role: the colour behind a text field's floating label. Override it where a field sits on something other than Surface. -->
+    <!-- Not an M3 role, used behind a text field's label -->
     <SolidColorBrush x:Key="TextFieldLabelBackgroundBrush" Color="{DynamicResource SurfaceColor}" />
 </ResourceDictionary>
