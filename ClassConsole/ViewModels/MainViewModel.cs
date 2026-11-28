@@ -2,6 +2,7 @@
 using ClassConsole.Services.Google;
 using ClassConsole.Stores;
 using ClassConsole.ViewModels.Dialogs;
+using ClassConsole.ViewModels.Filtering;
 using System;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -15,6 +16,7 @@ namespace ClassConsole.ViewModels
         private readonly DialogFactory _dialogFactory;
 
         public ClassroomListViewModel ClassroomList { get; }
+        public ClassroomFilterBarViewModel FilterBar { get; }
 
         public DialogViewModel? CurrentDialog => _dialogNavigationStore.CurrentDialog;
         public bool IsDialogOpen => _dialogNavigationStore.IsOpen;
@@ -46,12 +48,13 @@ namespace ClassConsole.ViewModels
         public ICommand CloseDialogCommand { get; }
         public ICommand ToggleStyleGalleryCommand { get; }
 
-        public MainViewModel(IClassroomInteraction classroomInteraction, ClassroomListViewModel classroomList, DialogNavigationStore dialogNavigationStore, DialogFactory dialogFactory)
+        public MainViewModel(IClassroomInteraction classroomInteraction, ClassroomListViewModel classroomList, ClassroomFilterBarViewModel filterBar, DialogNavigationStore dialogNavigationStore, DialogFactory dialogFactory)
         {
             _classroomInteraction = classroomInteraction;
             _dialogNavigationStore = dialogNavigationStore;
             _dialogFactory = dialogFactory;
             ClassroomList = classroomList;
+            FilterBar = filterBar;
 
             OpenSettingsCommand = new RelayCommand(OpenSettings);
             CloseDialogCommand = new RelayCommand(_dialogNavigationStore.Close);

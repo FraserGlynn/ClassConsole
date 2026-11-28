@@ -110,6 +110,24 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Try changing or clearing the filters..
+        /// </summary>
+        public static string ClassroomList_NoMatchesBody {
+            get {
+                return ResourceManager.GetString("ClassroomList_NoMatchesBody", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No classrooms match.
+        /// </summary>
+        public static string ClassroomList_NoMatchesTitle {
+            get {
+                return ResourceManager.GetString("ClassroomList_NoMatchesTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to There are no classrooms in the states being loaded..
         /// </summary>
         public static string ClassroomList_NoClassroomsBody {
@@ -268,6 +286,87 @@ namespace ClassConsole.Resources {
         public static string Column_Updated {
             get {
                 return ResourceManager.GetString("Column_Updated", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Name contains.
+        /// </summary>
+        public static string Filter_NameContains {
+            get {
+                return ResourceManager.GetString("Filter_NameContains", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Name starts with.
+        /// </summary>
+        public static string Filter_NameStartsWith {
+            get {
+                return ResourceManager.GetString("Filter_NameStartsWith", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Section contains.
+        /// </summary>
+        public static string Filter_SectionContains {
+            get {
+                return ResourceManager.GetString("Filter_SectionContains", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Section starts with.
+        /// </summary>
+        public static string Filter_SectionStartsWith {
+            get {
+                return ResourceManager.GetString("Filter_SectionStartsWith", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to State.
+        /// </summary>
+        public static string Filter_State {
+            get {
+                return ResourceManager.GetString("Filter_State", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Clear filters.
+        /// </summary>
+        public static string FilterBar_ClearFilters {
+            get {
+                return ResourceManager.GetString("FilterBar_ClearFilters", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Remove filter.
+        /// </summary>
+        public static string FilterBar_RemoveFilter {
+            get {
+                return ResourceManager.GetString("FilterBar_RemoveFilter", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Search names and sections.
+        /// </summary>
+        public static string FilterBar_SearchPlaceholder {
+            get {
+                return ResourceManager.GetString("FilterBar_SearchPlaceholder", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to States.
+        /// </summary>
+        public static string FilterBar_States {
+            get {
+                return ResourceManager.GetString("FilterBar_States", resourceCulture);
             }
         }
 

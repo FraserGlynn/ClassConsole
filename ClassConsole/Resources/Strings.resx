@@ -76,6 +76,12 @@
   <data name="ClassroomList_LoadFailedTitle" xml:space="preserve">
     <value>Couldn't load classrooms</value>
   </data>
+  <data name="ClassroomList_NoMatchesBody" xml:space="preserve">
+    <value>Try changing or clearing the filters.</value>
+  </data>
+  <data name="ClassroomList_NoMatchesTitle" xml:space="preserve">
+    <value>No classrooms match</value>
+  </data>
   <data name="ClassroomList_NoClassroomsBody" xml:space="preserve">
     <value>There are no classrooms in the states being loaded.</value>
   </data>
@@ -129,6 +135,33 @@
   </data>
   <data name="Column_Updated" xml:space="preserve">
     <value>Updated</value>
+  </data>
+  <data name="Filter_NameContains" xml:space="preserve">
+    <value>Name contains</value>
+  </data>
+  <data name="Filter_NameStartsWith" xml:space="preserve">
+    <value>Name starts with</value>
+  </data>
+  <data name="Filter_SectionContains" xml:space="preserve">
+    <value>Section contains</value>
+  </data>
+  <data name="Filter_SectionStartsWith" xml:space="preserve">
+    <value>Section starts with</value>
+  </data>
+  <data name="Filter_State" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="FilterBar_ClearFilters" xml:space="preserve">
+    <value>Clear filters</value>
+  </data>
+  <data name="FilterBar_RemoveFilter" xml:space="preserve">
+    <value>Remove filter</value>
+  </data>
+  <data name="FilterBar_SearchPlaceholder" xml:space="preserve">
+    <value>Search names and sections</value>
+  </data>
+  <data name="FilterBar_States" xml:space="preserve">
+    <value>States</value>
   </data>
   <data name="GoogleError_ApiNotEnabled" xml:space="preserve">
     <value>The {0} isn't turned on in the service account's Google Cloud project. Turn it on, wait a few minutes, then try again.</value>

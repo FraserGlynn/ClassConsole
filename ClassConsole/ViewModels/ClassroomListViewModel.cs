@@ -1,4 +1,6 @@
+using Avalonia.Collections;
 using ClassConsole.Commands;
+using ClassConsole.Filtering;
 using ClassConsole.Resources;
 using ClassConsole.Services;
 using ClassConsole.Services.Google;
@@ -7,6 +9,7 @@ using ClassConsole.Stores;
 using Serilog;
 using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -21,18 +24,18 @@ namespace ClassConsole.ViewModels
         // Each one is three calls to Google
         private const int MaxConcurrentDetailLoads = 5;
 
-        private static readonly IReadOnlyList<ClassroomListItemViewModel> _noRows = new List<ClassroomListItemViewModel>();
-
         private readonly ClassroomsStore _classroomsStore;
         private readonly IClassroomInteraction _classroomInteraction;
         private readonly ISettingsService _settingsService;
+        private readonly ClassroomFilterManager _filterManager;
 
         private readonly RelayCommand _firstPageCommand;
         private readonly RelayCommand _previousPageCommand;
         private readonly RelayCommand _nextPageCommand;
         private readonly RelayCommand _lastPageCommand;
 
-        private List<ClassroomListItemViewModel> _rows = new();
+        private List<ClassroomListItemViewModel> _allRows = new();
+        private List<ClassroomListItemViewModel> _detailRows = new();
         private CancellationTokenSource? _loadCancellation;
         private CancellationTokenSource? _detailsCancellation;
 
@@ -85,36 +88,38 @@ namespace ClassConsole.ViewModels
             }
         }
 
+        /// <summary>
+        /// Pages, filters and sorts every classroom. Sorting from the grid's headers covers every page.
+        /// </summary>
+        public DataGridCollectionView Rows
+        {
+            get => Get<DataGridCollectionView>();
+            private set => Set(value);
+        }
+
+        private int MatchingCount => Rows.TotalItemCount;
+
         public bool ShowError => IsLoading == false && ErrorMessage != null;
-        public bool ShowNoClassrooms => IsLoading == false && ErrorMessage == null && _classroomsStore.HasLoaded && _rows.Count == 0;
-        public bool ShowClassrooms => IsLoading == false && ErrorMessage == null && _rows.Count > 0;
+        public bool ShowNoClassrooms => IsLoading == false && ErrorMessage == null && _classroomsStore.HasLoaded && _allRows.Count == 0;
+        public bool ShowNoMatches => IsLoading == false && ErrorMessage == null && _allRows.Count > 0 && MatchingCount == 0;
+        public bool ShowClassrooms => IsLoading == false && ErrorMessage == null && MatchingCount > 0;
 
-        public IReadOnlyList<ClassroomListItemViewModel> PageRows
-        {
-            get => Get(_noRows);
-            private set => Set(value);
-        }
+        public int CurrentPage => Rows.PageIndex + 1;
 
-        public int CurrentPage
-        {
-            get => Get(1);
-            private set => Set(value);
-        }
-
-        public int PageCount => Math.Max(1, (int)Math.Ceiling(_rows.Count / (double)PageSize));
+        public int PageCount => Math.Max(1, (int)Math.Ceiling(MatchingCount / (double)PageSize));
 
         public string PageSummary
         {
             get
             {
-                if (_rows.Count == 0)
+                if (MatchingCount == 0)
                 {
                     return string.Empty;
                 }
 
                 int first = ((CurrentPage - 1) * PageSize) + 1;
-                int last = Math.Min(CurrentPage * PageSize, _rows.Count);
-                return string.Format(Strings.Paging_Summary, first, last, _rows.Count);
+                int last = Math.Min(CurrentPage * PageSize, MatchingCount);
+                return string.Format(Strings.Paging_Summary, first, last, MatchingCount);
             }
         }
 
@@ -134,8 +139,8 @@ namespace ClassConsole.ViewModels
                 }
 
                 _settingsService.Update(settings => settings.PageSize = value);
+                Rows.PageSize = value;
                 OnPropertyChanged(nameof(PageSize));
-                ShowPage(1);
             }
         }
 
@@ -146,27 +151,33 @@ namespace ClassConsole.ViewModels
         public ICommand NextPageCommand => _nextPageCommand;
         public ICommand LastPageCommand => _lastPageCommand;
 
-        public ClassroomListViewModel(ClassroomsStore classroomsStore, IClassroomInteraction classroomInteraction, ISettingsService settingsService)
+        public ClassroomListViewModel(ClassroomsStore classroomsStore, IClassroomInteraction classroomInteraction, ISettingsService settingsService, ClassroomFilterManager filterManager)
         {
             _classroomsStore = classroomsStore;
             _classroomInteraction = classroomInteraction;
             _settingsService = settingsService;
+            _filterManager = filterManager;
+
+            Rows = new DataGridCollectionView(_allRows);
 
             LoadCommand = new AsyncRelayCommand(LoadAsync, () => _classroomInteraction.CanConnect);
             CancelLoadCommand = new RelayCommand(() => _loadCancellation?.Cancel());
-            _firstPageCommand = new RelayCommand(() => ShowPage(1), () => CurrentPage > 1);
-            _previousPageCommand = new RelayCommand(() => ShowPage(CurrentPage - 1), () => CurrentPage > 1);
-            _nextPageCommand = new RelayCommand(() => ShowPage(CurrentPage + 1), () => CurrentPage < PageCount);
-            _lastPageCommand = new RelayCommand(() => ShowPage(PageCount), () => CurrentPage < PageCount);
+            _firstPageCommand = new RelayCommand(() => Rows.MoveToFirstPage(), () => CurrentPage > 1);
+            _previousPageCommand = new RelayCommand(() => Rows.MoveToPreviousPage(), () => CurrentPage > 1);
+            _nextPageCommand = new RelayCommand(() => Rows.MoveToNextPage(), () => CurrentPage < PageCount);
+            _lastPageCommand = new RelayCommand(() => Rows.MoveToLastPage(), () => CurrentPage < PageCount);
 
             _classroomsStore.ClassroomsChanged += ClassroomsStore_ClassroomsChanged;
             _classroomInteraction.ConnectionChanged += ClassroomInteraction_ConnectionChanged;
+            _filterManager.FiltersChanged += FilterManager_FiltersChanged;
         }
 
         public override void Dispose()
         {
             _classroomsStore.ClassroomsChanged -= ClassroomsStore_ClassroomsChanged;
             _classroomInteraction.ConnectionChanged -= ClassroomInteraction_ConnectionChanged;
+            _filterManager.FiltersChanged -= FilterManager_FiltersChanged;
+            UnsubscribeFromRows(Rows);
             _loadCancellation?.Cancel();
             _detailsCancellation?.Cancel();
             base.Dispose();
@@ -184,7 +195,7 @@ namespace ClassConsole.ViewModels
 
             try
             {
-                await _classroomsStore.LoadAsync(_settingsService.Current.IncludedStates, progress, _loadCancellation.Token);
+                await _classroomsStore.LoadAsync(_filterManager.BuildQuery(), progress, _loadCancellation.Token);
                 _logger.Information("Loaded {Count} classrooms", _classroomsStore.Classrooms.Count);
             }
             catch (OperationCanceledException)
@@ -204,9 +215,29 @@ namespace ClassConsole.ViewModels
 
         private void ClassroomsStore_ClassroomsChanged(object? sender, EventArgs e)
         {
-            _rows = _classroomsStore.Classrooms.Select(classroom => new ClassroomListItemViewModel(classroom)).ToList();
-            ShowPage(1);
-            RaiseDisplayChanged();
+            _allRows = _classroomsStore.Classrooms.Select(classroom => new ClassroomListItemViewModel(classroom)).ToList();
+
+            DataGridCollectionView oldRows = Rows;
+            UnsubscribeFromRows(oldRows);
+
+            DataGridCollectionView newRows = new(_allRows)
+            {
+                PageSize = PageSize,
+                Filter = row => _filterManager.Matches(((ClassroomListItemViewModel)row).Classroom)
+            };
+
+            // Keeping the sort the same after a reload
+            foreach (DataGridSortDescription sortDescription in oldRows.SortDescriptions)
+            {
+                newRows.SortDescriptions.Add(sortDescription);
+            }
+
+            newRows.CollectionChanged += Rows_CollectionChanged;
+            newRows.PageChanged += Rows_PageChanged;
+            newRows.SortDescriptions.CollectionChanged += SortDescriptions_CollectionChanged;
+
+            Rows = newRows;
+            PageContentsChanged();
         }
 
         private void ClassroomInteraction_ConnectionChanged(object? sender, EventArgs e)
@@ -222,24 +253,64 @@ namespace ClassConsole.ViewModels
             }
         }
 
-        private void ShowPage(int pageNumber)
+        private void FilterManager_FiltersChanged(object? sender, FiltersChangedEventArgs e)
         {
-            CurrentPage = Math.Clamp(pageNumber, 1, PageCount);
-            PageRows = _rows.Skip((CurrentPage - 1) * PageSize).Take(PageSize).ToList();
+            if (e.IsQueryChanged)
+            {
+                _loadCancellation?.Cancel();
+                LoadCommand.Execute(null);
+                return;
+            }
 
+            Rows.Refresh();
+            Rows.MoveToFirstPage();
+            PageContentsChanged();
+        }
+
+        private void Rows_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => PageContentsChanged();
+
+        private void Rows_PageChanged(object? sender, EventArgs e) => PageContentsChanged();
+
+        // Sorting starts again from the first page
+        private void SortDescriptions_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => Rows.MoveToFirstPage();
+
+        private void UnsubscribeFromRows(DataGridCollectionView rows)
+        {
+            rows.CollectionChanged -= Rows_CollectionChanged;
+            rows.PageChanged -= Rows_PageChanged;
+            rows.SortDescriptions.CollectionChanged -= SortDescriptions_CollectionChanged;
+        }
+
+        private void PageContentsChanged()
+        {
+            OnPropertyChanged(nameof(CurrentPage));
             OnPropertyChanged(nameof(PageCount));
             OnPropertyChanged(nameof(PageSummary));
+            RaiseDisplayChanged();
+
             _firstPageCommand.RaiseCanExecuteChanged();
             _previousPageCommand.RaiseCanExecuteChanged();
             _nextPageCommand.RaiseCanExecuteChanged();
             _lastPageCommand.RaiseCanExecuteChanged();
+
+            // The view picks the first row as "current" on every change, which the grid shows as selected
+            Rows.MoveCurrentToPosition(-1);
+
+            // Only the rows on the current page are listed when the view is paged
+            List<ClassroomListItemViewModel> pageRows = Rows.Cast<ClassroomListItemViewModel>().ToList();
+            if (pageRows.SequenceEqual(_detailRows))
+            {
+                return;
+            }
+
+            _detailRows = pageRows;
 
             // Anything still loading for the last page isn't needed any more
             _detailsCancellation?.Cancel();
             _detailsCancellation = new CancellationTokenSource();
 
             // Not awaited so the page shows straight away, LoadPageDetailsAsync handles its own errors
-            _ = LoadPageDetailsAsync(PageRows, _detailsCancellation.Token);
+            _ = LoadPageDetailsAsync(pageRows, _detailsCancellation.Token);
         }
 
         private async Task LoadPageDetailsAsync(IReadOnlyList<ClassroomListItemViewModel> rows, CancellationToken cancellationToken)
@@ -278,6 +349,7 @@ namespace ClassConsole.ViewModels
         {
             OnPropertyChanged(nameof(ShowError));
             OnPropertyChanged(nameof(ShowNoClassrooms));
+            OnPropertyChanged(nameof(ShowNoMatches));
             OnPropertyChanged(nameof(ShowClassrooms));
         }
     }

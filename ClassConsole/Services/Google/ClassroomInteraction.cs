@@ -33,9 +33,9 @@ namespace ClassConsole.Services.Google
             _googleServiceProvider.ConnectionChanged += GoogleServiceProvider_ConnectionChanged;
         }
 
-        public async Task<List<ClassroomModel>> ListClassroomsAsync(IReadOnlyList<ClassroomState> states, IProgress<int>? progress, CancellationToken cancellationToken)
+        public async Task<List<ClassroomModel>> ListClassroomsAsync(ClassroomQuery query, IProgress<int>? progress, CancellationToken cancellationToken)
         {
-            List<CourseStatesEnum> courseStates = states
+            List<CourseStatesEnum> courseStates = query.States
                 .Where(state => state != ClassroomState.Unknown)
                 .Select(ToCourseState)
                 .ToList();

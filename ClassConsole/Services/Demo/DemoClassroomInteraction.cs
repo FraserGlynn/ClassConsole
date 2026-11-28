@@ -28,7 +28,7 @@ namespace ClassConsole.Services.Demo
             remove { }
         }
 
-        public async Task<List<ClassroomModel>> ListClassroomsAsync(IReadOnlyList<ClassroomState> states, IProgress<int>? progress, CancellationToken cancellationToken)
+        public async Task<List<ClassroomModel>> ListClassroomsAsync(ClassroomQuery query, IProgress<int>? progress, CancellationToken cancellationToken)
         {
             List<ClassroomModel> classrooms = new();
             Random random = new(42);
@@ -37,7 +37,7 @@ namespace ClassConsole.Services.Demo
             {
                 string subject = _subjects[random.Next(_subjects.Length)];
                 int year = random.Next(7, 14);
-                ClassroomState state = random.Next(10) == 0 ? ClassroomState.Archived : ClassroomState.Active;
+                ClassroomState state = PickState(random.Next(20));
 
                 classrooms.Add(new ClassroomModel
                 {
@@ -59,7 +59,7 @@ namespace ClassConsole.Services.Demo
             }
 
             progress?.Report(classrooms.Count);
-            return classrooms.Where(classroom => states.Contains(classroom.State)).ToList();
+            return classrooms.Where(classroom => query.States.Contains(classroom.State)).ToList();
         }
 
         public async Task LoadDetailsAsync(ClassroomModel classroom, CancellationToken cancellationToken)
@@ -70,6 +70,22 @@ namespace ClassConsole.Services.Demo
             classroom.TeacherCount = Random.Shared.Next(1, 4);
             classroom.StudentCount = Random.Shared.Next(5, 32);
             classroom.HasDetails = true;
+        }
+
+        // Mostly active, with some archived and a few provisioned
+        private static ClassroomState PickState(int roll)
+        {
+            if (roll < 2)
+            {
+                return ClassroomState.Archived;
+            }
+
+            if (roll == 2)
+            {
+                return ClassroomState.Provisioned;
+            }
+
+            return ClassroomState.Active;
         }
     }
 }

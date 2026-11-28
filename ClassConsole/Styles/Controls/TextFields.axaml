@@ -3,7 +3,8 @@
     PlaceholderText is used as the label. If the field isn't on Surface, override TextFieldLabelBackgroundBrush.
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="using:ClassConsole.Controls">
 
     <ControlTheme x:Key="OutlinedTextField" TargetType="TextBox">
         <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}" />
@@ -113,6 +114,172 @@
             <Setter Property="Opacity" Value="{StaticResource DisabledContainerOpacity}" />
         </Style>
         <Style Selector="^:disabled /template/ ScrollViewer#PART_ScrollViewer, ^:disabled /template/ TextBlock#PART_Label">
+            <Setter Property="Opacity" Value="{StaticResource DisabledContentOpacity}" />
+        </Style>
+    </ControlTheme>
+
+    <!-- M3 search bar: https://m3.material.io/components/search/specs -->
+    <ControlTheme x:Key="SearchField" TargetType="TextBox">
+        <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceContainerHighBrush}" />
+        <Setter Property="CornerRadius" Value="{StaticResource CornerFull}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource PrimaryBrush}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource PrimaryContainerBrush}" />
+        <Setter Property="SelectionForegroundBrush" Value="{DynamicResource OnPrimaryContainerBrush}" />
+        <Setter Property="MinHeight" Value="56" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="LetterSpacing" Value="0.5" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Ibeam" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}" />
+                    <Border Name="PART_StateLayer"
+                            Background="{DynamicResource OnSurfaceBrush}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Opacity="0"
+                            IsHitTestVisible="False" />
+
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <ContentPresenter Grid.Column="0"
+                                          Content="{TemplateBinding InnerLeftContent}"
+                                          Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                          Margin="16,0,0,0"
+                                          VerticalAlignment="Center" />
+                        <Panel Grid.Column="1" Margin="{TemplateBinding Padding}">
+                            <TextBlock Name="PART_Placeholder"
+                                       Text="{TemplateBinding PlaceholderText}"
+                                       Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                       VerticalAlignment="Center"
+                                       IsVisible="False"
+                                       IsHitTestVisible="False" />
+                            <ScrollViewer Name="PART_ScrollViewer"
+                                          HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                          VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}">
+                                <TextPresenter Name="PART_TextPresenter"
+                                               Text="{TemplateBinding Text, Mode=TwoWay}"
+                                               CaretIndex="{TemplateBinding CaretIndex}"
+                                               CaretBrush="{TemplateBinding CaretBrush}"
+                                               CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
+                                               SelectionStart="{TemplateBinding SelectionStart}"
+                                               SelectionEnd="{TemplateBinding SelectionEnd}"
+                                               SelectionBrush="{TemplateBinding SelectionBrush}"
+                                               SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                               TextAlignment="{TemplateBinding TextAlignment}"
+                                               TextWrapping="{TemplateBinding TextWrapping}"
+                                               LineHeight="{TemplateBinding LineHeight}"
+                                               LetterSpacing="{TemplateBinding LetterSpacing}"
+                                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            </ScrollViewer>
+                        </Panel>
+                        <ContentPresenter Grid.Column="2"
+                                          Content="{TemplateBinding InnerRightContent}"
+                                          Margin="0,0,8,0"
+                                          VerticalAlignment="Center" />
+                    </Grid>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:empty /template/ TextBlock#PART_Placeholder">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:pointerover /template/ Border#PART_StateLayer">
+            <Setter Property="Opacity" Value="{StaticResource StateHoverOpacity}" />
+        </Style>
+    </ControlTheme>
+
+    <!-- M3 outlined field that opens a menu, as in M3's multi-select menu example -->
+    <ControlTheme x:Key="{x:Type controls:DropdownField}" TargetType="controls:DropdownField">
+        <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource CornerExtraSmall}" />
+        <Setter Property="MinHeight" Value="56" />
+        <Setter Property="Padding" Value="16,0,12,0" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="LetterSpacing" Value="0.5" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <!-- The label sits half above the field -->
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Name="PART_Outline"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}" />
+                    <Border Name="PART_StateLayer"
+                            Background="{DynamicResource OnSurfaceBrush}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Opacity="0"
+                            IsHitTestVisible="False" />
+
+                    <Grid ColumnDefinitions="*,Auto" Margin="{TemplateBinding Padding}">
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="Center" />
+                        <PathIcon Name="PART_Arrow"
+                                  Grid.Column="1"
+                                  Data="{StaticResource ArrowDropDownIcon}"
+                                  Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                  Margin="8,0,0,0" />
+                    </Grid>
+
+                    <Border Name="PART_LabelBackground"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Top"
+                            Margin="12,-8,0,0"
+                            Padding="4,0"
+                            Background="{DynamicResource TextFieldLabelBackgroundBrush}"
+                            IsHitTestVisible="False">
+                        <TextBlock Name="PART_Label"
+                                   Text="{TemplateBinding Label}"
+                                   Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                   FontSize="12"
+                                   LineHeight="16"
+                                   LetterSpacing="0.4" />
+                    </Border>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover /template/ Border#PART_Outline">
+            <Setter Property="BorderBrush" Value="{DynamicResource OnSurfaceBrush}" />
+        </Style>
+        <Style Selector="^:pointerover /template/ Border#PART_StateLayer">
+            <Setter Property="Opacity" Value="{StaticResource StateHoverOpacity}" />
+        </Style>
+
+        <!-- Open, or focused from the keyboard -->
+        <Style Selector="^:checked /template/ Border#PART_Outline, ^:focus-visible /template/ Border#PART_Outline">
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="^:checked /template/ TextBlock#PART_Label, ^:focus-visible /template/ TextBlock#PART_Label">
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+        </Style>
+        <Style Selector="^:checked /template/ PathIcon#PART_Arrow">
+            <Setter Property="RenderTransform" Value="rotate(180deg)" />
+        </Style>
+
+        <Style Selector="^:disabled /template/ Border#PART_Outline">
+            <Setter Property="BorderBrush" Value="{DynamicResource OnSurfaceBrush}" />
+            <Setter Property="Opacity" Value="{StaticResource DisabledContainerOpacity}" />
+        </Style>
+        <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter, ^:disabled /template/ TextBlock#PART_Label">
             <Setter Property="Opacity" Value="{StaticResource DisabledContentOpacity}" />
         </Style>
     </ControlTheme>
