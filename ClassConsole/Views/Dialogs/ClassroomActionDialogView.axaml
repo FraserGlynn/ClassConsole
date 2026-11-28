@@ -1,0 +1,25 @@
+<!-- Used by archive, make active and delete, which only differ in their text -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:ClassConsole.Controls"
+             xmlns:dialogs="using:ClassConsole.Views.Dialogs"
+             xmlns:vm="using:ClassConsole.ViewModels.Dialogs"
+             x:Class="ClassConsole.Views.Dialogs.ClassroomActionDialogView"
+             x:DataType="vm:ClassroomActionDialogViewModel">
+
+    <controls:Dialog Title="{Binding Title}"
+                     CancelText="{Binding CancelButtonText}"
+                     CancelCommand="{Binding CancelButtonCommand}"
+                     ConfirmText="{Binding ConfirmButtonText}"
+                     ConfirmCommand="{Binding ConfirmButtonCommand}">
+
+        <StackPanel Width="440">
+            <TextBlock Classes="BodyMedium"
+                       TextWrapping="Wrap"
+                       IsVisible="{Binding IsConfirming}"
+                       Text="{Binding Message}" />
+            <dialogs:ClassroomActionStatusView />
+        </StackPanel>
+
+    </controls:Dialog>
+</UserControl>

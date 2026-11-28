@@ -56,11 +56,182 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Make active.
+        /// </summary>
+        public static string ActivateDialog_Action {
+            get {
+                return ResourceManager.GetString("ActivateDialog_Action", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} couldn't be made active.
+        /// </summary>
+        public static string ActivateDialog_Failures {
+            get {
+                return ResourceManager.GetString("ActivateDialog_Failures", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Make {0} active? Teachers and students will be able to use them as normal again..
+        /// </summary>
+        public static string ActivateDialog_Message {
+            get {
+                return ResourceManager.GetString("ActivateDialog_Message", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Made {0} active..
+        /// </summary>
+        public static string ActivateDialog_Result {
+            get {
+                return ResourceManager.GetString("ActivateDialog_Result", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Make classrooms active.
+        /// </summary>
+        public static string ActivateDialog_Title {
+            get {
+                return ResourceManager.GetString("ActivateDialog_Title", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to ClassConsole.
         /// </summary>
         public static string App_Title {
             get {
                 return ResourceManager.GetString("App_Title", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Archive.
+        /// </summary>
+        public static string ArchiveDialog_Action {
+            get {
+                return ResourceManager.GetString("ArchiveDialog_Action", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} couldn't be archived.
+        /// </summary>
+        public static string ArchiveDialog_Failures {
+            get {
+                return ResourceManager.GetString("ArchiveDialog_Failures", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Archive {0}? Teachers and students can still see archived classrooms, but nothing can be changed in them until they're made active again..
+        /// </summary>
+        public static string ArchiveDialog_Message {
+            get {
+                return ResourceManager.GetString("ArchiveDialog_Message", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Archived {0}..
+        /// </summary>
+        public static string ArchiveDialog_Result {
+            get {
+                return ResourceManager.GetString("ArchiveDialog_Result", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Archive classrooms.
+        /// </summary>
+        public static string ArchiveDialog_Title {
+            get {
+                return ResourceManager.GetString("ArchiveDialog_Title", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Apply.
+        /// </summary>
+        public static string BulkEditDialog_Action {
+            get {
+                return ResourceManager.GetString("BulkEditDialog_Action", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} couldn't be updated.
+        /// </summary>
+        public static string BulkEditDialog_Failures {
+            get {
+                return ResourceManager.GetString("BulkEditDialog_Failures", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Editing {0}. Only the ticked fields are changed, and each one gets the same value..
+        /// </summary>
+        public static string BulkEditDialog_Message {
+            get {
+                return ResourceManager.GetString("BulkEditDialog_Message", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Updated {0}..
+        /// </summary>
+        public static string BulkEditDialog_Result {
+            get {
+                return ResourceManager.GetString("BulkEditDialog_Result", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Edit classrooms.
+        /// </summary>
+        public static string BulkEditDialog_Title {
+            get {
+                return ResourceManager.GetString("BulkEditDialog_Title", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Done.
+        /// </summary>
+        public static string ClassroomAction_Done {
+            get {
+                return ResourceManager.GetString("ClassroomAction_Done", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0:N0} of {1:N0} done.
+        /// </summary>
+        public static string ClassroomAction_Progress {
+            get {
+                return ResourceManager.GetString("ClassroomAction_Progress", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stop.
+        /// </summary>
+        public static string ClassroomAction_Stop {
+            get {
+                return ResourceManager.GetString("ClassroomAction_Stop", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stopped after {0:N0} of {1:N0}..
+        /// </summary>
+        public static string ClassroomAction_Stopped {
+            get {
+                return ResourceManager.GetString("ClassroomAction_Stopped", resourceCulture);
             }
         }
 
@@ -74,11 +245,11 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Loading classrooms….
+        ///   Looks up a localized string similar to Loading was cancelled before it finished..
         /// </summary>
-        public static string ClassroomList_Loading {
+        public static string ClassroomList_LoadCancelled {
             get {
-                return ResourceManager.GetString("ClassroomList_Loading", resourceCulture);
+                return ResourceManager.GetString("ClassroomList_LoadCancelled", resourceCulture);
             }
         }
 
@@ -92,15 +263,6 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Loading was cancelled before it finished..
-        /// </summary>
-        public static string ClassroomList_LoadCancelled {
-            get {
-                return ResourceManager.GetString("ClassroomList_LoadCancelled", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Couldn't load classrooms.
         /// </summary>
         public static string ClassroomList_LoadFailedTitle {
@@ -110,20 +272,11 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Try changing or clearing the filters..
+        ///   Looks up a localized string similar to Loading classrooms….
         /// </summary>
-        public static string ClassroomList_NoMatchesBody {
+        public static string ClassroomList_Loading {
             get {
-                return ResourceManager.GetString("ClassroomList_NoMatchesBody", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to No classrooms match.
-        /// </summary>
-        public static string ClassroomList_NoMatchesTitle {
-            get {
-                return ResourceManager.GetString("ClassroomList_NoMatchesTitle", resourceCulture);
+                return ResourceManager.GetString("ClassroomList_Loading", resourceCulture);
             }
         }
 
@@ -146,11 +299,38 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Try changing or clearing the filters..
+        /// </summary>
+        public static string ClassroomList_NoMatchesBody {
+            get {
+                return ResourceManager.GetString("ClassroomList_NoMatchesBody", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No classrooms match.
+        /// </summary>
+        public static string ClassroomList_NoMatchesTitle {
+            get {
+                return ResourceManager.GetString("ClassroomList_NoMatchesTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Unknown.
         /// </summary>
         public static string ClassroomList_OwnerUnknown {
             get {
                 return ResourceManager.GetString("ClassroomList_OwnerUnknown", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Select all matching classrooms.
+        /// </summary>
+        public static string ClassroomList_SelectAll {
+            get {
+                return ResourceManager.GetString("ClassroomList_SelectAll", resourceCulture);
             }
         }
 
@@ -290,6 +470,267 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to {0:N0} classroom.
+        /// </summary>
+        public static string Count_Classroom {
+            get {
+                return ResourceManager.GetString("Count_Classroom", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0:N0} classrooms.
+        /// </summary>
+        public static string Count_Classrooms {
+            get {
+                return ResourceManager.GetString("Count_Classrooms", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Delete.
+        /// </summary>
+        public static string DeleteDialog_Action {
+            get {
+                return ResourceManager.GetString("DeleteDialog_Action", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Archive and delete.
+        /// </summary>
+        public static string DeleteDialog_ArchiveAndDeleteAction {
+            get {
+                return ResourceManager.GetString("DeleteDialog_ArchiveAndDeleteAction", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Any that are still active will be archived first, the same as Google Classroom asks you to..
+        /// </summary>
+        public static string DeleteDialog_ArchiveFirst {
+            get {
+                return ResourceManager.GetString("DeleteDialog_ArchiveFirst", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} couldn't be deleted.
+        /// </summary>
+        public static string DeleteDialog_Failures {
+            get {
+                return ResourceManager.GetString("DeleteDialog_Failures", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Delete {0}? This can't be undone..
+        /// </summary>
+        public static string DeleteDialog_Message {
+            get {
+                return ResourceManager.GetString("DeleteDialog_Message", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Deleted {0}..
+        /// </summary>
+        public static string DeleteDialog_Result {
+            get {
+                return ResourceManager.GetString("DeleteDialog_Result", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Delete classrooms.
+        /// </summary>
+        public static string DeleteDialog_Title {
+            get {
+                return ResourceManager.GetString("DeleteDialog_Title", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to About.
+        /// </summary>
+        public static string Details_AboutHeading {
+            get {
+                return ResourceManager.GetString("Details_AboutHeading", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Close.
+        /// </summary>
+        public static string Details_Close {
+            get {
+                return ResourceManager.GetString("Details_Close", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Created.
+        /// </summary>
+        public static string Details_Created {
+            get {
+                return ResourceManager.GetString("Details_Created", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Discard.
+        /// </summary>
+        public static string Details_Discard {
+            get {
+                return ResourceManager.GetString("Details_Discard", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Classroom ID.
+        /// </summary>
+        public static string Details_Id {
+            get {
+                return ResourceManager.GetString("Details_Id", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Loading….
+        /// </summary>
+        public static string Details_Loading {
+            get {
+                return ResourceManager.GetString("Details_Loading", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Owner.
+        /// </summary>
+        public static string Details_Owner {
+            get {
+                return ResourceManager.GetString("Details_Owner", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Save.
+        /// </summary>
+        public static string Details_Save {
+            get {
+                return ResourceManager.GetString("Details_Save", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to State.
+        /// </summary>
+        public static string Details_State {
+            get {
+                return ResourceManager.GetString("Details_State", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Students.
+        /// </summary>
+        public static string Details_Students {
+            get {
+                return ResourceManager.GetString("Details_Students", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Teachers.
+        /// </summary>
+        public static string Details_Teachers {
+            get {
+                return ResourceManager.GetString("Details_Teachers", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Last updated.
+        /// </summary>
+        public static string Details_Updated {
+            get {
+                return ResourceManager.GetString("Details_Updated", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        public static string Dialog_Cancel {
+            get {
+                return ResourceManager.GetString("Dialog_Cancel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Save.
+        /// </summary>
+        public static string Dialog_Save {
+            get {
+                return ResourceManager.GetString("Dialog_Save", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Every classroom needs a name..
+        /// </summary>
+        public static string Edit_Error_NameRequired {
+            get {
+                return ResourceManager.GetString("Edit_Error_NameRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Description.
+        /// </summary>
+        public static string Field_Description {
+            get {
+                return ResourceManager.GetString("Field_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Heading.
+        /// </summary>
+        public static string Field_Heading {
+            get {
+                return ResourceManager.GetString("Field_Heading", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Name.
+        /// </summary>
+        public static string Field_Name {
+            get {
+                return ResourceManager.GetString("Field_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Room.
+        /// </summary>
+        public static string Field_Room {
+            get {
+                return ResourceManager.GetString("Field_Room", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Section.
+        /// </summary>
+        public static string Field_Section {
+            get {
+                return ResourceManager.GetString("Field_Section", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Name contains.
         /// </summary>
         public static string Filter_NameContains {
@@ -380,11 +821,56 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to This classroom no longer exists. Someone may have deleted it..
+        /// </summary>
+        public static string GoogleError_ClassroomNotFound {
+            get {
+                return ResourceManager.GetString("GoogleError_ClassroomNotFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Google won't let this classroom be changed in its current state..
+        /// </summary>
+        public static string GoogleError_CourseNotModifiable {
+            get {
+                return ResourceManager.GetString("GoogleError_CourseNotModifiable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Classroom names can't contain a web address..
+        /// </summary>
+        public static string GoogleError_CourseTitleCannotContainUrl {
+            get {
+                return ResourceManager.GetString("GoogleError_CourseTitleCannotContainUrl", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Google won't let the service account act as {0}. In the Google Admin console, check that domain-wide delegation is set up for this service account's client ID, with every scope listed in the setup guide..
         /// </summary>
         public static string GoogleError_DelegationNotAuthorised {
             get {
                 return ResourceManager.GetString("GoogleError_DelegationNotAuthorised", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The classroom's owner has been suspended or deleted, so it can't be changed until it has a new owner..
+        /// </summary>
+        public static string GoogleError_InactiveCourseOwner {
+            get {
+                return ResourceManager.GetString("GoogleError_InactiveCourseOwner", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The classroom's owner isn't allowed to own classrooms..
+        /// </summary>
+        public static string GoogleError_IneligibleOwner {
+            get {
+                return ResourceManager.GetString("GoogleError_IneligibleOwner", resourceCulture);
             }
         }
 
@@ -497,24 +983,6 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Cancel.
-        /// </summary>
-        public static string Dialog_Cancel {
-            get {
-                return ResourceManager.GetString("Dialog_Cancel", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Save.
-        /// </summary>
-        public static string Dialog_Save {
-            get {
-                return ResourceManager.GetString("Dialog_Save", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to First page.
         /// </summary>
         public static string Paging_FirstPage {
@@ -587,6 +1055,60 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Make active.
+        /// </summary>
+        public static string SelectionBar_Activate {
+            get {
+                return ResourceManager.GetString("SelectionBar_Activate", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Archive.
+        /// </summary>
+        public static string SelectionBar_Archive {
+            get {
+                return ResourceManager.GetString("SelectionBar_Archive", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Clear selection.
+        /// </summary>
+        public static string SelectionBar_ClearSelection {
+            get {
+                return ResourceManager.GetString("SelectionBar_ClearSelection", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Delete.
+        /// </summary>
+        public static string SelectionBar_Delete {
+            get {
+                return ResourceManager.GetString("SelectionBar_Delete", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Edit.
+        /// </summary>
+        public static string SelectionBar_Edit {
+            get {
+                return ResourceManager.GetString("SelectionBar_Edit", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0:N0} selected.
+        /// </summary>
+        public static string SelectionBar_Selected {
+            get {
+                return ResourceManager.GetString("SelectionBar_Selected", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Admin email.
         /// </summary>
         public static string Settings_AdminEmail {
@@ -614,6 +1136,15 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Couldn't read classrooms. {0}.
+        /// </summary>
+        public static string Settings_ClassroomTestFailed {
+            get {
+                return ResourceManager.GetString("Settings_ClassroomTestFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to ClassConsole connects using a service account with domain-wide delegation. The setup guide explains how to create one and download its key file..
         /// </summary>
         public static string Settings_ConnectionBody {
@@ -628,6 +1159,15 @@ namespace ClassConsole.Resources {
         public static string Settings_ConnectionHeading {
             get {
                 return ResourceManager.GetString("Settings_ConnectionHeading", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't look up users, so classroom owners will show as Unknown. {0}.
+        /// </summary>
+        public static string Settings_DirectoryTestFailed {
+            get {
+                return ResourceManager.GetString("Settings_DirectoryTestFailed", resourceCulture);
             }
         }
 
@@ -695,20 +1235,20 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Connected. ClassConsole can read classrooms and users..
-        /// </summary>
-        public static string Settings_TestSucceeded {
-            get {
-                return ResourceManager.GetString("Settings_TestSucceeded", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Testing the connection….
         /// </summary>
         public static string Settings_Testing {
             get {
                 return ResourceManager.GetString("Settings_Testing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Connected. ClassConsole can read classrooms and users..
+        /// </summary>
+        public static string Settings_TestSucceeded {
+            get {
+                return ResourceManager.GetString("Settings_TestSucceeded", resourceCulture);
             }
         }
 

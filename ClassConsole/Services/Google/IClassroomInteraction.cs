@@ -21,5 +21,15 @@ namespace ClassConsole.Services.Google
         /// Fills in the owner's email and the teacher and student counts.
         /// </summary>
         Task LoadDetailsAsync(ClassroomModel classroom, CancellationToken cancellationToken);
+
+        /// <summary>
+        /// Returns the classroom as Google has it after the change.
+        /// </summary>
+        Task<ClassroomModel> UpdateClassroomAsync(string classroomId, ClassroomChanges changes, CancellationToken cancellationToken);
+
+        /// <summary>
+        /// Deleting a classroom that's already gone counts as done.
+        /// </summary>
+        Task DeleteClassroomAsync(string classroomId, CancellationToken cancellationToken);
     }
 }

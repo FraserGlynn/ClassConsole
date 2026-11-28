@@ -69,17 +69,19 @@ namespace ClassConsole
 
             services.AddSingleton<IGoogleRequestPolicy, DefaultGoogleRequestPolicy>();
             services.AddSingleton<GoogleServiceProvider>();
-            services.AddSingleton<ClassroomClient>();
-            services.AddSingleton<DirectoryClient>();
+            services.AddSingleton<IClassroomClient, ClassroomClient>();
+            services.AddSingleton<IDirectoryClient, DirectoryClient>();
             AddClassroomInteraction(services, useDemoData);
 
             services.AddSingleton<ClassroomsStore>();
+            services.AddSingleton<SelectedClassroomsStore>();
             services.AddSingleton<ClassroomFilterManager>();
             services.AddSingleton<DialogNavigationStore>();
             services.AddSingleton<DialogFactory>();
 
             services.AddSingleton<ClassroomListViewModel>();
             services.AddSingleton<ClassroomFilterBarViewModel>();
+            services.AddSingleton<SelectionBarViewModel>();
             services.AddSingleton<MainViewModel>();
         }
 

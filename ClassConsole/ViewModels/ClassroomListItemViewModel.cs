@@ -1,18 +1,44 @@
 using ClassConsole.Models;
 using ClassConsole.Resources;
+using ClassConsole.Stores;
 using System;
 
 namespace ClassConsole.ViewModels
 {
     public class ClassroomListItemViewModel : BaseViewModel
     {
+        private readonly SelectedClassroomsStore _selectedClassroomsStore;
+
         public ClassroomModel Classroom { get; }
+
+        public bool IsSelected
+        {
+            get
+            {
+                return _selectedClassroomsStore.IsSelected(Classroom.Id);
+            }
+            set
+            {
+                if (value)
+                {
+                    _selectedClassroomsStore.Select(new[] { Classroom.Id });
+                }
+                else
+                {
+                    _selectedClassroomsStore.Deselect(new[] { Classroom.Id });
+                }
+            }
+        }
 
         public string Name => Classroom.Name;
         public string Section => Classroom.Section;
         public string State => ClassroomStateNames.GetName(Classroom.State);
-        public string Created => FormatDate(Classroom.CreatedOn);
-        public string Updated => FormatDate(Classroom.UpdatedOn);
+        public string Created => DisplayText.Date(Classroom.CreatedOn);
+        public string Updated => DisplayText.Date(Classroom.UpdatedOn);
+
+        // Picks the colour of the state badge
+        public bool IsActive => Classroom.State == ClassroomState.Active;
+        public bool IsArchived => Classroom.State == ClassroomState.Archived;
 
         // So the date columns sort by date rather than by the text shown
         public DateTimeOffset? CreatedOn => Classroom.CreatedOn;
@@ -34,9 +60,10 @@ namespace ClassConsole.ViewModels
         public string Teachers => Classroom.TeacherCount?.ToString("N0") ?? string.Empty;
         public string Students => Classroom.StudentCount?.ToString("N0") ?? string.Empty;
 
-        public ClassroomListItemViewModel(ClassroomModel classroom)
+        public ClassroomListItemViewModel(ClassroomModel classroom, SelectedClassroomsStore selectedClassroomsStore)
         {
             Classroom = classroom;
+            _selectedClassroomsStore = selectedClassroomsStore;
         }
 
         public void RefreshDetails()
@@ -46,15 +73,21 @@ namespace ClassConsole.ViewModels
             OnPropertyChanged(nameof(Students));
         }
 
-        private static string FormatDate(DateTimeOffset? date)
-        {
-            if (date == null)
-            {
-                return string.Empty;
-            }
+        public void RefreshSelection() => OnPropertyChanged(nameof(IsSelected));
 
-            // Uses the computer's own date format, e.g. 28/11/2026 in the UK
-            return date.Value.LocalDateTime.ToString("d");
+        /// <summary>
+        /// For when the classroom has been changed.
+        /// </summary>
+        public void Refresh()
+        {
+            OnPropertyChanged(nameof(Name));
+            OnPropertyChanged(nameof(Section));
+            OnPropertyChanged(nameof(State));
+            OnPropertyChanged(nameof(IsActive));
+            OnPropertyChanged(nameof(IsArchived));
+            OnPropertyChanged(nameof(Updated));
+            OnPropertyChanged(nameof(UpdatedOn));
+            RefreshDetails();
         }
     }
 }

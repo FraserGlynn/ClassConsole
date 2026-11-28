@@ -1,0 +1,55 @@
+<!-- The progress and results pages shared by every bulk action dialog -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="using:ClassConsole.Models"
+             xmlns:vm="using:ClassConsole.ViewModels.Dialogs"
+             x:Class="ClassConsole.Views.Dialogs.ClassroomActionStatusView"
+             x:DataType="vm:ClassroomActionDialogViewModel">
+
+    <StackPanel>
+        <!-- Running -->
+        <StackPanel IsVisible="{Binding IsRunning}" Spacing="12">
+            <ProgressBar Minimum="0"
+                         Maximum="{Binding TotalCount}"
+                         Value="{Binding CompletedCount}" />
+            <TextBlock Classes="BodyMedium" Text="{Binding ProgressText}" />
+        </StackPanel>
+
+        <!-- Finished -->
+        <StackPanel IsVisible="{Binding IsFinished}" Spacing="16">
+            <TextBlock Classes="BodyMedium"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource OnSurfaceBrush}"
+                       Text="{Binding ResultText}" />
+
+            <StackPanel IsVisible="{Binding HasFailures}" Spacing="8">
+                <TextBlock Classes="TitleSmall"
+                           Foreground="{DynamicResource ErrorBrush}"
+                           Text="{Binding FailuresHeading}" />
+                <Border BorderThickness="1"
+                        BorderBrush="{DynamicResource OutlineVariantBrush}"
+                        CornerRadius="{StaticResource CornerMedium}"
+                        MaxHeight="260"
+                        ClipToBounds="True">
+                    <ScrollViewer>
+                        <ItemsControl ItemsSource="{Binding Failures}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:ActionFailure">
+                                    <StackPanel Margin="16,10" Spacing="2">
+                                        <TextBlock Classes="BodyLarge"
+                                                   Foreground="{DynamicResource OnSurfaceBrush}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Text="{Binding ClassroomText}" />
+                                        <TextBlock Classes="BodySmall"
+                                                   TextWrapping="Wrap"
+                                                   Text="{Binding ErrorMessage}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

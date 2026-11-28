@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace ClassConsole.Services.Google
 {
-    public class DirectoryClient
+    public class DirectoryClient : IDirectoryClient
     {
         private readonly GoogleServiceProvider _googleServiceProvider;
 
@@ -16,9 +16,6 @@ namespace ClassConsole.Services.Google
             _googleServiceProvider = googleServiceProvider;
         }
 
-        /// <summary>
-        /// Returns null if the user doesn't exist, e.g. they've been deleted.
-        /// </summary>
         public async Task<string?> GetUserEmailAsync(string userKey, CancellationToken cancellationToken)
         {
             UsersResource.GetRequest request = _googleServiceProvider.GetDirectoryService().Users.Get(userKey);

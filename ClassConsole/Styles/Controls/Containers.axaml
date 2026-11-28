@@ -26,4 +26,64 @@
         <Setter Property="MinWidth" Value="200" />
     </Style>
 
+    <!-- A classroom's state in the list and side sheet. Active stands out, archived is muted. -->
+    <Style Selector="Border.StateBadge">
+        <Setter Property="Height" Value="24" />
+        <Setter Property="CornerRadius" Value="{StaticResource CornerSmall}" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource TertiaryContainerBrush}" />
+    </Style>
+    <Style Selector="Border.StateBadge TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource OnTertiaryContainerBrush}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="LetterSpacing" Value="0.5" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.StateBadge.Active">
+        <Setter Property="Background" Value="{DynamicResource PrimaryContainerBrush}" />
+    </Style>
+    <Style Selector="Border.StateBadge.Active TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainerBrush}" />
+    </Style>
+    <Style Selector="Border.StateBadge.Archived">
+        <Setter Property="Background" Value="{DynamicResource SurfaceContainerHighestBrush}" />
+    </Style>
+    <Style Selector="Border.StateBadge.Archived TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource OnSurfaceVariantBrush}" />
+    </Style>
+
+    <!--
+        M3 standard side sheet: https://m3.material.io/components/side-sheets/specs
+        Drawn as a card beside the table so the two line up.
+    -->
+    <Style Selector="Border.SideSheet">
+        <Setter Property="Background" Value="{DynamicResource SurfaceContainerLowBrush}" />
+        <Setter Property="CornerRadius" Value="{StaticResource CornerLarge}" />
+        <Setter Property="Width" Value="400" />
+        <Setter Property="Margin" Value="0,0,16,16" />
+    </Style>
+
+    <!--
+        M3 floating toolbar, using the vibrant colours: https://m3.material.io/components/toolbars/specs
+        Fully rounded, floating above the content.
+    -->
+    <Style Selector="Border.FloatingToolbar">
+        <Setter Property="Background" Value="{DynamicResource PrimaryContainerBrush}" />
+        <Setter Property="CornerRadius" Value="{StaticResource CornerFull}" />
+        <Setter Property="BoxShadow" Value="{StaticResource Elevation3}" />
+        <Setter Property="Height" Value="64" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
+    <Style Selector="Border.FloatingToolbar TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainerBrush}" />
+    </Style>
+    <Style Selector="Border.FloatingToolbar PathIcon">
+        <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainerBrush}" />
+    </Style>
+
 </Styles>

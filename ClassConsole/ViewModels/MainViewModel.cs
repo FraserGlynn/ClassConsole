@@ -12,11 +12,22 @@ namespace ClassConsole.ViewModels
     public class MainViewModel : BaseViewModel
     {
         private readonly IClassroomInteraction _classroomInteraction;
+        private readonly ClassroomsStore _classroomsStore;
         private readonly DialogNavigationStore _dialogNavigationStore;
         private readonly DialogFactory _dialogFactory;
 
         public ClassroomListViewModel ClassroomList { get; }
         public ClassroomFilterBarViewModel FilterBar { get; }
+        public SelectionBarViewModel SelectionBar { get; }
+
+        /// <summary>
+        /// The side sheet, null when it's closed.
+        /// </summary>
+        public ClassroomDetailsViewModel? Details
+        {
+            get => Get<ClassroomDetailsViewModel?>();
+            private set => Set(value);
+        }
 
         public DialogViewModel? CurrentDialog => _dialogNavigationStore.CurrentDialog;
         public bool IsDialogOpen => _dialogNavigationStore.IsOpen;
@@ -48,13 +59,15 @@ namespace ClassConsole.ViewModels
         public ICommand CloseDialogCommand { get; }
         public ICommand ToggleStyleGalleryCommand { get; }
 
-        public MainViewModel(IClassroomInteraction classroomInteraction, ClassroomListViewModel classroomList, ClassroomFilterBarViewModel filterBar, DialogNavigationStore dialogNavigationStore, DialogFactory dialogFactory)
+        public MainViewModel(IClassroomInteraction classroomInteraction, ClassroomsStore classroomsStore, ClassroomListViewModel classroomList, ClassroomFilterBarViewModel filterBar, SelectionBarViewModel selectionBar, DialogNavigationStore dialogNavigationStore, DialogFactory dialogFactory)
         {
             _classroomInteraction = classroomInteraction;
+            _classroomsStore = classroomsStore;
             _dialogNavigationStore = dialogNavigationStore;
             _dialogFactory = dialogFactory;
             ClassroomList = classroomList;
             FilterBar = filterBar;
+            SelectionBar = selectionBar;
 
             OpenSettingsCommand = new RelayCommand(OpenSettings);
             CloseDialogCommand = new RelayCommand(_dialogNavigationStore.Close);
@@ -62,6 +75,7 @@ namespace ClassConsole.ViewModels
 
             _dialogNavigationStore.CurrentDialogChanged += DialogNavigationStore_CurrentDialogChanged;
             _classroomInteraction.ConnectionChanged += ClassroomInteraction_ConnectionChanged;
+            ClassroomList.ClassroomOpened += ClassroomList_ClassroomOpened;
         }
 
         /// <summary>
@@ -79,10 +93,29 @@ namespace ClassConsole.ViewModels
         {
             _dialogNavigationStore.CurrentDialogChanged -= DialogNavigationStore_CurrentDialogChanged;
             _classroomInteraction.ConnectionChanged -= ClassroomInteraction_ConnectionChanged;
+            ClassroomList.ClassroomOpened -= ClassroomList_ClassroomOpened;
+            CloseDetails();
             base.Dispose();
         }
 
         private void OpenSettings() => _dialogNavigationStore.Open(_dialogFactory.CreateSettingsDialog());
+
+        private void ClassroomList_ClassroomOpened(object? sender, ClassroomEventArgs e)
+        {
+            if (Details?.Classroom == e.Classroom)
+            {
+                return;
+            }
+
+            Details?.Dispose();
+            Details = new ClassroomDetailsViewModel(e.Classroom, _classroomsStore, _classroomInteraction, _dialogNavigationStore, _dialogFactory, CloseDetails);
+        }
+
+        private void CloseDetails()
+        {
+            Details?.Dispose();
+            Details = null;
+        }
 
         private void DialogNavigationStore_CurrentDialogChanged(object? sender, EventArgs e)
         {

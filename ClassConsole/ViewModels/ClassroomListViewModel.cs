@@ -1,4 +1,5 @@
 using Avalonia.Collections;
+using Avalonia.Threading;
 using ClassConsole.Commands;
 using ClassConsole.Filtering;
 using ClassConsole.Resources;
@@ -25,6 +26,7 @@ namespace ClassConsole.ViewModels
         private const int MaxConcurrentDetailLoads = 5;
 
         private readonly ClassroomsStore _classroomsStore;
+        private readonly SelectedClassroomsStore _selectedClassroomsStore;
         private readonly IClassroomInteraction _classroomInteraction;
         private readonly ISettingsService _settingsService;
         private readonly ClassroomFilterManager _filterManager;
@@ -35,9 +37,10 @@ namespace ClassConsole.ViewModels
         private readonly RelayCommand _lastPageCommand;
 
         private List<ClassroomListItemViewModel> _allRows = new();
-        private List<ClassroomListItemViewModel> _detailRows = new();
+        private List<ClassroomListItemViewModel> _pageRows = new();
         private CancellationTokenSource? _loadCancellation;
         private CancellationTokenSource? _detailsCancellation;
+        private bool _isRefreshQueued;
 
         public bool IsLoading
         {
@@ -123,6 +126,45 @@ namespace ClassConsole.ViewModels
             }
         }
 
+        /// <summary>
+        /// The header checkbox. Null when only some of the matching classrooms are selected.
+        /// </summary>
+        public bool? IsAllSelected
+        {
+            get
+            {
+                List<ClassroomListItemViewModel> matchingRows = GetMatchingRows();
+                int selectedCount = matchingRows.Count(row => row.IsSelected);
+
+                if (selectedCount == 0)
+                {
+                    return false;
+                }
+
+                if (selectedCount == matchingRows.Count)
+                {
+                    return true;
+                }
+
+                return null;
+            }
+            set
+            {
+                IEnumerable<string> matchingIds = GetMatchingRows().Select(row => row.Classroom.Id);
+
+                if (value == true)
+                {
+                    _selectedClassroomsStore.Select(matchingIds);
+                }
+                else
+                {
+                    _selectedClassroomsStore.Deselect(matchingIds);
+                }
+
+                OnPropertyChanged();
+            }
+        }
+
         public IReadOnlyList<int> PageSizeOptions { get; } = new List<int> { 25, 50, 100 };
 
         public int PageSize
@@ -150,10 +192,17 @@ namespace ClassConsole.ViewModels
         public ICommand PreviousPageCommand => _previousPageCommand;
         public ICommand NextPageCommand => _nextPageCommand;
         public ICommand LastPageCommand => _lastPageCommand;
+        public ICommand OpenClassroomCommand { get; }
 
-        public ClassroomListViewModel(ClassroomsStore classroomsStore, IClassroomInteraction classroomInteraction, ISettingsService settingsService, ClassroomFilterManager filterManager)
+        /// <summary>
+        /// Raised when a row is clicked, to show that classroom's details.
+        /// </summary>
+        public event EventHandler<ClassroomEventArgs>? ClassroomOpened;
+
+        public ClassroomListViewModel(ClassroomsStore classroomsStore, SelectedClassroomsStore selectedClassroomsStore, IClassroomInteraction classroomInteraction, ISettingsService settingsService, ClassroomFilterManager filterManager)
         {
             _classroomsStore = classroomsStore;
+            _selectedClassroomsStore = selectedClassroomsStore;
             _classroomInteraction = classroomInteraction;
             _settingsService = settingsService;
             _filterManager = filterManager;
@@ -166,8 +215,12 @@ namespace ClassConsole.ViewModels
             _previousPageCommand = new RelayCommand(() => Rows.MoveToPreviousPage(), () => CurrentPage > 1);
             _nextPageCommand = new RelayCommand(() => Rows.MoveToNextPage(), () => CurrentPage < PageCount);
             _lastPageCommand = new RelayCommand(() => Rows.MoveToLastPage(), () => CurrentPage < PageCount);
+            OpenClassroomCommand = new RelayCommand(OpenClassroom);
 
             _classroomsStore.ClassroomsChanged += ClassroomsStore_ClassroomsChanged;
+            _classroomsStore.ClassroomUpdated += ClassroomsStore_ClassroomUpdated;
+            _classroomsStore.ClassroomRemoved += ClassroomsStore_ClassroomRemoved;
+            _selectedClassroomsStore.SelectionChanged += SelectedClassroomsStore_SelectionChanged;
             _classroomInteraction.ConnectionChanged += ClassroomInteraction_ConnectionChanged;
             _filterManager.FiltersChanged += FilterManager_FiltersChanged;
         }
@@ -175,6 +228,9 @@ namespace ClassConsole.ViewModels
         public override void Dispose()
         {
             _classroomsStore.ClassroomsChanged -= ClassroomsStore_ClassroomsChanged;
+            _classroomsStore.ClassroomUpdated -= ClassroomsStore_ClassroomUpdated;
+            _classroomsStore.ClassroomRemoved -= ClassroomsStore_ClassroomRemoved;
+            _selectedClassroomsStore.SelectionChanged -= SelectedClassroomsStore_SelectionChanged;
             _classroomInteraction.ConnectionChanged -= ClassroomInteraction_ConnectionChanged;
             _filterManager.FiltersChanged -= FilterManager_FiltersChanged;
             UnsubscribeFromRows(Rows);
@@ -215,7 +271,7 @@ namespace ClassConsole.ViewModels
 
         private void ClassroomsStore_ClassroomsChanged(object? sender, EventArgs e)
         {
-            _allRows = _classroomsStore.Classrooms.Select(classroom => new ClassroomListItemViewModel(classroom)).ToList();
+            _allRows = _classroomsStore.Classrooms.Select(classroom => new ClassroomListItemViewModel(classroom, _selectedClassroomsStore)).ToList();
 
             DataGridCollectionView oldRows = Rows;
             UnsubscribeFromRows(oldRows);
@@ -240,9 +296,66 @@ namespace ClassConsole.ViewModels
             PageContentsChanged();
         }
 
+        private void ClassroomsStore_ClassroomUpdated(object? sender, ClassroomEventArgs e)
+        {
+            ClassroomListItemViewModel? row = _allRows.Find(row => row.Classroom == e.Classroom);
+            row?.Refresh();
+
+            // The change might mean it sorts differently or no longer matches the filters
+            QueueRefresh();
+        }
+
+        private void ClassroomsStore_ClassroomRemoved(object? sender, ClassroomEventArgs e)
+        {
+            _allRows.RemoveAll(row => row.Classroom == e.Classroom);
+            _selectedClassroomsStore.Deselect(new[] { e.Classroom.Id });
+            QueueRefresh();
+        }
+
+        private void SelectedClassroomsStore_SelectionChanged(object? sender, EventArgs e)
+        {
+            foreach (ClassroomListItemViewModel row in _pageRows)
+            {
+                row.RefreshSelection();
+            }
+
+            OnPropertyChanged(nameof(IsAllSelected));
+        }
+
+        // A bulk action changes classrooms one after another, so this waits for a quiet moment and refreshes once
+        private void QueueRefresh()
+        {
+            if (_isRefreshQueued)
+            {
+                return;
+            }
+
+            _isRefreshQueued = true;
+            Dispatcher.UIThread.Post(() =>
+            {
+                _isRefreshQueued = false;
+                Rows.Refresh();
+                PageContentsChanged();
+            }, DispatcherPriority.Background);
+        }
+
+        private void OpenClassroom(object? parameter)
+        {
+            if (parameter is ClassroomListItemViewModel row)
+            {
+                ClassroomOpened?.Invoke(this, new ClassroomEventArgs(row.Classroom));
+            }
+        }
+
+        private List<ClassroomListItemViewModel> GetMatchingRows()
+        {
+            return _allRows.Where(row => _filterManager.Matches(row.Classroom)).ToList();
+        }
+
         private void ClassroomInteraction_ConnectionChanged(object? sender, EventArgs e)
         {
             _loadCancellation?.Cancel();
+            _selectedClassroomsStore.Clear();
             _classroomsStore.Clear();
             ErrorMessage = null;
             LoadCommand.RaiseCanExecuteChanged();
@@ -286,6 +399,7 @@ namespace ClassConsole.ViewModels
             OnPropertyChanged(nameof(CurrentPage));
             OnPropertyChanged(nameof(PageCount));
             OnPropertyChanged(nameof(PageSummary));
+            OnPropertyChanged(nameof(IsAllSelected));
             RaiseDisplayChanged();
 
             _firstPageCommand.RaiseCanExecuteChanged();
@@ -298,12 +412,12 @@ namespace ClassConsole.ViewModels
 
             // Only the rows on the current page are listed when the view is paged
             List<ClassroomListItemViewModel> pageRows = Rows.Cast<ClassroomListItemViewModel>().ToList();
-            if (pageRows.SequenceEqual(_detailRows))
+            if (pageRows.SequenceEqual(_pageRows))
             {
                 return;
             }
 
-            _detailRows = pageRows;
+            _pageRows = pageRows;
 
             // Anything still loading for the last page isn't needed any more
             _detailsCancellation?.Cancel();

@@ -2,6 +2,24 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
+    <Styles.Resources>
+        <SolidColorBrush x:Key="DataGridRowHoverBrush" Color="{DynamicResource OnSurfaceColor}" Opacity="{StaticResource StateHoverOpacity}" />
+
+        <!-- The header of the checkbox column. The normal header leaves room for a sort arrow, which squashes the checkbox. -->
+        <ControlTheme x:Key="CheckBoxColumnHeader" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </Styles.Resources>
+
     <Style Selector="DataGrid">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
@@ -30,6 +48,12 @@
         <Setter Property="FocusAdorner" Value="{x:Null}" />
     </Style>
 
+    <!-- Text that doesn't fit ends in "…" rather than being cut off, hovering shows all of it -->
+    <Style Selector="DataGridCell > TextBlock">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="ToolTip.Tip" Value="{Binding $self.Text}" />
+    </Style>
+
     <!-- Needs the same states as the DataGrid's own rule, otherwise that one wins -->
     <Style Selector="DataGridCell:focus /template/ Grid#FocusVisual, DataGridCell:current /template/ Grid#FocusVisual">
         <Setter Property="IsVisible" Value="False" />
@@ -39,8 +63,17 @@
         <Setter Property="Fill" Value="{DynamicResource OnSurfaceBrush}" />
         <Setter Property="Opacity" Value="0" />
     </Style>
-    <Style Selector="DataGridRow:pointerover /template/ Rectangle#BackgroundRectangle">
-        <Setter Property="Opacity" Value="{StaticResource StateHoverOpacity}" />
+    <!-- M3's hover state layer. The row's own hover rectangle doesn't show, so this colours the row instead. -->
+    <Style Selector="DataGridRow:pointerover">
+        <Setter Property="Background" Value="{DynamicResource DataGridRowHoverBrush}" />
+    </Style>
+
+    <!-- Rows open their details when clicked, so they look clickable -->
+    <Style Selector="DataGridRow">
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="DataGridRow:pointerover DataGridCell.NameCell > TextBlock">
+        <Setter Property="TextDecorations" Value="Underline" />
     </Style>
     <Style Selector="DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
         <Setter Property="Fill" Value="{DynamicResource SecondaryContainerBrush}" />

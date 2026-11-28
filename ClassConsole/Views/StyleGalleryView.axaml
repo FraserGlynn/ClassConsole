@@ -207,12 +207,54 @@
             </Border>
 
             <Border Classes="Card">
+                <StackPanel Spacing="16">
+                    <TextBlock Classes="TitleMedium SectionTitle" Text="Selection and state" />
+                    <WrapPanel ItemSpacing="8" LineSpacing="8">
+                        <CheckBox Theme="{StaticResource M3CheckBox}" />
+                        <CheckBox Theme="{StaticResource M3CheckBox}" IsChecked="True" />
+                        <CheckBox Theme="{StaticResource M3CheckBox}" IsChecked="{x:Null}" IsThreeState="True" />
+                        <CheckBox Theme="{StaticResource M3CheckBox}" IsChecked="True" IsEnabled="False" />
+                        <CheckBox Theme="{StaticResource M3CheckBox}" Content="With a label" />
+                    </WrapPanel>
+                    <WrapPanel ItemSpacing="8" LineSpacing="8">
+                        <Border Classes="StateBadge Active"><TextBlock Text="Active" /></Border>
+                        <Border Classes="StateBadge Archived"><TextBlock Text="Archived" /></Border>
+                        <Border Classes="StateBadge"><TextBlock Text="Provisioned" /></Border>
+                    </WrapPanel>
+                    <Border Classes="FloatingToolbar" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Button Theme="{StaticResource IconButton}">
+                                <PathIcon Data="{StaticResource CloseIcon}" />
+                            </Button>
+                            <TextBlock Classes="TitleMedium" VerticalAlignment="Center" Margin="4,0,16,0" Text="12 selected" />
+                            <Button Theme="{StaticResource IconButton}"><PathIcon Data="{StaticResource EditIcon}" /></Button>
+                            <Button Theme="{StaticResource IconButton}"><PathIcon Data="{StaticResource ArchiveIcon}" /></Button>
+                            <Button Theme="{StaticResource IconButton}" IsEnabled="False"><PathIcon Data="{StaticResource UnarchiveIcon}" /></Button>
+                            <Button Theme="{StaticResource IconButton}"><PathIcon Data="{StaticResource DeleteIcon}" /></Button>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="SideSheet" HorizontalAlignment="Left" Height="160" Margin="0" Padding="24">
+                        <StackPanel Spacing="16">
+                            <TextBlock Classes="TitleLarge" Text="Side sheet" />
+                            <TextBox Theme="{StaticResource OutlinedTextField}" PlaceholderText="Name" Text="Year 9 Maths">
+                                <TextBox.Resources>
+                                    <SolidColorBrush x:Key="TextFieldLabelBackgroundBrush" Color="{DynamicResource SurfaceContainerLowColor}" />
+                                </TextBox.Resources>
+                            </TextBox>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="Card">
                 <StackPanel>
                     <TextBlock Classes="TitleMedium SectionTitle" Text="Icons" />
                     <WrapPanel ItemSpacing="16" LineSpacing="16">
                         <PathIcon Data="{StaticResource AddIcon}" ToolTip.Tip="Add" />
                         <PathIcon Data="{StaticResource ArrowDropDownIcon}" ToolTip.Tip="Arrow drop down" />
                         <PathIcon Data="{StaticResource CheckIcon}" ToolTip.Tip="Check" />
+                        <PathIcon Data="{StaticResource EditIcon}" ToolTip.Tip="Edit" />
+                        <PathIcon Data="{StaticResource UnarchiveIcon}" ToolTip.Tip="Unarchive" />
                         <PathIcon Data="{StaticResource ArchiveIcon}" ToolTip.Tip="Archive" />
                         <PathIcon Data="{StaticResource CloseIcon}" ToolTip.Tip="Close" />
                         <PathIcon Data="{StaticResource DeleteIcon}" ToolTip.Tip="Delete" />

@@ -1,0 +1,146 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:resources="using:ClassConsole.Resources"
+             xmlns:vm="using:ClassConsole.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="700"
+             x:Class="ClassConsole.Views.ClassroomDetailsView"
+             x:DataType="vm:ClassroomDetailsViewModel">
+
+    <UserControl.Resources>
+        <!-- So text field labels match the sheet's background -->
+        <SolidColorBrush x:Key="TextFieldLabelBackgroundBrush" Color="{DynamicResource SurfaceContainerLowColor}" />
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Grid.InfoRow > TextBlock:nth-child(1)">
+            <Setter Property="Foreground" Value="{DynamicResource OnSurfaceVariantBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel>
+        <!-- Header -->
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="24,16,12,0">
+            <TextBlock Classes="TitleLarge"
+                       VerticalAlignment="Center"
+                       TextWrapping="Wrap"
+                       Text="{Binding Title}" />
+            <Button Grid.Column="1"
+                    Theme="{StaticResource IconButton}"
+                    VerticalAlignment="Top"
+                    Command="{Binding CloseCommand}"
+                    ToolTip.Tip="{x:Static resources:Strings.Details_Close}">
+                <PathIcon Data="{StaticResource CloseIcon}" />
+            </Button>
+        </Grid>
+
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="4" Margin="16,4,16,8">
+            <Button Theme="{StaticResource IconButton}"
+                    IsVisible="{Binding CanArchive}"
+                    Command="{Binding ArchiveCommand}"
+                    ToolTip.Tip="{x:Static resources:Strings.SelectionBar_Archive}">
+                <PathIcon Data="{StaticResource ArchiveIcon}" />
+            </Button>
+            <Button Theme="{StaticResource IconButton}"
+                    IsVisible="{Binding CanActivate}"
+                    Command="{Binding ActivateCommand}"
+                    ToolTip.Tip="{x:Static resources:Strings.SelectionBar_Activate}">
+                <PathIcon Data="{StaticResource UnarchiveIcon}" />
+            </Button>
+            <Button Theme="{StaticResource IconButton}"
+                    Command="{Binding DeleteCommand}"
+                    ToolTip.Tip="{x:Static resources:Strings.SelectionBar_Delete}">
+                <PathIcon Data="{StaticResource DeleteIcon}" />
+            </Button>
+        </StackPanel>
+
+        <!-- Footer -->
+        <Border DockPanel.Dock="Bottom"
+                BorderThickness="0,1,0,0"
+                BorderBrush="{DynamicResource OutlineVariantBrush}"
+                Padding="24,16">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Theme="{StaticResource FilledButton}"
+                        Content="{x:Static resources:Strings.Details_Save}"
+                        Command="{Binding SaveCommand}" />
+                <Button Theme="{StaticResource OutlinedButton}"
+                        Content="{x:Static resources:Strings.Details_Discard}"
+                        Command="{Binding DiscardChangesCommand}" />
+                <ProgressBar IsIndeterminate="True"
+                             Width="80"
+                             Margin="8,0,0,0"
+                             VerticalAlignment="Center"
+                             IsVisible="{Binding IsSaving}" />
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer>
+            <StackPanel Margin="24,16,24,24" Spacing="16">
+                <TextBox Theme="{StaticResource OutlinedTextField}"
+                         PlaceholderText="{x:Static resources:Strings.Field_Name}"
+                         Text="{Binding Name}" />
+                <TextBox Theme="{StaticResource OutlinedTextField}"
+                         PlaceholderText="{x:Static resources:Strings.Field_Section}"
+                         Text="{Binding Section}" />
+                <TextBox Theme="{StaticResource OutlinedTextField}"
+                         PlaceholderText="{x:Static resources:Strings.Field_Room}"
+                         Text="{Binding Room}" />
+                <TextBox Theme="{StaticResource OutlinedTextField}"
+                         PlaceholderText="{x:Static resources:Strings.Field_Heading}"
+                         Text="{Binding Heading}" />
+                <TextBox Theme="{StaticResource OutlinedTextField}"
+                         PlaceholderText="{x:Static resources:Strings.Field_Description}"
+                         AcceptsReturn="True"
+                         Height="140"
+                         Text="{Binding Description}" />
+
+                <TextBlock Classes="BodyMedium"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource ErrorBrush}"
+                           Text="{Binding ErrorMessage}"
+                           IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                <TextBlock Classes="TitleSmall"
+                           Margin="0,8,0,0"
+                           Text="{x:Static resources:Strings.Details_AboutHeading}" />
+
+                <StackPanel Spacing="12">
+                    <Grid Classes="InfoRow" ColumnDefinitions="120,*">
+                        <TextBlock Classes="BodyMedium" VerticalAlignment="Center" Text="{x:Static resources:Strings.Details_State}" />
+                        <Border Grid.Column="1"
+                                Classes="StateBadge"
+                                Classes.Active="{Binding IsActive}"
+                                Classes.Archived="{Binding IsArchived}">
+                            <TextBlock Text="{Binding State}" />
+                        </Border>
+                    </Grid>
+                    <Grid Classes="InfoRow" ColumnDefinitions="120,*">
+                        <TextBlock Classes="BodyMedium" Text="{x:Static resources:Strings.Details_Owner}" />
+                        <TextBlock Grid.Column="1" Classes="BodyMedium" TextTrimming="CharacterEllipsis" Text="{Binding Owner}" ToolTip.Tip="{Binding Owner}" />
+                    </Grid>
+                    <Grid Classes="InfoRow" ColumnDefinitions="120,*">
+                        <TextBlock Classes="BodyMedium" Text="{x:Static resources:Strings.Details_Teachers}" />
+                        <TextBlock Grid.Column="1" Classes="BodyMedium" Text="{Binding Teachers}" />
+                    </Grid>
+                    <Grid Classes="InfoRow" ColumnDefinitions="120,*">
+                        <TextBlock Classes="BodyMedium" Text="{x:Static resources:Strings.Details_Students}" />
+                        <TextBlock Grid.Column="1" Classes="BodyMedium" Text="{Binding Students}" />
+                    </Grid>
+                    <Grid Classes="InfoRow" ColumnDefinitions="120,*">
+                        <TextBlock Classes="BodyMedium" Text="{x:Static resources:Strings.Details_Created}" />
+                        <TextBlock Grid.Column="1" Classes="BodyMedium" Text="{Binding Created}" />
+                    </Grid>
+                    <Grid Classes="InfoRow" ColumnDefinitions="120,*">
+                        <TextBlock Classes="BodyMedium" Text="{x:Static resources:Strings.Details_Updated}" />
+                        <TextBlock Grid.Column="1" Classes="BodyMedium" Text="{Binding Updated}" />
+                    </Grid>
+                    <Grid Classes="InfoRow" ColumnDefinitions="120,*">
+                        <TextBlock Classes="BodyMedium" Text="{x:Static resources:Strings.Details_Id}" />
+                        <SelectableTextBlock Grid.Column="1" Classes="BodyMedium" Text="{Binding Id}" />
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

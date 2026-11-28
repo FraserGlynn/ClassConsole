@@ -21,15 +21,23 @@ namespace ClassConsole
                 return null;
             }
 
-            string viewName = param.GetType().FullName!.Replace("ViewModel", "View", StringComparison.Ordinal);
-            Type? viewType = Type.GetType(viewName);
-
-            if (viewType != null)
+            // If there's no view for the view model itself, its base class's view is used.
+            // e.g. ArchiveClassroomsDialogViewModel shows ClassroomActionDialogView.
+            Type? viewModelType = param.GetType();
+            while (viewModelType != null && viewModelType != typeof(BaseViewModel))
             {
-                return (Control)Activator.CreateInstance(viewType)!;
+                string viewName = viewModelType.FullName!.Replace("ViewModel", "View", StringComparison.Ordinal);
+                Type? viewType = Type.GetType(viewName);
+
+                if (viewType != null)
+                {
+                    return (Control)Activator.CreateInstance(viewType)!;
+                }
+
+                viewModelType = viewModelType.BaseType;
             }
 
-            return new TextBlock { Text = "View not found: " + viewName };
+            return new TextBlock { Text = "View not found for " + param.GetType().FullName };
         }
 
         public bool Match(object? data)
