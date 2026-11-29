@@ -23,6 +23,7 @@
                 <ResourceInclude Source="/Styles/Controls/Menus.axaml" />
                 <ResourceInclude Source="/Styles/Controls/CheckBoxes.axaml" />
                 <ResourceInclude Source="/Styles/Controls/SegmentedButtons.axaml" />
+                <ResourceInclude Source="/Styles/Controls/Tabs.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
@@ -31,8 +32,8 @@
         <!-- Fluent stays underneath for any controls we haven't restyled yet -->
         <FluentTheme>
             <FluentTheme.Palettes>
-                <ColorPaletteResources x:Key="Light" Accent="#6750A4" RegionColor="#FEF7FF" />
-                <ColorPaletteResources x:Key="Dark" Accent="#D0BCFF" RegionColor="#141218" />
+                <ColorPaletteResources x:Key="Light" Accent="#415F91" RegionColor="#F9F9FF" />
+                <ColorPaletteResources x:Key="Dark" Accent="#AAC7FF" RegionColor="#111318" />
             </FluentTheme.Palettes>
         </FluentTheme>
 

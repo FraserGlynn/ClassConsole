@@ -126,6 +126,21 @@ namespace ClassConsole.Services.Google
                 return Strings.GoogleError_IneligibleOwner;
             }
 
+            if (message.Contains("CourseTeacherLimitReached", StringComparison.Ordinal))
+            {
+                return Strings.GoogleError_CourseTeacherLimitReached;
+            }
+
+            if (message.Contains("CourseMemberLimitReached", StringComparison.Ordinal))
+            {
+                return Strings.GoogleError_CourseMemberLimitReached;
+            }
+
+            if (message.Contains("UserGroupsMembershipLimitReached", StringComparison.Ordinal))
+            {
+                return Strings.GoogleError_UserGroupsMembershipLimitReached;
+            }
+
             return null;
         }
 

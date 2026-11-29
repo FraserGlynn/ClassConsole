@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:ClassConsole.Controls"
+             xmlns:dialogs="using:ClassConsole.Views.Dialogs"
+             xmlns:people="using:ClassConsole.Views.People"
+             xmlns:peoplevm="using:ClassConsole.ViewModels.People"
+             xmlns:resources="using:ClassConsole.Resources"
+             xmlns:vm="using:ClassConsole.ViewModels.Dialogs"
+             x:Class="ClassConsole.Views.Dialogs.AddPeopleDialogView"
+             x:DataType="vm:AddPeopleDialogViewModel">
+
+    <controls:Dialog Title="{Binding Title}"
+                     CancelText="{Binding CancelButtonText}"
+                     CancelCommand="{Binding CancelButtonCommand}"
+                     ConfirmText="{Binding ConfirmButtonText}"
+                     ConfirmCommand="{Binding ConfirmButtonCommand}">
+
+        <StackPanel Width="480">
+            <StackPanel IsVisible="{Binding IsConfirming}" Spacing="16">
+                <TextBlock Classes="BodyMedium"
+                           TextWrapping="Wrap"
+                           Text="{Binding Message}" />
+
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Theme="{StaticResource SegmentedButton}"
+                                 Classes="First"
+                                 GroupName="AddPeopleRole"
+                                 Content="{x:Static resources:Strings.AddPeopleDialog_AsTeachers}"
+                                 IsChecked="{Binding IsAddingTeachers}" />
+                    <RadioButton Theme="{StaticResource SegmentedButton}"
+                                 Classes="Last"
+                                 GroupName="AddPeopleRole"
+                                 Content="{x:Static resources:Strings.AddPeopleDialog_AsStudents}"
+                                 IsChecked="{Binding IsAddingStudents}" />
+                </StackPanel>
+
+                <people:PeoplePickerView DataContext="{Binding Picker}" />
+
+                <ItemsControl ItemsSource="{Binding People}" IsVisible="{Binding HasPeople}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="peoplevm:PersonChipViewModel">
+                            <Border Classes="InputChip" ToolTip.Tip="{Binding Email}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="{Binding Text}" />
+                                    <Button Theme="{StaticResource ChipRemoveButton}"
+                                            Command="{Binding RemoveCommand}"
+                                            ToolTip.Tip="{x:Static resources:Strings.People_Remove}">
+                                        <controls:MaterialIcon Data="{StaticResource CloseIcon}" Width="18" Height="18" />
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <dialogs:ClassroomActionStatusView />
+        </StackPanel>
+
+    </controls:Dialog>
+</UserControl>

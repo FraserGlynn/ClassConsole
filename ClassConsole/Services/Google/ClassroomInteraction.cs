@@ -1,5 +1,7 @@
 using ClassConsole.Models;
+using ClassConsole.Resources;
 using Google;
+using Google.Apis.Admin.Directory.directory_v1.Data;
 using Google.Apis.Classroom.v1;
 using Google.Apis.Classroom.v1.Data;
 using Serilog;
@@ -17,6 +19,9 @@ namespace ClassConsole.Services.Google
     public class ClassroomInteraction : IClassroomInteraction
     {
         private static readonly ILogger _logger = Log.ForContext<ClassroomInteraction>();
+
+        // Enough to find someone while typing without a long list
+        private const int MaxSearchResults = 10;
 
         private readonly GoogleServiceProvider _googleServiceProvider;
         private readonly IClassroomClient _classroomClient;
@@ -47,7 +52,7 @@ namespace ClassConsole.Services.Google
 
             try
             {
-                List<Course> courses = await _classroomClient.ListCoursesAsync(courseStates, progress, cancellationToken);
+                List<Course> courses = await _classroomClient.ListCoursesAsync(courseStates, query.TeacherEmail, query.StudentEmail, progress, cancellationToken);
                 return courses.Select(ToClassroomModel).ToList();
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
@@ -145,6 +150,141 @@ namespace ClassConsole.Services.Google
             }
         }
 
+        public async Task<List<ClassroomMemberModel>> ListMembersAsync(string classroomId, ClassroomRole role, CancellationToken cancellationToken)
+        {
+            try
+            {
+                if (role == ClassroomRole.Teacher)
+                {
+                    List<Teacher> teachers = await _classroomClient.ListTeachersAsync(classroomId, cancellationToken);
+                    return teachers.Select(ToClassroomMember).ToList();
+                }
+
+                List<Student> students = await _classroomClient.ListStudentsAsync(classroomId, cancellationToken);
+                return students.Select(ToClassroomMember).ToList();
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail, GoogleScopes.Classroom);
+            }
+        }
+
+        public async Task<(ClassroomMemberModel Member, bool WasAdded)> AddMemberAsync(string classroomId, string email, ClassroomRole role, CancellationToken cancellationToken)
+        {
+            try
+            {
+                if (role == ClassroomRole.Teacher)
+                {
+                    Teacher teacher = await _classroomClient.AddTeacherAsync(classroomId, email, cancellationToken);
+                    return (ToClassroomMember(teacher), true);
+                }
+
+                Student student = await _classroomClient.AddStudentAsync(classroomId, email, cancellationToken);
+                return (ToClassroomMember(student), true);
+            }
+            catch (GoogleApiException ex) when (ex.HttpStatusCode == HttpStatusCode.Conflict)
+            {
+                // Google says this whether they're already a teacher or a student, so check which
+                ClassroomMemberModel existingMember = await GetExistingMemberAsync(classroomId, email, role, cancellationToken);
+                return (existingMember, false);
+            }
+            catch (GoogleApiException ex) when (ex.HttpStatusCode == HttpStatusCode.NotFound)
+            {
+                throw new ClassConsoleException(string.Format(Strings.MemberError_UserNotFound, email), ex);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail, GoogleScopes.Classroom);
+            }
+        }
+
+        public async Task<bool> RemoveMemberAsync(string classroomId, string userId, ClassroomRole role, CancellationToken cancellationToken)
+        {
+            try
+            {
+                if (role == ClassroomRole.Teacher)
+                {
+                    await _classroomClient.RemoveTeacherAsync(classroomId, userId, cancellationToken);
+                }
+                else
+                {
+                    await _classroomClient.RemoveStudentAsync(classroomId, userId, cancellationToken);
+                }
+
+                return true;
+            }
+            catch (GoogleApiException ex) when (ex.HttpStatusCode == HttpStatusCode.NotFound)
+            {
+                // They weren't in it, which is what we wanted
+                return false;
+            }
+            catch (GoogleApiException ex) when (ex.HttpStatusCode == HttpStatusCode.BadRequest && role == ClassroomRole.Teacher)
+            {
+                // Google says this while it's still moving the class to its new owner
+                string message = ex.Error?.Message ?? string.Empty;
+                if (message.Contains("CannotRemoveCourseOwnerTransferIncomplete", StringComparison.Ordinal))
+                {
+                    throw new OwnershipTransferInProgressException(ex);
+                }
+
+                // Otherwise Google's only documented reason for refusing to remove a teacher is that they own the classroom
+                throw new ClassConsoleException(Strings.MemberError_CannotRemoveOwner, ex);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail, GoogleScopes.Classroom);
+            }
+        }
+
+        public async Task<ClassroomModel> SetOwnerAsync(string classroomId, ClassroomMemberModel newOwner, CancellationToken cancellationToken)
+        {
+            Course course = new() { OwnerId = newOwner.UserId };
+
+            try
+            {
+                Course updatedCourse = await _classroomClient.PatchCourseAsync(classroomId, course, "ownerId", cancellationToken);
+                _ownerEmails[newOwner.UserId] = newOwner.Email;
+                return ToClassroomModel(updatedCourse);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail, GoogleScopes.Classroom);
+            }
+        }
+
+        public async Task<List<DirectoryUserModel>> SearchUsersAsync(string text, CancellationToken cancellationToken)
+        {
+            try
+            {
+                List<User> users = await _directoryClient.SearchUsersAsync(text, MaxSearchResults, cancellationToken);
+                return users.Select(ToDirectoryUser).ToList();
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail, GoogleScopes.Directory);
+            }
+        }
+
+        private async Task<ClassroomMemberModel> GetExistingMemberAsync(string classroomId, string email, ClassroomRole role, CancellationToken cancellationToken)
+        {
+            try
+            {
+                if (role == ClassroomRole.Teacher)
+                {
+                    Teacher teacher = await _classroomClient.GetTeacherAsync(classroomId, email, cancellationToken);
+                    return ToClassroomMember(teacher);
+                }
+
+                Student student = await _classroomClient.GetStudentAsync(classroomId, email, cancellationToken);
+                return ToClassroomMember(student);
+            }
+            catch (GoogleApiException ex) when (ex.HttpStatusCode == HttpStatusCode.NotFound)
+            {
+                string message = role == ClassroomRole.Teacher ? Strings.MemberError_AlreadyStudent : Strings.MemberError_AlreadyTeacher;
+                throw new ClassConsoleException(string.Format(message, email), ex);
+            }
+        }
+
         private async Task<string?> GetOwnerEmailAsync(string ownerId, CancellationToken cancellationToken)
         {
             if (_ownerEmails.TryGetValue(ownerId, out string? ownerEmail))
@@ -188,6 +328,38 @@ namespace ClassConsole.Services.Google
                 OwnerId = course.OwnerId ?? string.Empty,
                 CreatedOn = course.CreationTimeDateTimeOffset,
                 UpdatedOn = course.UpdateTimeDateTimeOffset
+            };
+        }
+
+        private static ClassroomMemberModel ToClassroomMember(Teacher teacher)
+        {
+            return new ClassroomMemberModel
+            {
+                UserId = teacher.UserId ?? string.Empty,
+                Email = teacher.Profile?.EmailAddress ?? string.Empty,
+                Name = teacher.Profile?.Name?.FullName ?? string.Empty,
+                Role = ClassroomRole.Teacher
+            };
+        }
+
+        private static ClassroomMemberModel ToClassroomMember(Student student)
+        {
+            return new ClassroomMemberModel
+            {
+                UserId = student.UserId ?? string.Empty,
+                Email = student.Profile?.EmailAddress ?? string.Empty,
+                Name = student.Profile?.Name?.FullName ?? string.Empty,
+                Role = ClassroomRole.Student
+            };
+        }
+
+        private static DirectoryUserModel ToDirectoryUser(User user)
+        {
+            return new DirectoryUserModel
+            {
+                Id = user.Id ?? string.Empty,
+                Email = user.PrimaryEmail ?? string.Empty,
+                Name = user.Name?.FullName ?? string.Empty
             };
         }
 

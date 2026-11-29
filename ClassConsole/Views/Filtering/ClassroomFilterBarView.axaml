@@ -35,15 +35,54 @@
                         <Border.RenderTransform>
                             <ScaleTransform />
                         </Border.RenderTransform>
-                        <ItemsControl ItemsSource="{Binding Suggestions}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:FilterSuggestionViewModel">
-                                    <Button Theme="{StaticResource MenuItemButton}"
-                                            Content="{Binding Text}"
-                                            Command="{Binding AddCommand}" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <StackPanel>
+                            <ItemsControl ItemsSource="{Binding Suggestions}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:FilterSuggestionViewModel">
+                                        <Button Theme="{StaticResource MenuItemButton}"
+                                                Content="{Binding Text}"
+                                                Command="{Binding AddCommand}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- People found in the directory, to show only the classrooms they teach or are a student in -->
+                            <ProgressBar IsIndeterminate="True"
+                                         Margin="12,8"
+                                         IsVisible="{Binding PeopleSearch.IsSearching}" />
+                            <StackPanel IsVisible="{Binding HasPersonSuggestions}">
+                                <Border Height="1" Margin="0,4" Background="{DynamicResource OutlineVariantBrush}" />
+                                <TextBlock Classes="LabelMedium"
+                                           Margin="12,8,12,4"
+                                           Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                           Text="{x:Static resources:Strings.FilterBar_PeopleHeading}" />
+                                <ItemsControl ItemsSource="{Binding PersonSuggestions}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:PersonFilterSuggestionViewModel">
+                                            <Grid ColumnDefinitions="*,Auto,Auto" Margin="12,4,4,4">
+                                                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                                    <TextBlock Classes="BodyLarge" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+                                                    <TextBlock Classes="BodySmall"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                                               Text="{Binding Email}" />
+                                                </StackPanel>
+                                                <Button Grid.Column="1"
+                                                        Theme="{StaticResource TextButton}"
+                                                        Content="{x:Static resources:Strings.FilterBar_AsTeacher}"
+                                                        ToolTip.Tip="{x:Static resources:Strings.FilterBar_AsTeacherTip}"
+                                                        Command="{Binding AddAsTeacherCommand}" />
+                                                <Button Grid.Column="2"
+                                                        Theme="{StaticResource TextButton}"
+                                                        Content="{x:Static resources:Strings.FilterBar_AsStudent}"
+                                                        ToolTip.Tip="{x:Static resources:Strings.FilterBar_AsStudentTip}"
+                                                        Command="{Binding AddAsStudentCommand}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
                     </Border>
                 </controls:MenuPopup>
             </Panel>

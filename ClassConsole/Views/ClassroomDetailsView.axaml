@@ -5,6 +5,8 @@
              xmlns:resources="using:ClassConsole.Resources"
              xmlns:controls="using:ClassConsole.Controls"
              xmlns:vm="using:ClassConsole.ViewModels"
+             xmlns:peoplevm="using:ClassConsole.ViewModels.People"
+             xmlns:people="using:ClassConsole.Views.People"
              mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="700"
              x:Class="ClassConsole.Views.ClassroomDetailsView"
              x:DataType="vm:ClassroomDetailsViewModel">
@@ -12,15 +14,114 @@
     <UserControl.Resources>
         <!-- So text field labels match the sheet's background -->
         <SolidColorBrush x:Key="TextFieldLabelBackgroundBrush" Color="{DynamicResource SurfaceContainerLowColor}" />
+
+        <!-- One teacher or student, with what will happen to them on Save -->
+        <DataTemplate x:Key="MemberTemplate" x:DataType="peoplevm:ClassroomMemberViewModel">
+            <StackPanel Margin="0,2">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Classes="BodyLarge MemberName"
+                                   Classes.Removed="{Binding IsPendingRemoval}"
+                                   TextTrimming="CharacterEllipsis"
+                                   Text="{Binding Name}"
+                                   ToolTip.Tip="{Binding Email}" />
+                        <TextBlock Classes="BodySmall"
+                                   Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                   TextTrimming="CharacterEllipsis"
+                                   Text="{Binding Email}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Classes="LabelMedium MemberStatus"
+                                   Classes.Pending="{Binding HasPendingChange}"
+                                   VerticalAlignment="Center"
+                                   Margin="8,0"
+                                   Text="{Binding StatusText}"
+                                   IsVisible="{Binding StatusText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <Button Theme="{StaticResource IconButton}"
+                                IsVisible="{Binding CanMakeOwner}"
+                                Command="{Binding MakeOwnerCommand}"
+                                ToolTip.Tip="{x:Static resources:Strings.People_MakeOwner}">
+                            <controls:MaterialIcon Data="{StaticResource OwnerIcon}" />
+                        </Button>
+                        <Button Theme="{StaticResource IconButton}"
+                                IsVisible="{Binding CanUndo}"
+                                Command="{Binding UndoCommand}"
+                                ToolTip.Tip="{x:Static resources:Strings.People_Undo}">
+                            <controls:MaterialIcon Data="{StaticResource UndoIcon}" />
+                        </Button>
+                        <Button Theme="{StaticResource IconButton}"
+                                IsVisible="{Binding CanRemove}"
+                                Command="{Binding RemoveCommand}"
+                                ToolTip.Tip="{x:Static resources:Strings.People_Remove}">
+                            <controls:MaterialIcon Data="{StaticResource PersonRemoveIcon}" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+                <TextBlock Classes="BodySmall"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource ErrorBrush}"
+                           Text="{Binding ErrorMessage}"
+                           IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+        </DataTemplate>
     </UserControl.Resources>
 
     <UserControl.Styles>
         <Style Selector="Grid.InfoRow > TextBlock:nth-child(1)">
             <Setter Property="Foreground" Value="{DynamicResource OnSurfaceVariantBrush}" />
         </Style>
+
+        <!-- Narrow: one pane at a time, picked with the tabs. The tab already says People, so the heading isn't needed. -->
+        <Style Selector="ScrollViewer#DetailsPane">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="ScrollViewer#PeoplePane">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="DockPanel.ShowingPeople ScrollViewer#DetailsPane">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="DockPanel.ShowingPeople ScrollViewer#PeoplePane">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="TextBlock#PeopleHeading">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="StackPanel#PeopleContent">
+            <Setter Property="Margin" Value="24,16,24,24" />
+        </Style>
+
+        <!-- Wide: both panes side by side with a 24 spacer, and no tabs. Comes after the narrow styles so it wins. -->
+        <ContainerQuery Name="DetailsSheet" Query="min-width:760">
+            <Style Selector="StackPanel#TabBar">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="ScrollViewer#DetailsPane, DockPanel.ShowingPeople ScrollViewer#DetailsPane">
+                <Setter Property="Grid.ColumnSpan" Value="1" />
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="ScrollViewer#PeoplePane, DockPanel.ShowingPeople ScrollViewer#PeoplePane">
+                <Setter Property="Grid.Column" Value="1" />
+                <Setter Property="Grid.ColumnSpan" Value="1" />
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="StackPanel#PeopleContent">
+                <Setter Property="Margin" Value="0,16,24,24" />
+            </Style>
+            <Style Selector="TextBlock#PeopleHeading">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </ContainerQuery>
     </UserControl.Styles>
 
-    <DockPanel>
+    <!--
+        In a narrow sheet the details and the people are on two tabs. Once the sheet is wide enough
+        (on extra-large windows) they sit side by side instead, each scrolling on its own.
+    -->
+    <DockPanel Container.Name="DetailsSheet"
+               Container.Sizing="Width"
+               Classes.ShowingPeople="{Binding IsPeopleTabSelected}">
         <!-- Header -->
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="24,16,12,0">
             <TextBlock Classes="TitleLarge"
@@ -56,6 +157,19 @@
             </Button>
         </StackPanel>
 
+        <StackPanel Name="TabBar" DockPanel.Dock="Top">
+            <TabStrip ItemContainerTheme="{StaticResource PrimaryTab}" SelectedIndex="{Binding SelectedTabIndex}">
+                <TabStrip.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="1" />
+                    </ItemsPanelTemplate>
+                </TabStrip.ItemsPanel>
+                <TabStripItem Content="{x:Static resources:Strings.Details_DetailsTab}" />
+                <TabStripItem Content="{Binding People.TabText}" />
+            </TabStrip>
+            <Border Height="1" Background="{DynamicResource OutlineVariantBrush}" />
+        </StackPanel>
+
         <!-- Footer -->
         <Border DockPanel.Dock="Bottom"
                 BorderThickness="0,1,0,0"
@@ -76,73 +190,107 @@
             </StackPanel>
         </Border>
 
-        <ScrollViewer>
-            <StackPanel Margin="24,16,24,24" Spacing="16">
-                <TextBox Theme="{StaticResource OutlinedTextField}"
-                         PlaceholderText="{x:Static resources:Strings.Field_Name}"
-                         controls:TextField.ErrorText="{Binding NameError}"
-                         Text="{Binding Name}" />
-                <TextBox Theme="{StaticResource OutlinedTextField}"
-                         PlaceholderText="{x:Static resources:Strings.Field_Section}"
-                         Text="{Binding Section}" />
-                <TextBox Theme="{StaticResource OutlinedTextField}"
-                         PlaceholderText="{x:Static resources:Strings.Field_Room}"
-                         Text="{Binding Room}" />
-                <TextBox Theme="{StaticResource OutlinedTextField}"
-                         PlaceholderText="{x:Static resources:Strings.Field_Heading}"
-                         Text="{Binding Heading}" />
-                <TextBox Theme="{StaticResource OutlinedTextField}"
-                         PlaceholderText="{x:Static resources:Strings.Field_Description}"
-                         AcceptsReturn="True"
-                         Height="140"
-                         Text="{Binding Description}" />
+        <Grid ColumnDefinitions="*,*">
+            <ScrollViewer Name="DetailsPane">
+                <StackPanel Margin="24,16,24,24" Spacing="16">
+                    <TextBox Theme="{StaticResource OutlinedTextField}"
+                             PlaceholderText="{x:Static resources:Strings.Field_Name}"
+                             controls:TextField.ErrorText="{Binding NameError}"
+                             Text="{Binding Name}" />
+                    <TextBox Theme="{StaticResource OutlinedTextField}"
+                             PlaceholderText="{x:Static resources:Strings.Field_Section}"
+                             Text="{Binding Section}" />
+                    <TextBox Theme="{StaticResource OutlinedTextField}"
+                             PlaceholderText="{x:Static resources:Strings.Field_Room}"
+                             Text="{Binding Room}" />
+                    <TextBox Theme="{StaticResource OutlinedTextField}"
+                             PlaceholderText="{x:Static resources:Strings.Field_Heading}"
+                             Text="{Binding Heading}" />
+                    <TextBox Theme="{StaticResource OutlinedTextField}"
+                             PlaceholderText="{x:Static resources:Strings.Field_Description}"
+                             AcceptsReturn="True"
+                             Height="140"
+                             Text="{Binding Description}" />
 
-                <TextBlock Classes="BodyMedium"
-                           TextWrapping="Wrap"
-                           Foreground="{DynamicResource ErrorBrush}"
-                           Text="{Binding ErrorMessage}"
-                           IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <TextBlock Classes="BodyMedium"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource ErrorBrush}"
+                               Text="{Binding ErrorMessage}"
+                               IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
-                <TextBlock Classes="TitleSmall"
-                           Margin="0,8,0,0"
-                           Text="{x:Static resources:Strings.Details_AboutHeading}" />
+                    <TextBlock Classes="TitleSmall"
+                               Margin="0,8,0,0"
+                               Text="{x:Static resources:Strings.Details_AboutHeading}" />
 
-                <StackPanel Spacing="12">
-                    <Grid Classes="InfoRow" ColumnDefinitions="120,*">
-                        <TextBlock Classes="BodyMedium" VerticalAlignment="Center" Text="{x:Static resources:Strings.Details_State}" />
-                        <Border Grid.Column="1"
-                                Classes="StateBadge"
-                                Classes.Active="{Binding IsActive}"
-                                Classes.Archived="{Binding IsArchived}">
-                            <TextBlock Text="{Binding State}" />
-                        </Border>
-                    </Grid>
-                    <Grid Classes="InfoRow" ColumnDefinitions="120,*">
-                        <TextBlock Classes="BodyMedium" Text="{x:Static resources:Strings.Details_Owner}" />
-                        <TextBlock Grid.Column="1" Classes="BodyMedium" TextTrimming="CharacterEllipsis" Text="{Binding Owner}" ToolTip.Tip="{Binding Owner}" />
-                    </Grid>
-                    <Grid Classes="InfoRow" ColumnDefinitions="120,*">
-                        <TextBlock Classes="BodyMedium" Text="{x:Static resources:Strings.Details_Teachers}" />
-                        <TextBlock Grid.Column="1" Classes="BodyMedium" Text="{Binding Teachers}" />
-                    </Grid>
-                    <Grid Classes="InfoRow" ColumnDefinitions="120,*">
-                        <TextBlock Classes="BodyMedium" Text="{x:Static resources:Strings.Details_Students}" />
-                        <TextBlock Grid.Column="1" Classes="BodyMedium" Text="{Binding Students}" />
-                    </Grid>
-                    <Grid Classes="InfoRow" ColumnDefinitions="120,*">
-                        <TextBlock Classes="BodyMedium" Text="{x:Static resources:Strings.Details_Created}" />
-                        <TextBlock Grid.Column="1" Classes="BodyMedium" Text="{Binding Created}" />
-                    </Grid>
-                    <Grid Classes="InfoRow" ColumnDefinitions="120,*">
-                        <TextBlock Classes="BodyMedium" Text="{x:Static resources:Strings.Details_Updated}" />
-                        <TextBlock Grid.Column="1" Classes="BodyMedium" Text="{Binding Updated}" />
-                    </Grid>
-                    <Grid Classes="InfoRow" ColumnDefinitions="120,*">
-                        <TextBlock Classes="BodyMedium" Text="{x:Static resources:Strings.Details_Id}" />
-                        <SelectableTextBlock Grid.Column="1" Classes="BodyMedium" Text="{Binding Id}" />
-                    </Grid>
+                    <StackPanel Spacing="12">
+                        <Grid Classes="InfoRow" ColumnDefinitions="120,*">
+                            <TextBlock Classes="BodyMedium" VerticalAlignment="Center" Text="{x:Static resources:Strings.Details_State}" />
+                            <Border Grid.Column="1"
+                                    Classes="StateBadge"
+                                    Classes.Active="{Binding IsActive}"
+                                    Classes.Archived="{Binding IsArchived}">
+                                <TextBlock Text="{Binding State}" />
+                            </Border>
+                        </Grid>
+                        <Grid Classes="InfoRow" ColumnDefinitions="120,*">
+                            <TextBlock Classes="BodyMedium" Text="{x:Static resources:Strings.Details_Owner}" />
+                            <TextBlock Grid.Column="1" Classes="BodyMedium" TextTrimming="CharacterEllipsis" Text="{Binding Owner}" ToolTip.Tip="{Binding Owner}" />
+                        </Grid>
+                        <Grid Classes="InfoRow" ColumnDefinitions="120,*">
+                            <TextBlock Classes="BodyMedium" Text="{x:Static resources:Strings.Details_Teachers}" />
+                            <TextBlock Grid.Column="1" Classes="BodyMedium" Text="{Binding Teachers}" />
+                        </Grid>
+                        <Grid Classes="InfoRow" ColumnDefinitions="120,*">
+                            <TextBlock Classes="BodyMedium" Text="{x:Static resources:Strings.Details_Students}" />
+                            <TextBlock Grid.Column="1" Classes="BodyMedium" Text="{Binding Students}" />
+                        </Grid>
+                        <Grid Classes="InfoRow" ColumnDefinitions="120,*">
+                            <TextBlock Classes="BodyMedium" Text="{x:Static resources:Strings.Details_Created}" />
+                            <TextBlock Grid.Column="1" Classes="BodyMedium" Text="{Binding Created}" />
+                        </Grid>
+                        <Grid Classes="InfoRow" ColumnDefinitions="120,*">
+                            <TextBlock Classes="BodyMedium" Text="{x:Static resources:Strings.Details_Updated}" />
+                            <TextBlock Grid.Column="1" Classes="BodyMedium" Text="{Binding Updated}" />
+                        </Grid>
+                        <Grid Classes="InfoRow" ColumnDefinitions="120,*">
+                            <TextBlock Classes="BodyMedium" Text="{x:Static resources:Strings.Details_Id}" />
+                            <SelectableTextBlock Grid.Column="1" Classes="BodyMedium" Text="{Binding Id}" />
+                        </Grid>
+                    </StackPanel>
                 </StackPanel>
-            </StackPanel>
-        </ScrollViewer>
+            </ScrollViewer>
+
+            <!-- People: changes are marked here and sent to Google with Save -->
+            <ScrollViewer Name="PeoplePane">
+                <StackPanel Name="PeopleContent" Spacing="16">
+                    <TextBlock Name="PeopleHeading"
+                               Classes="TitleSmall"
+                               Text="{x:Static resources:Strings.People_Heading}" />
+
+                    <ProgressBar IsIndeterminate="True" IsVisible="{Binding People.IsLoading}" />
+
+                    <TextBlock Classes="BodyMedium"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource ErrorBrush}"
+                               Text="{Binding People.LoadErrorMessage}"
+                               IsVisible="{Binding People.LoadErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                    <StackPanel Spacing="8" IsVisible="{Binding People.HasLoaded}">
+                        <TextBlock Classes="LabelLarge"
+                                   Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                   Text="{Binding People.TeachersHeading}" />
+                        <people:PeoplePickerView DataContext="{Binding People.TeacherPicker}" />
+                        <ItemsControl ItemsSource="{Binding People.Teachers}" ItemTemplate="{StaticResource MemberTemplate}" />
+
+                        <TextBlock Classes="LabelLarge"
+                                   Margin="0,16,0,0"
+                                   Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                   Text="{Binding People.StudentsHeading}" />
+                        <people:PeoplePickerView DataContext="{Binding People.StudentPicker}" />
+                        <ItemsControl ItemsSource="{Binding People.Students}" ItemTemplate="{StaticResource MemberTemplate}" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
     </DockPanel>
 </UserControl>

@@ -30,8 +30,21 @@ namespace ClassConsole.Filtering
             StateFilter = new StateFilter(_settingsService.Current.IncludedStates);
         }
 
+        /// <summary>
+        /// A teacher or student filter replaces any already there, as Google only takes one of each.
+        /// </summary>
         public void Add(IClassroomFilter filter)
         {
+            if (filter is TeacherFilter)
+            {
+                _filters.RemoveAll(existing => existing is TeacherFilter);
+            }
+
+            if (filter is StudentFilter)
+            {
+                _filters.RemoveAll(existing => existing is StudentFilter);
+            }
+
             _filters.Add(filter);
             RaiseFiltersChanged(filter.IsLocal == false);
         }

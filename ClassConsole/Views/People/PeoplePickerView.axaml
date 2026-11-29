@@ -1,0 +1,80 @@
+<!-- A search field for finding people in the directory, with what it finds in a menu underneath -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:ClassConsole.Controls"
+             xmlns:resources="using:ClassConsole.Resources"
+             xmlns:vm="using:ClassConsole.ViewModels.People"
+             x:Class="ClassConsole.Views.People.PeoplePickerView"
+             x:DataType="vm:PeoplePickerViewModel">
+
+    <!-- Room at the top for the field's label, which sits on its outline -->
+    <Panel Margin="0,8,0,0">
+        <TextBox Name="SearchBox"
+                 Theme="{StaticResource OutlinedTextField}"
+                 Classes="LeadingIcon"
+                 PlaceholderText="{Binding Placeholder}"
+                 controls:TextField.ErrorText="{Binding ErrorMessage}"
+                 Text="{Binding SearchText}">
+            <TextBox.InnerLeftContent>
+                <controls:MaterialIcon Data="{StaticResource PersonSearchIcon}" Margin="12,0,0,0" />
+            </TextBox.InnerLeftContent>
+            <TextBox.KeyBindings>
+                <KeyBinding Gesture="Enter" Command="{Binding PickFirstCommand}" />
+            </TextBox.KeyBindings>
+        </TextBox>
+
+        <controls:MenuPopup PlacementTarget="{Binding #SearchBox}"
+                            Placement="BottomEdgeAlignedLeft"
+                            IsLightDismissEnabled="True"
+                            IsOpen="{Binding IsMenuOpen, Mode=TwoWay}">
+            <Border Classes="MenuSurface" Width="{Binding #SearchBox.Bounds.Width}">
+                <Border.RenderTransform>
+                    <ScaleTransform />
+                </Border.RenderTransform>
+                <StackPanel>
+                    <ProgressBar IsIndeterminate="True"
+                                 Margin="12,8"
+                                 IsVisible="{Binding Search.IsSearching}" />
+
+                    <TextBlock Classes="BodyMedium"
+                               Margin="12,12"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                               Text="{x:Static resources:Strings.PeoplePicker_NoResults}"
+                               IsVisible="{Binding Search.HasNoResults}" />
+
+                    <TextBlock Classes="BodyMedium"
+                               Margin="12,12"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource ErrorBrush}"
+                               Text="{Binding Search.ErrorMessage}"
+                               IsVisible="{Binding Search.ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                    <TextBlock Classes="BodyMedium"
+                               Margin="12,12"
+                               Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                               Text="{x:Static resources:Strings.PeoplePicker_KeepTyping}"
+                               IsVisible="{Binding IsTooShortToSearch}" />
+
+                    <ItemsControl ItemsSource="{Binding Options}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PersonOptionViewModel">
+                                <Button Theme="{StaticResource MenuItemButton}"
+                                        Padding="12,6"
+                                        Command="{Binding PickCommand}">
+                                    <StackPanel>
+                                        <TextBlock Classes="BodyLarge" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+                                        <TextBlock Classes="BodySmall"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                                   Text="{Binding Email}" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </controls:MenuPopup>
+    </Panel>
+</UserControl>

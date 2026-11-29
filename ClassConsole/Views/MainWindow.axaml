@@ -78,7 +78,8 @@
                             Command="{Binding OpenSettingsCommand}" />
                 </StackPanel>
 
-                <DockPanel IsVisible="{Binding ShowClassroomList}">
+                <!-- A container so the side sheet can widen on extra-large windows (see Containers.axaml) -->
+                <DockPanel IsVisible="{Binding ShowClassroomList}" Container.Name="ClassroomPage" Container.Sizing="Width">
                     <filtering:ClassroomFilterBarView DockPanel.Dock="Top" DataContext="{Binding FilterBar}" />
                     <controls:MotionPresenter DockPanel.Dock="Right"
                                               Classes="SideSheet SideSheetMotion"
@@ -127,6 +128,22 @@
                                         Command="{Binding SelectionBar.DeleteCommand}"
                                         ToolTip.Tip="{x:Static resources:Strings.SelectionBar_Delete}">
                                     <controls:MaterialIcon Data="{StaticResource DeleteIcon}" />
+                                </Button>
+                                <Border Width="1" Height="24" Margin="8,0" Background="{DynamicResource OutlineVariantBrush}" />
+                                <Button Theme="{StaticResource IconButton}"
+                                        Command="{Binding SelectionBar.AddPeopleCommand}"
+                                        ToolTip.Tip="{x:Static resources:Strings.SelectionBar_AddPeople}">
+                                    <controls:MaterialIcon Data="{StaticResource PersonAddIcon}" />
+                                </Button>
+                                <Button Theme="{StaticResource IconButton}"
+                                        Command="{Binding SelectionBar.RemovePersonCommand}"
+                                        ToolTip.Tip="{x:Static resources:Strings.SelectionBar_RemovePerson}">
+                                    <controls:MaterialIcon Data="{StaticResource PersonRemoveIcon}" />
+                                </Button>
+                                <Button Theme="{StaticResource IconButton}"
+                                        Command="{Binding SelectionBar.TransferOwnershipCommand}"
+                                        ToolTip.Tip="{x:Static resources:Strings.SelectionBar_TransferOwnership}">
+                                    <controls:MaterialIcon Data="{StaticResource TransferOwnershipIcon}" />
                                 </Button>
                             </StackPanel>
                         </Border>

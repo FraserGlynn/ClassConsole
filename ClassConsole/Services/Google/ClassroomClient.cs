@@ -15,6 +15,9 @@ namespace ClassConsole.Services.Google
         private const string CourseListFields = "courses(" + CourseFields + "),nextPageToken";
         private const string TeacherFields = "teachers(userId),nextPageToken";
         private const string StudentFields = "students(userId),nextPageToken";
+        private const string MemberFields = "userId,profile(name/fullName,emailAddress)";
+        private const string TeacherListFields = "teachers(" + MemberFields + "),nextPageToken";
+        private const string StudentListFields = "students(" + MemberFields + "),nextPageToken";
 
         // Google returns 30 people per page unless asked for more
         private const int MembersPageSize = 100;
@@ -26,12 +29,14 @@ namespace ClassConsole.Services.Google
             _googleServiceProvider = googleServiceProvider;
         }
 
-        public async Task<List<Course>> ListCoursesAsync(IEnumerable<CoursesResource.ListRequest.CourseStatesEnum> states, IProgress<int>? progress, CancellationToken cancellationToken)
+        public async Task<List<Course>> ListCoursesAsync(IEnumerable<CoursesResource.ListRequest.CourseStatesEnum> states, string? teacherId, string? studentId, IProgress<int>? progress, CancellationToken cancellationToken)
         {
             List<Course> courses = new();
 
             CoursesResource.ListRequest request = _googleServiceProvider.GetClassroomService().Courses.List();
             request.CourseStatesList = new Repeatable<CoursesResource.ListRequest.CourseStatesEnum>(states);
+            request.TeacherId = teacherId;
+            request.StudentId = studentId;
             request.Fields = CourseListFields;
 
             do
@@ -98,6 +103,98 @@ namespace ClassConsole.Services.Google
             } while (string.IsNullOrEmpty(request.PageToken) == false);
 
             return count;
+        }
+
+        public async Task<List<Teacher>> ListTeachersAsync(string courseId, CancellationToken cancellationToken)
+        {
+            List<Teacher> teachers = new();
+
+            CoursesResource.TeachersResource.ListRequest request = _googleServiceProvider.GetClassroomService().Courses.Teachers.List(courseId);
+            request.PageSize = MembersPageSize;
+            request.Fields = TeacherListFields;
+
+            do
+            {
+                ListTeachersResponse response = await request.ExecuteAsync(cancellationToken);
+                if (response.Teachers != null)
+                {
+                    teachers.AddRange(response.Teachers);
+                }
+
+                request.PageToken = response.NextPageToken;
+            } while (string.IsNullOrEmpty(request.PageToken) == false);
+
+            return teachers;
+        }
+
+        public async Task<List<Student>> ListStudentsAsync(string courseId, CancellationToken cancellationToken)
+        {
+            List<Student> students = new();
+
+            CoursesResource.StudentsResource.ListRequest request = _googleServiceProvider.GetClassroomService().Courses.Students.List(courseId);
+            request.PageSize = MembersPageSize;
+            request.Fields = StudentListFields;
+
+            do
+            {
+                ListStudentsResponse response = await request.ExecuteAsync(cancellationToken);
+                if (response.Students != null)
+                {
+                    students.AddRange(response.Students);
+                }
+
+                request.PageToken = response.NextPageToken;
+            } while (string.IsNullOrEmpty(request.PageToken) == false);
+
+            return students;
+        }
+
+        public async Task<Teacher> GetTeacherAsync(string courseId, string userId, CancellationToken cancellationToken)
+        {
+            CoursesResource.TeachersResource.GetRequest request = _googleServiceProvider.GetClassroomService().Courses.Teachers.Get(courseId, userId);
+            request.Fields = MemberFields;
+
+            return await request.ExecuteAsync(cancellationToken);
+        }
+
+        public async Task<Student> GetStudentAsync(string courseId, string userId, CancellationToken cancellationToken)
+        {
+            CoursesResource.StudentsResource.GetRequest request = _googleServiceProvider.GetClassroomService().Courses.Students.Get(courseId, userId);
+            request.Fields = MemberFields;
+
+            return await request.ExecuteAsync(cancellationToken);
+        }
+
+        public async Task<Teacher> AddTeacherAsync(string courseId, string userId, CancellationToken cancellationToken)
+        {
+            Teacher teacher = new() { UserId = userId };
+
+            CoursesResource.TeachersResource.CreateRequest request = _googleServiceProvider.GetClassroomService().Courses.Teachers.Create(teacher, courseId);
+            request.Fields = MemberFields;
+
+            return await request.ExecuteAsync(cancellationToken);
+        }
+
+        public async Task<Student> AddStudentAsync(string courseId, string userId, CancellationToken cancellationToken)
+        {
+            Student student = new() { UserId = userId };
+
+            CoursesResource.StudentsResource.CreateRequest request = _googleServiceProvider.GetClassroomService().Courses.Students.Create(student, courseId);
+            request.Fields = MemberFields;
+
+            return await request.ExecuteAsync(cancellationToken);
+        }
+
+        public async Task RemoveTeacherAsync(string courseId, string userId, CancellationToken cancellationToken)
+        {
+            CoursesResource.TeachersResource.DeleteRequest request = _googleServiceProvider.GetClassroomService().Courses.Teachers.Delete(courseId, userId);
+            await request.ExecuteAsync(cancellationToken);
+        }
+
+        public async Task RemoveStudentAsync(string courseId, string userId, CancellationToken cancellationToken)
+        {
+            CoursesResource.StudentsResource.DeleteRequest request = _googleServiceProvider.GetClassroomService().Courses.Students.Delete(courseId, userId);
+            await request.ExecuteAsync(cancellationToken);
         }
     }
 }
