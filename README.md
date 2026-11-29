@@ -1,24 +1,39 @@
-# ClassConsole
+<div align="center">
+  <!-- The logo is inside the heading so there's less of a gap between them -->
+  <h1><img src="docs/images/classconsole.gif" alt="" width="128"><br>ClassConsole</h1>
+  <p>An admin tool/utility for Google Classroom. Allows you to list every classroom in your Google Workspace organisation, so you can search them, edit, archive or delete them - one at a time or in bulk.</p>
+</div>
 
-An admin console for Google Classroom. It lists every classroom in your Google Workspace organisation, so you can search them and edit, archive or delete them, one at a time or in bulk.
+## Installing
 
-ClassConsole is built with [Avalonia](https://avaloniaui.net/) and .NET 10, so it can run on Windows, macOS and Linux. At the moment it's only tested on Windows, which is also the only platform where it can save the service account key securely.
+### Windows
 
-## Setting up Google
+Download and run `ClassConsole-win-Setup.exe` from the [latest release](https://github.com/FraserGlynn/ClassConsole/releases/latest).
 
-ClassConsole connects using a **service account** with **domain-wide delegation**. The service account acts on behalf of a Google Workspace admin, so it can see every classroom in the organisation. You need to be a super admin to set this up.
+A portable version is also available under `ClassConsole-win-Portable.zip`, but this doesn't support auto-updates.
+
+
+### Other Operating Systems
+
+Currently, ClassConsole is only built for Windows. However, the project is built with [Avalonia](https://avaloniaui.net/) on .NET 10, so you may be able to compile it for Linux or macOS yourself with some tweaks.
+
+## Setup
+
+ClassConsole uses a **service account** with **domain-wide delegation** to talk to Google. The service account acts on behalf of a Google Workspace admin, so it can see every classroom in the organisation. 
+
+You'll need to be a super admin to set this up.
 
 ### 1. Create a Google Cloud project and turn on the APIs
 
-1. Go to the [Google Cloud console](https://console.cloud.google.com/) and create a project (or use an existing one).
+1. Go to the [Google Cloud console](https://console.cloud.google.com/) and create a project called "ClassConsole" (or use an existing one if you wish).
 2. In **APIs & Services → Library**, turn on:
    - **Google Classroom API**
    - **Admin SDK API**
 
 ### 2. Create a service account and key
 
-1. In **IAM & Admin → Service Accounts**, create a service account. It doesn't need any roles in the project.
-2. Open the service account, go to **Keys → Add key → Create new key**, choose **JSON**, and save the file somewhere safe. ClassConsole only needs this file once; it stores the key in Windows Credential Manager.
+1. In **IAM & Admin → Service Accounts**, create a service account. It doesn't need any roles on the project.
+2. Open the service account, go to **Keys → Add key → Create new key**, choose **JSON**, and save the file somewhere safe. ClassConsole only needs this file once; I'd recommend deleting it after Step 4.
 3. On the service account's **Details** tab, copy its **Unique ID** (the client ID). You need it for the next step.
 
 ### 3. Allow domain-wide delegation
@@ -37,27 +52,19 @@ ClassConsole connects using a **service account** with **domain-wide delegation*
    | `classroom.profile.emails` | Teachers' and students' email addresses |
    | `admin.directory.user.readonly` | Looking up each classroom owner's email address |
 
-ClassConsole signs in to Classroom and the Directory separately, so if the Directory scope is missing, classrooms still load but their owners show as Unknown. **Test connection** in settings says which part isn't working.
-
-Changes to delegation can take a few minutes to start working.
-
 ### 4. Connect ClassConsole
 
 1. Open ClassConsole and choose **Connect to Google** (or the settings button in the top right).
 2. Choose the JSON key file you downloaded.
-3. Enter the email address of a Google Workspace admin. ClassConsole acts as this person.
-4. Choose **Test connection**. If something isn't set up yet, the message says what to check.
-5. Choose **Save**.
+3. Enter the email address of a Google Workspace admin. ClassConsole will act as this user.
+4. Click **Test connection**. If there's missing permissions, or any other connection issues, you'll see an error message.
+5. Once the connection test is successful, click **Save**.
 
-## Logs and settings
+## Updates
 
-- Logs: `%LOCALAPPDATA%\ClassConsole\Logs` (kept for 14 days)
-- Settings: `%APPDATA%\ClassConsole\settings.json`
-- Private key: Windows Credential Manager, under **Windows Credentials** as `ClassConsole:PrivateKey`
+ClassConsole checks for a new version at startup, if a new version is available, you'll be asked if you want to:
 
-## Developing
+- **Update now** downloads the update and restarts ClassConsole.
+- **Later** downloads the update in the background and installs it when you close ClassConsole.
 
-Debug builds have two extras:
-
-- A **style gallery** (the palette button in the top bar) showing every colour and component in light and dark.
-- **Demo data**: start with `--demo` to use 1,234 made-up classrooms instead of Google, e.g. `dotnet run --project ClassConsole -- --demo`.
+**Settings → Updates** shows the version you have, lets you check for updates yourself, and has the option to stop checking when ClassConsole starts.
