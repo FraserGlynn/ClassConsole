@@ -1,8 +1,7 @@
 {
   "profiles": {
     "ClassConsole": {
-      "commandName": "Project",
-      "commandLineArgs": "--demo"
+      "commandName": "Project"
     }
   }
 }

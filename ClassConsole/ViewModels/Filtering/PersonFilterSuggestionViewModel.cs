@@ -14,6 +14,18 @@ namespace ClassConsole.ViewModels.Filtering
         public ICommand AddAsTeacherCommand { get; }
         public ICommand AddAsStudentCommand { get; }
 
+        public bool IsTeacherHighlighted
+        {
+            get => Get<bool>();
+            set => Set(value);
+        }
+
+        public bool IsStudentHighlighted
+        {
+            get => Get<bool>();
+            set => Set(value);
+        }
+
         public PersonFilterSuggestionViewModel(DirectoryUserModel user, ICommand addAsTeacherCommand, ICommand addAsStudentCommand)
         {
             Name = string.IsNullOrEmpty(user.Name) ? user.Email : user.Name;

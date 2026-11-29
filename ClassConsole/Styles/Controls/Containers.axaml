@@ -71,7 +71,8 @@
         <Setter Property="Background" Value="{DynamicResource SurfaceContainerLowBrush}" />
         <Setter Property="CornerRadius" Value="{StaticResource CornerLarge}" />
         <Setter Property="Width" Value="400" />
-        <Setter Property="Margin" Value="0,0,16,16" />
+        <!-- The top lines up with the search bar beside it -->
+        <Setter Property="Margin" Value="0,8,16,16" />
     </Style>
     <!--
         M3's extra-large windows (1600dp and up) have room for a wider detail pane next to the list:

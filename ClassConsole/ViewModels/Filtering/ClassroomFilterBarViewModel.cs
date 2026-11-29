@@ -5,11 +5,17 @@ using ClassConsole.Services.Google;
 using ClassConsole.ViewModels.People;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows.Input;
 
 namespace ClassConsole.ViewModels.Filtering
 {
+    /// <summary>
+    /// The search bar works like the people multi picker: filters are chips in the bar with the text box after them.
+    /// What's typed only filters once it's been added as a chip. Up and Down move through the suggestions, Left and
+    /// Right pick teacher or student on a person, Enter adds, and Backspace in an empty box highlights then removes the last chip.
+    /// </summary>
     public class ClassroomFilterBarViewModel : BaseViewModel
     {
         // The order they're shown in the state menu
@@ -26,6 +32,11 @@ namespace ClassConsole.ViewModels.Filtering
         private const int MaxPeopleSuggestions = 5;
 
         private readonly ClassroomFilterManager _filterManager;
+        private readonly List<FilterChipViewModel> _chips = new();
+
+        // The highlighted row counts through the filter suggestions and then the people
+        private int _highlightIndex;
+        private bool _isStudentHighlighted;
 
         public string SearchText
         {
@@ -34,10 +45,17 @@ namespace ClassConsole.ViewModels.Filtering
             {
                 if (Set(value))
                 {
-                    _filterManager.SetSearchText(value);
+                    ClearChipHighlight();
                     PeopleSearch.Search(value);
                     Suggestions = CreateSuggestions();
                     IsSuggestionsOpen = string.IsNullOrWhiteSpace(value) == false;
+
+                    // So Enter adds the first suggestion unless something else has been picked
+                    _highlightIndex = 0;
+                    _isStudentHighlighted = false;
+                    ApplyHighlight();
+
+                    OnPropertyChanged(nameof(HasContent));
                 }
             }
         }
@@ -60,6 +78,14 @@ namespace ClassConsole.ViewModels.Filtering
             {
                 if (Set(value))
                 {
+                    // The person that was highlighted may have gone
+                    if (_highlightIndex >= RowCount)
+                    {
+                        _highlightIndex = 0;
+                        _isStudentHighlighted = false;
+                    }
+
+                    ApplyHighlight();
                     OnPropertyChanged(nameof(HasPersonSuggestions));
                 }
             }
@@ -73,19 +99,14 @@ namespace ClassConsole.ViewModels.Filtering
             set => Set(value);
         }
 
-        public IReadOnlyList<FilterChipViewModel> Chips
-        {
-            get => Get<IReadOnlyList<FilterChipViewModel>>();
-            private set
-            {
-                if (Set(value))
-                {
-                    OnPropertyChanged(nameof(HasChips));
-                }
-            }
-        }
+        /// <summary>
+        /// What goes in the bar: the chips, then this view model, which the view shows as the text box.
+        /// It's one list so the text box wraps along after the chips.
+        /// </summary>
+        public ObservableCollection<object> FieldItems { get; } = new();
 
-        public bool HasChips => Chips.Count > 0;
+        // Whether there's anything for the clear button to clear
+        public bool HasContent => _chips.Count > 0 || SearchText.Length > 0;
 
         public string StatesText => _filterManager.StateFilter.CriteriaString;
 
@@ -115,8 +136,9 @@ namespace ClassConsole.ViewModels.Filtering
             }
         }
 
-        public ICommand AddFirstSuggestionCommand { get; }
-        public ICommand ClearFiltersCommand { get; }
+        public ICommand ClearCommand { get; }
+
+        private int RowCount => Suggestions.Count + PersonSuggestions.Count;
 
         public ClassroomFilterBarViewModel(ClassroomFilterManager filterManager, IDirectoryInteraction directoryInteraction)
         {
@@ -126,13 +148,13 @@ namespace ClassConsole.ViewModels.Filtering
             PeopleSearch.ResultsChanged += PeopleSearch_ResultsChanged;
 
             Suggestions = new List<FilterSuggestionViewModel>();
-            Chips = new List<FilterChipViewModel>();
             StateOptions = CreateStateOptions();
+            FieldItems.Add(this);
 
-            AddFirstSuggestionCommand = new RelayCommand(() => AddFilter(ClassroomFilters.All[0]));
-            ClearFiltersCommand = new RelayCommand(_filterManager.Clear);
+            ClearCommand = new RelayCommand(Clear);
 
             _filterManager.FiltersChanged += FilterManager_FiltersChanged;
+            UpdateChips();
         }
 
         public override void Dispose()
@@ -143,6 +165,126 @@ namespace ClassConsole.ViewModels.Filtering
             base.Dispose();
         }
 
+        /// <summary>
+        /// Moves the highlight up (-1) or down (1) the suggestions, stopping at either end.
+        /// </summary>
+        public void MoveHighlight(int step)
+        {
+            if (RowCount == 0 || string.IsNullOrWhiteSpace(SearchText))
+            {
+                return;
+            }
+
+            // Arrowing after clicking away brings the menu back
+            IsSuggestionsOpen = true;
+
+            _highlightIndex = Math.Clamp(_highlightIndex + step, 0, RowCount - 1);
+            ApplyHighlight();
+        }
+
+        /// <summary>
+        /// Moves between teacher (-1) and student (1) on a person. Returns false when a person isn't highlighted,
+        /// so the caret moves as usual.
+        /// </summary>
+        public bool MoveRoleHighlight(int step)
+        {
+            if (IsSuggestionsOpen == false || HighlightedPerson == null)
+            {
+                return false;
+            }
+
+            _isStudentHighlighted = step > 0;
+            ApplyHighlight();
+            return true;
+        }
+
+        // For the mouse, so it and the keyboard share one highlight
+        public void Highlight(FilterSuggestionViewModel suggestion)
+        {
+            int index = IndexOf(Suggestions, suggestion);
+            if (index >= 0)
+            {
+                _highlightIndex = index;
+                ApplyHighlight();
+            }
+        }
+
+        public void Highlight(PersonFilterSuggestionViewModel person, bool isStudent)
+        {
+            int index = IndexOf(PersonSuggestions, person);
+            if (index >= 0)
+            {
+                _highlightIndex = Suggestions.Count + index;
+                _isStudentHighlighted = isStudent;
+                ApplyHighlight();
+            }
+        }
+
+        public void AddHighlighted()
+        {
+            if (string.IsNullOrWhiteSpace(SearchText) || RowCount == 0)
+            {
+                return;
+            }
+
+            if (_highlightIndex < Suggestions.Count)
+            {
+                Suggestions[_highlightIndex].AddCommand.Execute(null);
+                return;
+            }
+
+            PersonFilterSuggestionViewModel person = PersonSuggestions[_highlightIndex - Suggestions.Count];
+            ICommand command = _isStudentHighlighted ? person.AddAsStudentCommand : person.AddAsTeacherCommand;
+            command.Execute(null);
+        }
+
+        /// <summary>
+        /// Returns false when there's text, so the text box deletes a character as usual.
+        /// </summary>
+        public bool HandleBackspace()
+        {
+            if (SearchText.Length > 0 || _chips.Count == 0)
+            {
+                return false;
+            }
+
+            FilterChipViewModel lastChip = _chips[_chips.Count - 1];
+            if (lastChip.IsHighlighted)
+            {
+                lastChip.RemoveCommand.Execute(null);
+            }
+            else
+            {
+                lastChip.IsHighlighted = true;
+            }
+
+            return true;
+        }
+
+        private PersonFilterSuggestionViewModel? HighlightedPerson
+        {
+            get
+            {
+                int personIndex = _highlightIndex - Suggestions.Count;
+                return personIndex >= 0 && personIndex < PersonSuggestions.Count ? PersonSuggestions[personIndex] : null;
+            }
+        }
+
+        private void ApplyHighlight()
+        {
+            for (int i = 0; i < Suggestions.Count; i++)
+            {
+                Suggestions[i].IsHighlighted = i == _highlightIndex;
+            }
+
+            PersonFilterSuggestionViewModel? highlightedPerson = HighlightedPerson;
+            foreach (PersonFilterSuggestionViewModel person in PersonSuggestions)
+            {
+                person.IsTeacherHighlighted = person == highlightedPerson && _isStudentHighlighted == false;
+                person.IsStudentHighlighted = person == highlightedPerson && _isStudentHighlighted;
+            }
+        }
+
         private void AddFilter(ClassroomFilterDefinition definition)
         {
             string text = SearchText.Trim();
@@ -151,14 +293,19 @@ namespace ClassConsole.ViewModels.Filtering
                 return;
             }
 
-            _filterManager.Add(definition.CreateFilter(text));
+            AddFilter(definition.CreateFilter(text));
+        }
+
+        private void AddFilter(IClassroomFilter filter)
+        {
+            _filterManager.Add(filter);
             SearchText = string.Empty;
             IsSuggestionsOpen = false;
         }
 
-        private void AddPersonFilter(IClassroomFilter filter)
+        private void Clear()
         {
-            _filterManager.Add(filter);
+            _filterManager.Clear();
             SearchText = string.Empty;
             IsSuggestionsOpen = false;
         }
@@ -168,24 +315,55 @@ namespace ClassConsole.ViewModels.Filtering
             PersonSuggestions = PeopleSearch.Results
                 .Select(user => new PersonFilterSuggestionViewModel(
                     user,
-                    new RelayCommand(() => AddPersonFilter(new TeacherFilter(user))),
-                    new RelayCommand(() => AddPersonFilter(new StudentFilter(user)))))
+                    new RelayCommand(() => AddFilter(new TeacherFilter(user))),
+                    new RelayCommand(() => AddFilter(new StudentFilter(user)))))
                 .ToList();
         }
 
         private void FilterManager_FiltersChanged(object? sender, FiltersChangedEventArgs e)
         {
-            Chips = _filterManager.Filters
-                .Select(filter => new FilterChipViewModel(filter.Description, new RelayCommand(() => _filterManager.Remove(filter))))
-                .ToList();
+            UpdateChips();
+            OnPropertyChanged(nameof(StatesText));
+        }
 
-            // Clearing the filters clears the search text too
-            if (SearchText != _filterManager.SearchText)
+        // The text box is left where it is, so it keeps focus and what's typed
+        private void UpdateChips()
+        {
+            foreach (FilterChipViewModel chip in _chips)
             {
-                SearchText = _filterManager.SearchText;
+                FieldItems.Remove(chip);
             }
 
-            OnPropertyChanged(nameof(StatesText));
+            _chips.Clear();
+            foreach (IClassroomFilter filter in _filterManager.Filters)
+            {
+                FilterChipViewModel chip = new(filter.Description, new RelayCommand(() => _filterManager.Remove(filter)));
+                _chips.Add(chip);
+                FieldItems.Insert(FieldItems.Count - 1, chip);
+            }
+
+            OnPropertyChanged(nameof(HasContent));
+        }
+
+        private void ClearChipHighlight()
+        {
+            foreach (FilterChipViewModel chip in _chips)
+            {
+                chip.IsHighlighted = false;
+            }
+        }
+
+        private static int IndexOf<T>(IReadOnlyList<T> list, T item)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (EqualityComparer<T>.Default.Equals(list[i], item))
+                {
+                    return i;
+                }
+            }
+
+            return -1;
         }
 
         private List<FilterSuggestionViewModel> CreateSuggestions()

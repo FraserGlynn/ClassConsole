@@ -80,7 +80,6 @@
 
                 <!-- A container so the side sheet can widen on extra-large windows (see Containers.axaml) -->
                 <DockPanel IsVisible="{Binding ShowClassroomList}" Container.Name="ClassroomPage" Container.Sizing="Width">
-                    <filtering:ClassroomFilterBarView DockPanel.Dock="Top" DataContext="{Binding FilterBar}" />
                     <controls:MotionPresenter DockPanel.Dock="Right"
                                               Classes="SideSheet SideSheetMotion"
                                               Item="{Binding Details}"
@@ -89,6 +88,8 @@
                             <TranslateTransform />
                         </controls:MotionPresenter.RenderTransform>
                     </controls:MotionPresenter>
+                    <!-- After the side sheet, so the search bar narrows when it opens -->
+                    <filtering:ClassroomFilterBarView DockPanel.Dock="Top" DataContext="{Binding FilterBar}" />
                     <Panel>
                         <views:ClassroomListView DataContext="{Binding ClassroomList}" />
 
