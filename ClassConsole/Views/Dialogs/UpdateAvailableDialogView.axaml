@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:ClassConsole.Controls"
+             xmlns:resources="using:ClassConsole.Resources"
+             xmlns:vm="using:ClassConsole.ViewModels.Dialogs"
+             x:Class="ClassConsole.Views.Dialogs.UpdateAvailableDialogView"
+             x:DataType="vm:UpdateAvailableDialogViewModel">
+
+    <controls:Dialog Title="{Binding Title}"
+                     CancelText="{x:Static resources:Strings.UpdateDialog_Later}"
+                     CancelCommand="{Binding CancelCommand}"
+                     ConfirmText="{x:Static resources:Strings.UpdateDialog_UpdateNow}"
+                     ConfirmCommand="{Binding UpdateNowCommand}">
+
+        <StackPanel Width="400" Spacing="16">
+            <TextBlock Classes="BodyMedium"
+                       TextWrapping="Wrap"
+                       Text="{Binding Message}" />
+
+            <HyperlinkButton Theme="{StaticResource TextButton}"
+                             HorizontalAlignment="Left"
+                             Margin="-12,0,0,0"
+                             Content="{x:Static resources:Strings.Updates_WhatsNew}"
+                             NavigateUri="{Binding ReleaseNotesUri}" />
+
+            <StackPanel Spacing="8" IsVisible="{Binding IsDownloading}">
+                <TextBlock Classes="BodyMedium"
+                           Text="{x:Static resources:Strings.Updates_Downloading}" />
+                <ProgressBar Minimum="0" Maximum="100" Value="{Binding DownloadProgress}" />
+            </StackPanel>
+
+            <TextBlock Classes="BodyMedium"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource ErrorBrush}"
+                       Text="{Binding ErrorMessage}"
+                       IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+
+    </controls:Dialog>
+</UserControl>

@@ -3,6 +3,7 @@ using ClassConsole.Styles;
 using Serilog;
 using System;
 using System.IO;
+using Velopack;
 
 namespace ClassConsole
 {
@@ -12,8 +13,11 @@ namespace ClassConsole
         [STAThread]
         public static void Main(string[] args)
         {
+            // Has to be first, as when Velopack is installing or removing ClassConsole it does its work here and then exits
+            VelopackApp.Build().Run();
+
             ConfigureLogging();
-            Log.Information("ClassConsole starting");
+            Log.Information("ClassConsole {Version} starting", AppVersion.Full);
 
             Motion.ReadSystemSetting();
             if (Motion.IsReduced)

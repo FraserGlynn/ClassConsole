@@ -26,6 +26,7 @@
                     </TabStrip.ItemsPanel>
                     <TabStripItem Content="{x:Static resources:Strings.Settings_ConnectionTab}" />
                     <TabStripItem Content="{x:Static resources:Strings.Settings_AppearanceTab}" />
+                    <TabStripItem Content="{x:Static resources:Strings.Settings_UpdatesTab}" />
                 </TabStrip>
                 <Border Height="1" Background="{DynamicResource OutlineVariantBrush}" />
             </StackPanel>
@@ -128,6 +129,62 @@
                            Text="{Binding ThemeErrorMessage}"
                            IsVisible="{Binding ThemeErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
+
+            <!-- Updates tab. Like Appearance, there's nothing to save. -->
+            <Panel IsVisible="{Binding IsUpdatesTabSelected}">
+                <StackPanel Spacing="16" DataContext="{Binding Updates}" x:DataType="vm:UpdatesSettingsViewModel">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="TitleSmall"
+                                   Foreground="{DynamicResource OnSurfaceBrush}"
+                                   Text="{Binding VersionText}" />
+                        <TextBlock Classes="BodyMedium"
+                                   TextWrapping="Wrap"
+                                   Text="{Binding StatusText}"
+                                   IsVisible="{Binding StatusText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+
+                    <ProgressBar Minimum="0"
+                                 Maximum="100"
+                                 Value="{Binding DownloadProgress}"
+                                 IsVisible="{Binding IsDownloading}" />
+
+                    <TextBlock Classes="BodyMedium"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource ErrorBrush}"
+                               Text="{Binding ErrorText}"
+                               IsVisible="{Binding ErrorText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding CanUpdate}">
+                        <Button Theme="{StaticResource TonalButton}"
+                                Content="{x:Static resources:Strings.Updates_CheckNow}"
+                                Command="{Binding CheckForUpdatesCommand}"
+                                IsVisible="{Binding ShowCheckButton}" />
+                        <Button Theme="{StaticResource FilledButton}"
+                                Content="{x:Static resources:Strings.Updates_Download}"
+                                Command="{Binding DownloadCommand}"
+                                IsVisible="{Binding ShowDownloadButton}" />
+                        <Button Theme="{StaticResource FilledButton}"
+                                Content="{x:Static resources:Strings.Updates_RestartNow}"
+                                Command="{Binding RestartCommand}"
+                                IsVisible="{Binding ShowRestartButton}" />
+                        <HyperlinkButton Theme="{StaticResource TextButton}"
+                                         Content="{x:Static resources:Strings.Updates_ReleaseNotes}"
+                                         NavigateUri="{Binding ReleaseNotesUri}" />
+                    </StackPanel>
+
+                    <CheckBox Theme="{StaticResource M3CheckBox}"
+                              Margin="-11,0,0,0"
+                              Content="{x:Static resources:Strings.Updates_CheckAutomatically}"
+                              IsChecked="{Binding CheckAutomatically}"
+                              IsVisible="{Binding CanUpdate}" />
+
+                    <TextBlock Classes="BodyMedium"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource ErrorBrush}"
+                               Text="{Binding SettingErrorMessage}"
+                               IsVisible="{Binding SettingErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+            </Panel>
         </StackPanel>
 
     </controls:Dialog>

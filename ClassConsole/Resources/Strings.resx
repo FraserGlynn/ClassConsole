@@ -711,6 +711,9 @@ In the Google Admin console, add them to the service account's domain-wide deleg
   <data name="Settings_Title" xml:space="preserve">
     <value>Settings</value>
   </data>
+  <data name="Settings_UpdatesTab" xml:space="preserve">
+    <value>Updates</value>
+  </data>
   <data name="TransferOwnershipDialog_Action" xml:space="preserve">
     <value>Transfer</value>
   </data>
@@ -734,5 +737,65 @@ In the Google Admin console, add them to the service account's domain-wide deleg
   </data>
   <data name="TransferOwnershipDialog_Title" xml:space="preserve">
     <value>Transfer ownership</value>
+  </data>
+  <data name="UpdateDialog_Later" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="UpdateDialog_Message" xml:space="preserve">
+    <value>ClassConsole {0} is available. Current version is {1}.</value>
+  </data>
+  <data name="UpdateDialog_Title" xml:space="preserve">
+    <value>Update available</value>
+  </data>
+  <data name="UpdateDialog_UpdateNow" xml:space="preserve">
+    <value>Update now</value>
+  </data>
+  <data name="Updates_Available" xml:space="preserve">
+    <value>Version {0} is available.</value>
+  </data>
+  <data name="Updates_CheckAutomatically" xml:space="preserve">
+    <value>Check for updates when ClassConsole starts</value>
+  </data>
+  <data name="Updates_CheckFailed" xml:space="preserve">
+    <value>Couldn't check for updates. Check your internet connection and try again.</value>
+  </data>
+  <data name="Updates_Checking" xml:space="preserve">
+    <value>Checking for updates…</value>
+  </data>
+  <data name="Updates_CheckNow" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="Updates_Download" xml:space="preserve">
+    <value>Download and install</value>
+  </data>
+  <data name="Updates_DownloadFailed" xml:space="preserve">
+    <value>Couldn't download the update. Check your internet connection and try again.</value>
+  </data>
+  <data name="Updates_Downloading" xml:space="preserve">
+    <value>Downloading the update…</value>
+  </data>
+  <data name="Updates_ManagedByOrganisation" xml:space="preserve">
+    <value>Updates for ClassConsole are managed by your organisation.</value>
+  </data>
+  <data name="Updates_NotInstalled" xml:space="preserve">
+    <value>Updates are only available when ClassConsole has been installed.</value>
+  </data>
+  <data name="Updates_ReadyToRestart" xml:space="preserve">
+    <value>Version {0} is ready. Restart ClassConsole to finish updating, or it'll be installed when you close it.</value>
+  </data>
+  <data name="Updates_ReleaseNotes" xml:space="preserve">
+    <value>Release notes</value>
+  </data>
+  <data name="Updates_RestartNow" xml:space="preserve">
+    <value>Restart now</value>
+  </data>
+  <data name="Updates_UpToDate" xml:space="preserve">
+    <value>You're up to date. Last checked at {0}.</value>
+  </data>
+  <data name="Updates_Version" xml:space="preserve">
+    <value>ClassConsole {0}</value>
+  </data>
+  <data name="Updates_WhatsNew" xml:space="preserve">
+    <value>What's new</value>
   </data>
 </root>

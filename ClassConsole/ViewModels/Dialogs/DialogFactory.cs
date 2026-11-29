@@ -2,6 +2,7 @@ using ClassConsole.Models;
 using ClassConsole.Services;
 using ClassConsole.Services.Google;
 using ClassConsole.Services.Settings;
+using ClassConsole.Services.Updates;
 using ClassConsole.Stores;
 using System;
 using System.Collections.Generic;
@@ -19,8 +20,9 @@ namespace ClassConsole.ViewModels.Dialogs
         private readonly IFileDialogService _fileDialogService;
         private readonly ClassroomsStore _classroomsStore;
         private readonly IDirectoryInteraction _directoryInteraction;
+        private readonly IUpdateService _updateService;
 
-        public DialogFactory(DialogNavigationStore dialogNavigationStore, ISettingsService settingsService, GoogleServiceProvider googleServiceProvider, IFileDialogService fileDialogService, ClassroomsStore classroomsStore, IDirectoryInteraction directoryInteraction)
+        public DialogFactory(DialogNavigationStore dialogNavigationStore, ISettingsService settingsService, GoogleServiceProvider googleServiceProvider, IFileDialogService fileDialogService, ClassroomsStore classroomsStore, IDirectoryInteraction directoryInteraction, IUpdateService updateService)
         {
             _dialogNavigationStore = dialogNavigationStore;
             _settingsService = settingsService;
@@ -28,11 +30,17 @@ namespace ClassConsole.ViewModels.Dialogs
             _fileDialogService = fileDialogService;
             _classroomsStore = classroomsStore;
             _directoryInteraction = directoryInteraction;
+            _updateService = updateService;
         }
 
         public SettingsDialogViewModel CreateSettingsDialog()
         {
-            return new SettingsDialogViewModel(_dialogNavigationStore, _settingsService, _googleServiceProvider, _fileDialogService);
+            return new SettingsDialogViewModel(_dialogNavigationStore, _settingsService, _googleServiceProvider, _fileDialogService, _updateService);
+        }
+
+        public UpdateAvailableDialogViewModel CreateUpdateAvailableDialog()
+        {
+            return new UpdateAvailableDialogViewModel(_dialogNavigationStore, _updateService);
         }
 
         public BulkEditDialogViewModel CreateBulkEditDialog(IReadOnlyList<ClassroomModel> classrooms)
