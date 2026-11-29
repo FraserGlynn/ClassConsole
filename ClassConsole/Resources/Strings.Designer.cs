@@ -826,6 +826,15 @@ namespace ClassConsole.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Close.
+        /// </summary>
+        public static string Dialog_Close {
+            get {
+                return ResourceManager.GetString("Dialog_Close", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Save.
         /// </summary>
         public static string Dialog_Save {
@@ -1211,15 +1220,6 @@ namespace ClassConsole.Resources {
         public static string MainWindow_ConnectTitle {
             get {
                 return ResourceManager.GetString("MainWindow_ConnectTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Style gallery.
-        /// </summary>
-        public static string MainWindow_OpenStyleGallery {
-            get {
-                return ResourceManager.GetString("MainWindow_OpenStyleGallery", resourceCulture);
             }
         }
         
@@ -1764,6 +1764,15 @@ namespace ClassConsole.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Appearance.
+        /// </summary>
+        public static string Settings_AppearanceTab {
+            get {
+                return ResourceManager.GetString("Settings_AppearanceTab", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Choose key file….
         /// </summary>
         public static string Settings_ChooseKeyFile {
@@ -1793,9 +1802,9 @@ namespace ClassConsole.Resources {
         /// <summary>
         ///   Looks up a localized string similar to Google connection.
         /// </summary>
-        public static string Settings_ConnectionHeading {
+        public static string Settings_ConnectionTab {
             get {
-                return ResourceManager.GetString("Settings_ConnectionHeading", resourceCulture);
+                return ResourceManager.GetString("Settings_ConnectionTab", resourceCulture);
             }
         }
         
@@ -1958,6 +1967,42 @@ namespace ClassConsole.Resources {
         public static string Settings_TestSucceeded {
             get {
                 return ResourceManager.GetString("Settings_TestSucceeded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dark.
+        /// </summary>
+        public static string Settings_ThemeDark {
+            get {
+                return ResourceManager.GetString("Settings_ThemeDark", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Theme.
+        /// </summary>
+        public static string Settings_ThemeHeading {
+            get {
+                return ResourceManager.GetString("Settings_ThemeHeading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Light.
+        /// </summary>
+        public static string Settings_ThemeLight {
+            get {
+                return ResourceManager.GetString("Settings_ThemeLight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to System.
+        /// </summary>
+        public static string Settings_ThemeSystem {
+            get {
+                return ResourceManager.GetString("Settings_ThemeSystem", resourceCulture);
             }
         }
         

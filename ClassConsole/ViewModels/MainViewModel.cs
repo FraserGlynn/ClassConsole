@@ -33,31 +33,11 @@ namespace ClassConsole.ViewModels
         public bool IsDialogOpen => _dialogNavigationStore.IsOpen;
 
         public bool CanConnect => _classroomInteraction.CanConnect;
-        public bool ShowConnectPrompt => CanConnect == false && IsStyleGalleryOpen == false;
-        public bool ShowClassroomList => CanConnect && IsStyleGalleryOpen == false;
-
-        public bool IsStyleGalleryOpen
-        {
-            get => Get<bool>();
-            set
-            {
-                if (Set(value))
-                {
-                    OnPropertyChanged(nameof(ShowConnectPrompt));
-                    OnPropertyChanged(nameof(ShowClassroomList));
-                }
-            }
-        }
-
-#if DEBUG
-        public bool IsDebugBuild => true;
-#else
-        public bool IsDebugBuild => false;
-#endif
+        public bool ShowConnectPrompt => CanConnect == false;
+        public bool ShowClassroomList => CanConnect;
 
         public ICommand OpenSettingsCommand { get; }
         public ICommand CloseDialogCommand { get; }
-        public ICommand ToggleStyleGalleryCommand { get; }
 
         public MainViewModel(IClassroomInteraction classroomInteraction, ClassroomsStore classroomsStore, ClassroomListViewModel classroomList, ClassroomFilterBarViewModel filterBar, SelectionBarViewModel selectionBar, DialogNavigationStore dialogNavigationStore, DialogFactory dialogFactory)
         {
@@ -71,7 +51,6 @@ namespace ClassConsole.ViewModels
 
             OpenSettingsCommand = new RelayCommand(OpenSettings);
             CloseDialogCommand = new RelayCommand(_dialogNavigationStore.Close);
-            ToggleStyleGalleryCommand = new RelayCommand(() => IsStyleGalleryOpen = IsStyleGalleryOpen == false);
 
             _dialogNavigationStore.CurrentDialogChanged += DialogNavigationStore_CurrentDialogChanged;
             _classroomInteraction.ConnectionChanged += ClassroomInteraction_ConnectionChanged;
