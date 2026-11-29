@@ -1,8 +1,24 @@
-<!-- M3 icons are 24 by 24: https://m3.material.io/styles/icons/applying-icons -->
+<!--
+    M3 icons are 24 by 24: https://m3.material.io/styles/icons/applying-icons
+    Material icons are drawn on a 24 by 24 grid with some space around each shape. Avalonia's PathIcon normally
+    stretches the shape to fill the icon, which makes small shapes like arrows and chevrons too big, so MaterialIcon
+    draws each one on its full 24 by 24 grid instead. PathIcon itself is left alone, as Fluent's controls use it with
+    shapes drawn on a different grid.
+-->
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Style Selector="PathIcon">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:ClassConsole.Controls">
+    <Style Selector="controls|MaterialIcon">
         <Setter Property="Width" Value="24" />
         <Setter Property="Height" Value="24" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Viewbox>
+                    <Canvas Width="24" Height="24">
+                        <Path Data="{TemplateBinding Data}" Fill="{TemplateBinding Foreground}" />
+                    </Canvas>
+                </Viewbox>
+            </ControlTemplate>
+        </Setter>
     </Style>
 </Styles>

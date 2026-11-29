@@ -16,7 +16,7 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusAdorner" Value="{x:Null}" />
-        <!-- The hover shadow and focus ring are drawn just outside the button -->
+        <!-- The focus ring is drawn just outside the button -->
         <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="Template">
             <ControlTemplate>
@@ -81,13 +81,9 @@
         <Setter Property="Background" Value="{DynamicResource PrimaryBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}" />
 
-        <Style Selector="^:pointerover /template/ Border#PART_Container">
-            <Setter Property="BoxShadow" Value="{StaticResource Elevation1}" />
-        </Style>
         <Style Selector="^:disabled /template/ Border#PART_Container">
             <Setter Property="Background" Value="{DynamicResource OnSurfaceBrush}" />
             <Setter Property="Opacity" Value="{StaticResource DisabledContainerOpacity}" />
-            <Setter Property="BoxShadow" Value="{StaticResource Elevation0}" />
         </Style>
     </ControlTheme>
 
@@ -95,13 +91,9 @@
         <Setter Property="Background" Value="{DynamicResource SecondaryContainerBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource OnSecondaryContainerBrush}" />
 
-        <Style Selector="^:pointerover /template/ Border#PART_Container">
-            <Setter Property="BoxShadow" Value="{StaticResource Elevation1}" />
-        </Style>
         <Style Selector="^:disabled /template/ Border#PART_Container">
             <Setter Property="Background" Value="{DynamicResource OnSurfaceBrush}" />
             <Setter Property="Opacity" Value="{StaticResource DisabledContainerOpacity}" />
-            <Setter Property="BoxShadow" Value="{StaticResource Elevation0}" />
         </Style>
     </ControlTheme>
 

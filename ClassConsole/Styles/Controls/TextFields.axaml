@@ -1,10 +1,12 @@
 <!--
     M3 outlined text field: https://m3.material.io/components/text-fields/specs
     PlaceholderText is used as the label. If the field isn't on Surface, override TextFieldLabelBackgroundBrush.
+    Help text and errors go under the field using controls:TextField.SupportingText and controls:TextField.ErrorText.
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:controls="using:ClassConsole.Controls">
+                    xmlns:controls="using:ClassConsole.Controls"
+                    xmlns:styles="using:ClassConsole.Styles">
 
     <ControlTheme x:Key="OutlinedTextField" TargetType="TextBox">
         <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}" />
@@ -15,7 +17,6 @@
         <Setter Property="CaretBrush" Value="{DynamicResource PrimaryBrush}" />
         <Setter Property="SelectionBrush" Value="{DynamicResource PrimaryContainerBrush}" />
         <Setter Property="SelectionForegroundBrush" Value="{DynamicResource OnPrimaryContainerBrush}" />
-        <Setter Property="MinHeight" Value="56" />
         <Setter Property="Padding" Value="16,0" />
         <Setter Property="FontSize" Value="16" />
         <Setter Property="LetterSpacing" Value="0.5" />
@@ -26,59 +27,100 @@
         <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Panel>
-                    <Border Name="PART_Outline"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{TemplateBinding CornerRadius}" />
+                <Grid RowDefinitions="*,Auto">
+                    <Panel MinHeight="56">
+                        <Border Name="PART_Outline"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}" />
 
-                    <Grid ColumnDefinitions="Auto,*,Auto">
-                        <ContentPresenter Grid.Column="0"
-                                          Content="{TemplateBinding InnerLeftContent}"
-                                          VerticalAlignment="Center" />
-                        <ScrollViewer Name="PART_ScrollViewer"
-                                      Grid.Column="1"
-                                      Margin="{TemplateBinding Padding}"
-                                      HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
-                                      VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"
-                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}">
-                            <TextPresenter Name="PART_TextPresenter"
-                                           Text="{TemplateBinding Text, Mode=TwoWay}"
-                                           CaretIndex="{TemplateBinding CaretIndex}"
-                                           CaretBrush="{TemplateBinding CaretBrush}"
-                                           CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
-                                           SelectionStart="{TemplateBinding SelectionStart}"
-                                           SelectionEnd="{TemplateBinding SelectionEnd}"
-                                           SelectionBrush="{TemplateBinding SelectionBrush}"
-                                           SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
-                                           TextAlignment="{TemplateBinding TextAlignment}"
-                                           TextWrapping="{TemplateBinding TextWrapping}"
-                                           LineHeight="{TemplateBinding LineHeight}"
-                                           LetterSpacing="{TemplateBinding LetterSpacing}"
-                                           PasswordChar="{TemplateBinding PasswordChar}"
-                                           RevealPassword="{TemplateBinding RevealPassword}"
-                                           HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
-                        </ScrollViewer>
-                        <ContentPresenter Grid.Column="2"
-                                          Content="{TemplateBinding InnerRightContent}"
-                                          VerticalAlignment="Center" />
-                    </Grid>
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <ContentPresenter Grid.Column="0"
+                                              Content="{TemplateBinding InnerLeftContent}"
+                                              VerticalAlignment="Center" />
+                            <ScrollViewer Name="PART_ScrollViewer"
+                                          Grid.Column="1"
+                                          Margin="{TemplateBinding Padding}"
+                                          HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                          VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}">
+                                <TextPresenter Name="PART_TextPresenter"
+                                               Text="{TemplateBinding Text, Mode=TwoWay}"
+                                               CaretIndex="{TemplateBinding CaretIndex}"
+                                               CaretBrush="{TemplateBinding CaretBrush}"
+                                               CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
+                                               SelectionStart="{TemplateBinding SelectionStart}"
+                                               SelectionEnd="{TemplateBinding SelectionEnd}"
+                                               SelectionBrush="{TemplateBinding SelectionBrush}"
+                                               SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                               TextAlignment="{TemplateBinding TextAlignment}"
+                                               TextWrapping="{TemplateBinding TextWrapping}"
+                                               LineHeight="{TemplateBinding LineHeight}"
+                                               LetterSpacing="{TemplateBinding LetterSpacing}"
+                                               PasswordChar="{TemplateBinding PasswordChar}"
+                                               RevealPassword="{TemplateBinding RevealPassword}"
+                                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            </ScrollViewer>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <ContentPresenter Content="{TemplateBinding InnerRightContent}"
+                                                  VerticalAlignment="Center" />
+                                <controls:MaterialIcon Name="PART_ErrorIcon"
+                                          Data="{StaticResource ErrorIcon}"
+                                          Width="24" Height="24"
+                                          Margin="0,0,12,0"
+                                          Foreground="{DynamicResource ErrorBrush}"
+                                          IsVisible="False" />
+                            </StackPanel>
+                        </Grid>
 
-                    <Border Name="PART_LabelBackground"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Margin="12,0,0,0"
-                            Padding="4,0"
-                            IsHitTestVisible="False">
-                        <TextBlock Name="PART_Label"
-                                   Text="{TemplateBinding PlaceholderText}"
-                                   Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                                   FontSize="16"
-                                   LetterSpacing="0.5" />
-                    </Border>
-                </Panel>
+                        <!-- Shrinks from the left so it stays lined up with the text as it moves. The transition needs a starting transform to animate from. -->
+                        <Border Name="PART_LabelBackground"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"
+                                Margin="12,0,0,0"
+                                Padding="4,0"
+                                RenderTransformOrigin="0%,50%"
+                                RenderTransform="translateY(0px) scale(1)"
+                                IsHitTestVisible="False">
+                            <Border.Transitions>
+                                <Transitions>
+                                    <TransformOperationsTransition Property="RenderTransform" Duration="{x:Static styles:Motion.Short3}" Easing="{StaticResource Standard}" />
+                                </Transitions>
+                            </Border.Transitions>
+                            <!-- M3's Body Large line height. Fixing it means the label's middle is always 28 from the top, which the slide relies on. -->
+                            <TextBlock Name="PART_Label"
+                                       Text="{TemplateBinding PlaceholderText}"
+                                       Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                       FontSize="16"
+                                       LineHeight="24"
+                                       LetterSpacing="0.5" />
+                        </Border>
+                    </Panel>
+
+                    <!-- Help text, or the error in its place -->
+                    <TextBlock Name="PART_SupportingText"
+                               Grid.Row="1"
+                               Margin="16,4,16,0"
+                               FontSize="12"
+                               LineHeight="16"
+                               LetterSpacing="0.4"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                               Text="{TemplateBinding (controls:TextField.SupportingText)}"
+                               IsVisible="{TemplateBinding (controls:TextField.SupportingText), Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <TextBlock Name="PART_ErrorText"
+                               Grid.Row="1"
+                               Margin="16,4,16,0"
+                               FontSize="12"
+                               LineHeight="16"
+                               LetterSpacing="0.4"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource ErrorBrush}"
+                               Text="{TemplateBinding (controls:TextField.ErrorText)}"
+                               IsVisible="{TemplateBinding (controls:TextField.HasError)}" />
+                </Grid>
             </ControlTemplate>
         </Setter>
 
@@ -94,16 +136,13 @@
             <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
         </Style>
 
-        <!-- Move the label up onto the outline once there's focus or some text -->
+        <!--
+            Once there's focus or some text, the label slides up onto the outline and shrinks from 16 to 12.
+            It's moved and scaled rather than resized so it can animate smoothly.
+        -->
         <Style Selector="^:focus-within /template/ Border#PART_LabelBackground, ^:not(:empty) /template/ Border#PART_LabelBackground">
-            <Setter Property="VerticalAlignment" Value="Top" />
-            <Setter Property="Margin" Value="12,-8,0,0" />
+            <Setter Property="RenderTransform" Value="scale(0.75) translateY(-28px)" />
             <Setter Property="Background" Value="{DynamicResource TextFieldLabelBackgroundBrush}" />
-        </Style>
-        <Style Selector="^:focus-within /template/ TextBlock#PART_Label, ^:not(:empty) /template/ TextBlock#PART_Label">
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="LineHeight" Value="16" />
-            <Setter Property="LetterSpacing" Value="0.4" />
         </Style>
 
         <!-- Multi-line fields start at the top, with the label where the first line would be -->
@@ -111,13 +150,41 @@
             <Setter Property="Padding" Value="16,16" />
             <Setter Property="VerticalContentAlignment" Value="Top" />
             <Setter Property="TextWrapping" Value="Wrap" />
+            <!-- The same line height as the label, so the first line of text sits where the label was -->
+            <Setter Property="LineHeight" Value="24" />
         </Style>
         <Style Selector="^[AcceptsReturn=True] /template/ Border#PART_LabelBackground">
             <Setter Property="VerticalAlignment" Value="Top" />
             <Setter Property="Margin" Value="12,16,0,0" />
         </Style>
-        <Style Selector="^[AcceptsReturn=True]:focus-within /template/ Border#PART_LabelBackground, ^[AcceptsReturn=True]:not(:empty) /template/ Border#PART_LabelBackground">
-            <Setter Property="Margin" Value="12,-8,0,0" />
+
+        <!-- Error state: https://m3.material.io/components/text-fields/specs#outlined-text-field-error-states -->
+        <Style Selector="^[(controls|TextField.HasError)=True]">
+            <Setter Property="CaretBrush" Value="{DynamicResource ErrorBrush}" />
+        </Style>
+        <Style Selector="^[(controls|TextField.HasError)=True] /template/ Border#PART_Outline">
+            <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}" />
+        </Style>
+        <Style Selector="^[(controls|TextField.HasError)=True] /template/ TextBlock#PART_Label">
+            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+        </Style>
+        <Style Selector="^[(controls|TextField.HasError)=True] /template/ controls|MaterialIcon#PART_ErrorIcon">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^[(controls|TextField.HasError)=True] /template/ TextBlock#PART_SupportingText">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^[(controls|TextField.HasError)=True]:pointerover /template/ Border#PART_Outline">
+            <Setter Property="BorderBrush" Value="{DynamicResource OnErrorContainerBrush}" />
+        </Style>
+        <Style Selector="^[(controls|TextField.HasError)=True]:pointerover /template/ TextBlock#PART_Label">
+            <Setter Property="Foreground" Value="{DynamicResource OnErrorContainerBrush}" />
+        </Style>
+        <Style Selector="^[(controls|TextField.HasError)=True]:focus-within /template/ Border#PART_Outline">
+            <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}" />
+        </Style>
+        <Style Selector="^[(controls|TextField.HasError)=True]:focus-within /template/ TextBlock#PART_Label">
+            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
         </Style>
 
         <Style Selector="^:disabled">
@@ -245,7 +312,7 @@
                                           ContentTemplate="{TemplateBinding ContentTemplate}"
                                           HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                           VerticalAlignment="Center" />
-                        <PathIcon Name="PART_Arrow"
+                        <controls:MaterialIcon Name="PART_Arrow"
                                   Grid.Column="1"
                                   Data="{StaticResource ArrowDropDownIcon}"
                                   Foreground="{DynamicResource OnSurfaceVariantBrush}"
@@ -285,7 +352,7 @@
         <Style Selector="^:checked /template/ TextBlock#PART_Label, ^:focus-visible /template/ TextBlock#PART_Label">
             <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
         </Style>
-        <Style Selector="^:checked /template/ PathIcon#PART_Arrow">
+        <Style Selector="^:checked /template/ controls|MaterialIcon#PART_Arrow">
             <Setter Property="RenderTransform" Value="rotate(180deg)" />
         </Style>
 

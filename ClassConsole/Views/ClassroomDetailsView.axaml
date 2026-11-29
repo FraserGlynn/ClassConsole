@@ -3,6 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:resources="using:ClassConsole.Resources"
+             xmlns:controls="using:ClassConsole.Controls"
              xmlns:vm="using:ClassConsole.ViewModels"
              mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="700"
              x:Class="ClassConsole.Views.ClassroomDetailsView"
@@ -31,7 +32,7 @@
                     VerticalAlignment="Top"
                     Command="{Binding CloseCommand}"
                     ToolTip.Tip="{x:Static resources:Strings.Details_Close}">
-                <PathIcon Data="{StaticResource CloseIcon}" />
+                <controls:MaterialIcon Data="{StaticResource CloseIcon}" />
             </Button>
         </Grid>
 
@@ -40,18 +41,18 @@
                     IsVisible="{Binding CanArchive}"
                     Command="{Binding ArchiveCommand}"
                     ToolTip.Tip="{x:Static resources:Strings.SelectionBar_Archive}">
-                <PathIcon Data="{StaticResource ArchiveIcon}" />
+                <controls:MaterialIcon Data="{StaticResource ArchiveIcon}" />
             </Button>
             <Button Theme="{StaticResource IconButton}"
                     IsVisible="{Binding CanActivate}"
                     Command="{Binding ActivateCommand}"
                     ToolTip.Tip="{x:Static resources:Strings.SelectionBar_Activate}">
-                <PathIcon Data="{StaticResource UnarchiveIcon}" />
+                <controls:MaterialIcon Data="{StaticResource UnarchiveIcon}" />
             </Button>
             <Button Theme="{StaticResource IconButton}"
                     Command="{Binding DeleteCommand}"
                     ToolTip.Tip="{x:Static resources:Strings.SelectionBar_Delete}">
-                <PathIcon Data="{StaticResource DeleteIcon}" />
+                <controls:MaterialIcon Data="{StaticResource DeleteIcon}" />
             </Button>
         </StackPanel>
 
@@ -79,6 +80,7 @@
             <StackPanel Margin="24,16,24,24" Spacing="16">
                 <TextBox Theme="{StaticResource OutlinedTextField}"
                          PlaceholderText="{x:Static resources:Strings.Field_Name}"
+                         controls:TextField.ErrorText="{Binding NameError}"
                          Text="{Binding Name}" />
                 <TextBox Theme="{StaticResource OutlinedTextField}"
                          PlaceholderText="{x:Static resources:Strings.Field_Section}"

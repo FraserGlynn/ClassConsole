@@ -15,7 +15,7 @@ namespace ClassConsole.ViewModels.Dialogs
 {
     /// <summary>
     /// Asks to confirm, runs the action on every classroom with progress, then shows any that failed.
-    /// Classrooms that were done before stopping stay done.
+    /// If they all worked it just closes. Classrooms that were done before stopping stay done.
     /// </summary>
     public abstract class ClassroomActionDialogViewModel : DialogViewModel
     {
@@ -189,6 +189,14 @@ namespace ClassConsole.ViewModels.Dialogs
             }
 
             _logger.Information("{Action} finished: {Succeeded} worked, {Failed} failed, stopped early: {WasStopped}", GetType().Name, _succeededCount, Failures.Count, _wasStopped);
+
+            // Nothing to report if everything worked, the list already shows the changes.
+            // Checks the cancellation too, as closing the dialog part way through cancels it and it mustn't close a different dialog.
+            if (Failures.Count == 0 && _runCancellation.IsCancellationRequested == false)
+            {
+                Close();
+                return;
+            }
 
             OnPropertyChanged(nameof(ResultText));
             OnPropertyChanged(nameof(HasFailures));

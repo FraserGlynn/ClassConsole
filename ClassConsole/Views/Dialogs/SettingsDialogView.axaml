@@ -52,29 +52,23 @@
             <StackPanel Spacing="16" IsVisible="{Binding IsManualEntry}">
                 <TextBox Theme="{StaticResource OutlinedTextField}"
                          PlaceholderText="{x:Static resources:Strings.Settings_ServiceAccountEmail}"
+                         controls:TextField.ErrorText="{Binding ServiceAccountEmailError}"
                          Text="{Binding ServiceAccountEmail}" />
-                <StackPanel Spacing="4">
-                    <TextBox Theme="{StaticResource OutlinedTextField}"
-                             PlaceholderText="{x:Static resources:Strings.Settings_PrivateKey}"
-                             AcceptsReturn="True"
-                             Height="140"
-                             Text="{Binding PrivateKeyText}" />
-                    <TextBlock Classes="BodySmall"
-                               Margin="16,0,0,0"
-                               TextWrapping="Wrap"
-                               Text="{Binding PrivateKeyHelp}" />
-                </StackPanel>
+                <TextBox Theme="{StaticResource OutlinedTextField}"
+                         PlaceholderText="{x:Static resources:Strings.Settings_PrivateKey}"
+                         AcceptsReturn="True"
+                         Height="160"
+                         controls:TextField.SupportingText="{Binding PrivateKeyHelp}"
+                         controls:TextField.ErrorText="{Binding PrivateKeyError}"
+                         Text="{Binding PrivateKeyText}" />
             </StackPanel>
 
-            <StackPanel Spacing="4" Margin="0,8,0,0">
-                <TextBox Theme="{StaticResource OutlinedTextField}"
-                         PlaceholderText="{x:Static resources:Strings.Settings_AdminEmail}"
-                         Text="{Binding AdminEmail}" />
-                <TextBlock Classes="BodySmall"
-                           Margin="16,0,0,0"
-                           TextWrapping="Wrap"
-                           Text="{x:Static resources:Strings.Settings_AdminEmailHelp}" />
-            </StackPanel>
+            <TextBox Theme="{StaticResource OutlinedTextField}"
+                     Margin="0,8,0,0"
+                     PlaceholderText="{x:Static resources:Strings.Settings_AdminEmail}"
+                     controls:TextField.SupportingText="{x:Static resources:Strings.Settings_AdminEmailHelp}"
+                     controls:TextField.ErrorText="{Binding AdminEmailError}"
+                     Text="{Binding AdminEmail}" />
 
             <Button Theme="{StaticResource TonalButton}"
                     HorizontalAlignment="Left"

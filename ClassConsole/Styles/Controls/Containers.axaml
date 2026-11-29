@@ -1,5 +1,7 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:ClassConsole.Controls"
+        xmlns:styles="using:ClassConsole.Styles">
 
     <!-- M3 input chip, holding the chip's text and a ChipRemoveButton -->
     <Style Selector="Border.InputChip">
@@ -59,7 +61,7 @@
         M3 standard side sheet: https://m3.material.io/components/side-sheets/specs
         Drawn as a card beside the table so the two line up.
     -->
-    <Style Selector="Border.SideSheet">
+    <Style Selector="ContentControl.SideSheet">
         <Setter Property="Background" Value="{DynamicResource SurfaceContainerLowBrush}" />
         <Setter Property="CornerRadius" Value="{StaticResource CornerLarge}" />
         <Setter Property="Width" Value="400" />
@@ -82,7 +84,7 @@
     <Style Selector="Border.FloatingToolbar TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainerBrush}" />
     </Style>
-    <Style Selector="Border.FloatingToolbar PathIcon">
+    <Style Selector="Border.FloatingToolbar controls|MaterialIcon">
         <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainerBrush}" />
     </Style>
 
@@ -105,7 +107,8 @@
                     <Setter Property="Opacity" Value="1" />
                 </KeyFrame>
                 <KeyFrame Cue="100%">
-                    <Setter Property="Opacity" Value="0.4" />
+                    <!-- Stays at 1 when animations are turned off in Windows, so it doesn't pulse -->
+                    <Setter Property="Opacity" Value="{x:Static styles:Motion.PlaceholderFadedOpacity}" />
                 </KeyFrame>
             </Animation>
         </Style.Animations>

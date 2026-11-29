@@ -3,7 +3,8 @@
     Each segment is a RadioButton sharing a GroupName. Give the first and last segments the First and Last classes for the rounded ends.
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="using:ClassConsole.Controls">
 
     <ControlTheme x:Key="SegmentedButton" TargetType="RadioButton">
         <Setter Property="Background" Value="Transparent" />
@@ -36,7 +37,7 @@
                                 Margin="{TemplateBinding Padding}"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center">
-                        <PathIcon Name="PART_Check"
+                        <controls:MaterialIcon Name="PART_Check"
                                   Data="{StaticResource CheckIcon}"
                                   Width="18" Height="18"
                                   Foreground="{TemplateBinding Foreground}"
@@ -65,7 +66,7 @@
             <Setter Property="Background" Value="{DynamicResource SecondaryContainerBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource OnSecondaryContainerBrush}" />
         </Style>
-        <Style Selector="^:checked /template/ PathIcon#PART_Check">
+        <Style Selector="^:checked /template/ controls|MaterialIcon#PART_Check">
             <Setter Property="IsVisible" Value="True" />
         </Style>
 

@@ -1,6 +1,7 @@
 <!-- M3 checkbox: https://m3.material.io/components/checkbox/specs -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="using:ClassConsole.Controls">
 
     <ControlTheme x:Key="M3CheckBox" TargetType="CheckBox">
         <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}" />
@@ -23,9 +24,10 @@
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center">
                             <Panel>
-                                <PathIcon Name="PART_Check"
+                                <!-- The full 18 by 18 box, as the tick is drawn on its 24 by 24 grid with space around it -->
+                                <controls:MaterialIcon Name="PART_Check"
                                           Data="{StaticResource CheckIcon}"
-                                          Width="14" Height="14"
+                                          Width="18" Height="18"
                                           Foreground="{DynamicResource OnPrimaryBrush}"
                                           IsVisible="False" />
                                 <Border Name="PART_Dash"
@@ -50,7 +52,7 @@
             <Setter Property="Background" Value="{DynamicResource PrimaryBrush}" />
             <Setter Property="BorderThickness" Value="0" />
         </Style>
-        <Style Selector="^:checked /template/ PathIcon#PART_Check">
+        <Style Selector="^:checked /template/ controls|MaterialIcon#PART_Check">
             <Setter Property="IsVisible" Value="True" />
         </Style>
         <Style Selector="^:indeterminate /template/ Border#PART_Dash">

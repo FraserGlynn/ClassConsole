@@ -38,9 +38,29 @@ namespace ClassConsole.ViewModels.Dialogs
             {
                 if (Set(value))
                 {
+                    AdminEmailError = null;
                     DetailsChanged();
                 }
             }
+        }
+
+        // Shown on the fields themselves. Each one clears as soon as its field is changed.
+        public string? AdminEmailError
+        {
+            get => Get<string?>();
+            private set => Set(value);
+        }
+
+        public string? ServiceAccountEmailError
+        {
+            get => Get<string?>();
+            private set => Set(value);
+        }
+
+        public string? PrivateKeyError
+        {
+            get => Get<string?>();
+            private set => Set(value);
         }
 
         public string ServiceAccountEmail
@@ -50,6 +70,7 @@ namespace ClassConsole.ViewModels.Dialogs
             {
                 if (Set(value))
                 {
+                    ServiceAccountEmailError = null;
                     OnPropertyChanged(nameof(KeyFileSummary));
                     DetailsChanged();
                 }
@@ -66,6 +87,8 @@ namespace ClassConsole.ViewModels.Dialogs
             {
                 if (Set(value))
                 {
+                    ServiceAccountEmailError = null;
+                    PrivateKeyError = null;
                     OnPropertyChanged(nameof(IsKeyFileEntry));
                     DetailsChanged();
                 }
@@ -98,6 +121,7 @@ namespace ClassConsole.ViewModels.Dialogs
             {
                 if (Set(value))
                 {
+                    PrivateKeyError = null;
                     ReadPastedKeyFile();
                     OnPropertyChanged(nameof(PrivateKeyHelp));
                     DetailsChanged();
@@ -275,34 +299,49 @@ namespace ClassConsole.ViewModels.Dialogs
         }
 
         /// <summary>
-        /// Shows what's wrong and returns null if the details can't be used, otherwise returns the private key to use.
+        /// Shows what's wrong on each field and returns null if the details can't be used, otherwise returns the private key to use.
         /// </summary>
         private string? CheckDetails()
         {
+            ErrorMessage = null;
+            AdminEmailError = null;
+            ServiceAccountEmailError = null;
+            PrivateKeyError = null;
+
             if (IsEmailValid(AdminEmail) == false)
             {
-                ErrorMessage = Strings.Settings_Error_AdminEmailInvalid;
-                return null;
+                AdminEmailError = Strings.Settings_Error_AdminEmailInvalid;
             }
 
             if (IsEmailValid(ServiceAccountEmail) == false)
             {
-                ErrorMessage = Strings.Settings_Error_ServiceAccountEmailInvalid;
+                // There's no field to show it on when it came from a key file
+                if (IsManualEntry)
+                {
+                    ServiceAccountEmailError = Strings.Settings_Error_ServiceAccountEmailInvalid;
+                }
+                else
+                {
+                    ErrorMessage = Strings.Settings_Error_KeyFileUnreadable;
+                }
+            }
+
+            string? privateKey = _privateKey;
+            if (UsesPastedKey())
+            {
+                privateKey = ServiceAccountKey.TryReadPrivateKey(PrivateKeyText);
+                if (privateKey == null)
+                {
+                    PrivateKeyError = Strings.Settings_Error_PrivateKeyInvalid;
+                }
+            }
+
+            if (AdminEmailError != null || ServiceAccountEmailError != null || PrivateKeyError != null || ErrorMessage != null)
+            {
                 return null;
             }
 
-            if (UsesPastedKey())
-            {
-                string? pastedKey = ServiceAccountKey.TryReadPrivateKey(PrivateKeyText);
-                if (pastedKey == null)
-                {
-                    ErrorMessage = Strings.Settings_Error_PrivateKeyInvalid;
-                }
-
-                return pastedKey;
-            }
-
-            return _privateKey;
+            return privateKey;
         }
 
         private bool HasAllDetails()
