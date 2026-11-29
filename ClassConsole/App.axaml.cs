@@ -8,6 +8,7 @@ using ClassConsole.Models;
 using ClassConsole.Services;
 using ClassConsole.Services.Google;
 using ClassConsole.Services.Settings;
+using ClassConsole.Services.Updates;
 using ClassConsole.Stores;
 using ClassConsole.ViewModels;
 using ClassConsole.ViewModels.Dialogs;
@@ -38,10 +39,12 @@ namespace ClassConsole
 
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
-                bool useDemoData = desktop.Args?.Contains("--demo") == true;
+                string[] args = desktop.Args ?? Array.Empty<string>();
+                bool useDemoData = args.Contains("--demo");
+                string? localUpdateSource = ReadArgument(args, "--update-source");
 
                 ServiceCollection services = new();
-                ConfigureServices(services, useDemoData);
+                ConfigureServices(services, useDemoData, localUpdateSource);
                 _serviceProvider = services.BuildServiceProvider();
 
                 // Applied before the window opens so it doesn't flash the wrong theme
@@ -60,7 +63,7 @@ namespace ClassConsole
             base.OnFrameworkInitializationCompleted();
         }
 
-        private static void ConfigureServices(IServiceCollection services, bool useDemoData)
+        private static void ConfigureServices(IServiceCollection services, bool useDemoData, string? localUpdateSource)
         {
             if (OperatingSystem.IsWindows())
             {
@@ -73,6 +76,7 @@ namespace ClassConsole
 
             services.AddSingleton<ISettingsService, SettingsService>();
             services.AddSingleton<IFileDialogService, FileDialogService>();
+            services.AddSingleton<IUpdateService>(serviceProvider => new VelopackUpdateService(localUpdateSource));
 
             services.AddSingleton<IGoogleRequestPolicy, DefaultGoogleRequestPolicy>();
             services.AddSingleton<GoogleServiceProvider>();
@@ -107,6 +111,18 @@ namespace ClassConsole
             services.AddSingleton<IDirectoryInteraction, DirectoryInteraction>();
         }
 
+        // e.g. --update-source D:\Releases returns D:\Releases
+        private static string? ReadArgument(string[] args, string name)
+        {
+            int index = Array.IndexOf(args, name);
+            if (index == -1 || index + 1 >= args.Length)
+            {
+                return null;
+            }
+
+            return args[index + 1];
+        }
+
         private void SettingsService_SettingsChanged(object? sender, EventArgs e)
         {
             if (sender is ISettingsService settingsService)
@@ -133,6 +149,8 @@ namespace ClassConsole
 
         private void Desktop_Exit(object? sender, ControlledApplicationLifetimeExitEventArgs e)
         {
+            // An update that was downloaded but not installed yet is installed once ClassConsole has closed
+            _serviceProvider?.GetService<IUpdateService>()?.InstallOnExit();
             _serviceProvider?.Dispose();
         }
 

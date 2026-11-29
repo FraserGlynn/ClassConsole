@@ -5,6 +5,7 @@ using ClassConsole.Resources;
 using ClassConsole.Services;
 using ClassConsole.Services.Google;
 using ClassConsole.Services.Settings;
+using ClassConsole.Services.Updates;
 using ClassConsole.Stores;
 using Serilog;
 using System;
@@ -169,7 +170,7 @@ namespace ClassConsole.ViewModels.Dialogs
         }
 
         /// <summary>
-        /// 0 is the Google connection tab, 1 is the Appearance tab.
+        /// 0 is the Google connection tab, 1 is the Appearance tab and 2 is the Updates tab.
         /// </summary>
         public int SelectedTabIndex
         {
@@ -180,6 +181,7 @@ namespace ClassConsole.ViewModels.Dialogs
                 {
                     OnPropertyChanged(nameof(IsConnectionTabSelected));
                     OnPropertyChanged(nameof(IsAppearanceTabSelected));
+                    OnPropertyChanged(nameof(IsUpdatesTabSelected));
                     OnPropertyChanged(nameof(CancelText));
                     OnPropertyChanged(nameof(ConfirmCommand));
                 }
@@ -188,11 +190,14 @@ namespace ClassConsole.ViewModels.Dialogs
 
         public bool IsConnectionTabSelected => SelectedTabIndex == 0;
         public bool IsAppearanceTabSelected => SelectedTabIndex == 1;
+        public bool IsUpdatesTabSelected => SelectedTabIndex == 2;
 
-        // The theme is saved as soon as it's picked, so the Appearance tab only has Close and no Save.
+        // Only the connection tab needs saving, the others apply straight away so they only have Close.
         // Close still discards any unsaved connection changes, the same as Cancel.
-        public string CancelText => IsAppearanceTabSelected ? Strings.Dialog_Close : Strings.Dialog_Cancel;
-        public ICommand? ConfirmCommand => IsAppearanceTabSelected ? null : SaveCommand;
+        public string CancelText => IsConnectionTabSelected ? Strings.Dialog_Cancel : Strings.Dialog_Close;
+        public ICommand? ConfirmCommand => IsConnectionTabSelected ? SaveCommand : null;
+
+        public UpdatesSettingsViewModel Updates { get; }
 
         public AppTheme Theme
         {
@@ -266,7 +271,7 @@ namespace ClassConsole.ViewModels.Dialogs
         public ICommand TestConnectionCommand => _testConnectionCommand;
         public ICommand SaveCommand => _saveCommand;
 
-        public SettingsDialogViewModel(DialogNavigationStore dialogNavigationStore, ISettingsService settingsService, GoogleServiceProvider googleServiceProvider, IFileDialogService fileDialogService)
+        public SettingsDialogViewModel(DialogNavigationStore dialogNavigationStore, ISettingsService settingsService, GoogleServiceProvider googleServiceProvider, IFileDialogService fileDialogService, IUpdateService updateService)
             : base(dialogNavigationStore)
         {
             _settingsService = settingsService;
@@ -274,6 +279,7 @@ namespace ClassConsole.ViewModels.Dialogs
             _fileDialogService = fileDialogService;
 
             Title = Strings.Settings_Title;
+            Updates = new UpdatesSettingsViewModel(settingsService, updateService);
 
             ChooseKeyFileCommand = new AsyncRelayCommand(ChooseKeyFileAsync);
             _testConnectionCommand = new AsyncRelayCommand(TestConnectionAsync, HasAllDetails);
@@ -290,6 +296,7 @@ namespace ClassConsole.ViewModels.Dialogs
         public override void Dispose()
         {
             _testCancellation?.Cancel();
+            Updates.Dispose();
             base.Dispose();
         }
 

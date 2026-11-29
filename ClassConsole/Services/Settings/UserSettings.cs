@@ -21,6 +21,8 @@ namespace ClassConsole.Services.Settings
 
         public AppTheme Theme { get; set; } = AppTheme.System;
 
+        public bool CheckForUpdatesAutomatically { get; set; } = true;
+
         [JsonIgnore]
         public bool HasCredentials
         {

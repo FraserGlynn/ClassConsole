@@ -18,5 +18,7 @@ namespace ClassConsole.Services.Settings
         IReadOnlyList<ClassroomState> IncludedStates { get; }
 
         AppTheme Theme { get; }
+
+        bool CheckForUpdatesAutomatically { get; }
     }
 }

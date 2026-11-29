@@ -1197,6 +1197,15 @@ namespace ClassConsole.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Close.
+        /// </summary>
+        public static string MainWindow_Close {
+            get {
+                return ResourceManager.GetString("MainWindow_Close", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to ClassConsole uses a Google service account to see every classroom in your organisation. Set one up using the setup guide, then add its key file in settings..
         /// </summary>
         public static string MainWindow_ConnectBody {
@@ -1224,24 +1233,6 @@ namespace ClassConsole.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Refresh classrooms.
-        /// </summary>
-        public static string MainWindow_Refresh {
-            get {
-                return ResourceManager.GetString("MainWindow_Refresh", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Close.
-        /// </summary>
-        public static string MainWindow_Close {
-            get {
-                return ResourceManager.GetString("MainWindow_Close", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Maximise.
         /// </summary>
         public static string MainWindow_Maximise {
@@ -1256,6 +1247,15 @@ namespace ClassConsole.Resources {
         public static string MainWindow_Minimise {
             get {
                 return ResourceManager.GetString("MainWindow_Minimise", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Refresh classrooms.
+        /// </summary>
+        public static string MainWindow_Refresh {
+            get {
+                return ResourceManager.GetString("MainWindow_Refresh", resourceCulture);
             }
         }
         
@@ -2016,6 +2016,15 @@ namespace ClassConsole.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Updates.
+        /// </summary>
+        public static string Settings_UpdatesTab {
+            get {
+                return ResourceManager.GetString("Settings_UpdatesTab", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Transfer.
         /// </summary>
         public static string TransferOwnershipDialog_Action {
@@ -2084,6 +2093,186 @@ namespace ClassConsole.Resources {
         public static string TransferOwnershipDialog_Title {
             get {
                 return ResourceManager.GetString("TransferOwnershipDialog_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Later.
+        /// </summary>
+        public static string UpdateDialog_Later {
+            get {
+                return ResourceManager.GetString("UpdateDialog_Later", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ClassConsole {0} is available. Current version is {1}..
+        /// </summary>
+        public static string UpdateDialog_Message {
+            get {
+                return ResourceManager.GetString("UpdateDialog_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Update available.
+        /// </summary>
+        public static string UpdateDialog_Title {
+            get {
+                return ResourceManager.GetString("UpdateDialog_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Update now.
+        /// </summary>
+        public static string UpdateDialog_UpdateNow {
+            get {
+                return ResourceManager.GetString("UpdateDialog_UpdateNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Version {0} is available..
+        /// </summary>
+        public static string Updates_Available {
+            get {
+                return ResourceManager.GetString("Updates_Available", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check for updates when ClassConsole starts.
+        /// </summary>
+        public static string Updates_CheckAutomatically {
+            get {
+                return ResourceManager.GetString("Updates_CheckAutomatically", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn&apos;t check for updates. Check your internet connection and try again..
+        /// </summary>
+        public static string Updates_CheckFailed {
+            get {
+                return ResourceManager.GetString("Updates_CheckFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Checking for updates….
+        /// </summary>
+        public static string Updates_Checking {
+            get {
+                return ResourceManager.GetString("Updates_Checking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check for updates.
+        /// </summary>
+        public static string Updates_CheckNow {
+            get {
+                return ResourceManager.GetString("Updates_CheckNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Download and install.
+        /// </summary>
+        public static string Updates_Download {
+            get {
+                return ResourceManager.GetString("Updates_Download", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn&apos;t download the update. Check your internet connection and try again..
+        /// </summary>
+        public static string Updates_DownloadFailed {
+            get {
+                return ResourceManager.GetString("Updates_DownloadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Downloading the update….
+        /// </summary>
+        public static string Updates_Downloading {
+            get {
+                return ResourceManager.GetString("Updates_Downloading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Updates for ClassConsole are managed by your organisation..
+        /// </summary>
+        public static string Updates_ManagedByOrganisation {
+            get {
+                return ResourceManager.GetString("Updates_ManagedByOrganisation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Updates are only available when ClassConsole has been installed..
+        /// </summary>
+        public static string Updates_NotInstalled {
+            get {
+                return ResourceManager.GetString("Updates_NotInstalled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Version {0} is ready. Restart ClassConsole to finish updating, or it&apos;ll be installed when you close it..
+        /// </summary>
+        public static string Updates_ReadyToRestart {
+            get {
+                return ResourceManager.GetString("Updates_ReadyToRestart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Release notes.
+        /// </summary>
+        public static string Updates_ReleaseNotes {
+            get {
+                return ResourceManager.GetString("Updates_ReleaseNotes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restart now.
+        /// </summary>
+        public static string Updates_RestartNow {
+            get {
+                return ResourceManager.GetString("Updates_RestartNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You&apos;re up to date. Last checked at {0}..
+        /// </summary>
+        public static string Updates_UpToDate {
+            get {
+                return ResourceManager.GetString("Updates_UpToDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ClassConsole {0}.
+        /// </summary>
+        public static string Updates_Version {
+            get {
+                return ResourceManager.GetString("Updates_Version", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What&apos;s new.
+        /// </summary>
+        public static string Updates_WhatsNew {
+            get {
+                return ResourceManager.GetString("Updates_WhatsNew", resourceCulture);
             }
         }
     }
