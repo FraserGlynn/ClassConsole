@@ -1,7 +1,7 @@
 <div align="center">
   <!-- The logo is inside the heading so there's less of a gap between them -->
   <h1><img src="docs/images/classconsole.gif" alt="" width="128"><br>ClassConsole</h1>
-  <p>An admin tool/utility for Google Classroom. Allows you to list every classroom in your Google Workspace organisation, so you can search them, edit, archive or delete them - one at a time or in bulk.</p>
+  <p>An admin tool/utility for Google Classroom. Allows you to list every classroom in your Google Workspace tenant, so you can search them, edit, archive or delete them - one at a time or in bulk.</p>
 </div>
 
 ## Installing
@@ -34,7 +34,7 @@ You'll need to be a super admin to set this up.
 
 1. In **IAM & Admin → Service Accounts**, create a service account. It doesn't need any roles on the project.
 2. Open the service account, go to **Keys → Add key → Create new key**, choose **JSON**, and save the file somewhere safe. ClassConsole only needs this file once; I'd recommend deleting it after Step 4.
-3. On the service account's **Details** tab, copy its **Unique ID** (the client ID). You need it for the next step.
+3. On the service account's **Details** tab, copy its **Unique ID** (the client ID). You'll need this for the next step.
 
 ### 3. Allow domain-wide delegation
 
