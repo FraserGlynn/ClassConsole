@@ -17,6 +17,13 @@
         <Style Selector="Panel#Field:pointerover > Border#FieldStateLayer">
             <Setter Property="Opacity" Value="{StaticResource StateHoverOpacity}" />
         </Style>
+        <!-- The placeholder trims to fit and goes once you can type -->
+        <Style Selector="TextBox#SearchBox /template/ TextBlock#PART_Placeholder">
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="TextBox#SearchBox:focus /template/ TextBlock#PART_Placeholder">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
     </UserControl.Styles>
 
     <!-- The top margin leaves room for the States field's label -->
@@ -46,7 +53,7 @@
                               ItemsSource="{Binding FieldItems}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                            <controls:FieldWrapPanel ItemSpacing="8" LineSpacing="8" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.DataTemplates>
@@ -69,7 +76,7 @@
                         <DataTemplate DataType="vm:ClassroomFilterBarViewModel">
                             <TextBox Name="SearchBox"
                                      Theme="{StaticResource BareTextBox}"
-                                     MinWidth="200"
+                                     MinWidth="120"
                                      Height="32"
                                      Padding="4,0"
                                      PlaceholderText="{x:Static resources:Strings.FilterBar_SearchPlaceholder}"
@@ -79,10 +86,11 @@
                     </ItemsControl.DataTemplates>
                 </ItemsControl>
 
+                <!-- Overhangs a chip row by 4 at each end, so showing it doesn't make the bar taller -->
                 <Button Grid.Column="2"
                         Theme="{StaticResource IconButton}"
                         VerticalAlignment="Top"
-                        Margin="0,-4,0,0"
+                        Margin="0,-4"
                         Cursor="Hand"
                         IsVisible="{Binding HasContent}"
                         Command="{Binding ClearCommand}"
@@ -102,7 +110,10 @@
                         <ScaleTransform />
                     </Border.RenderTransform>
                     <StackPanel>
-                        <ItemsControl ItemsSource="{Binding Suggestions}">
+                        <!-- The people come after these, so the last one isn't the menu's last -->
+                        <ItemsControl ItemsSource="{Binding Suggestions}"
+                                      ItemsPanel="{StaticResource MenuItemsPanel}"
+                                      Classes.MoreBelow="{Binding HasPersonSuggestions}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:FilterSuggestionViewModel">
                                     <Button Theme="{StaticResource MenuItemButton}"
@@ -164,7 +175,7 @@
             </controls:MenuPopup>
         </Panel>
 
-        <Panel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Top">
+        <Panel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Bottom">
             <controls:DropdownField Name="StatesField"
                                     Width="280"
                                     Label="{x:Static resources:Strings.FilterBar_States}"
@@ -179,7 +190,7 @@
                     <Border.RenderTransform>
                         <ScaleTransform />
                     </Border.RenderTransform>
-                    <ItemsControl ItemsSource="{Binding StateOptions}">
+                    <ItemsControl ItemsSource="{Binding StateOptions}" ItemsPanel="{StaticResource MenuItemsPanel}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:StateOptionViewModel">
                                 <ToggleButton Theme="{StaticResource MenuSelectableItem}"

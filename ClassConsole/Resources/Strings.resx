@@ -377,7 +377,7 @@
     <value>Remove filter</value>
   </data>
   <data name="FilterBar_SearchPlaceholder" xml:space="preserve">
-    <value>Search names and sections</value>
+    <value>Search</value>
   </data>
   <data name="FilterBar_States" xml:space="preserve">
     <value>States</value>

@@ -78,9 +78,17 @@
                             Command="{Binding OpenSettingsCommand}" />
                 </StackPanel>
 
-                <!-- A container so the side sheet can widen on extra-large windows (see Containers.axaml) -->
-                <DockPanel IsVisible="{Binding ShowClassroomList}" Container.Name="ClassroomPage" Container.Sizing="Width">
-                    <controls:MotionPresenter DockPanel.Dock="Right"
+                <!--
+                    A container so the side sheet can widen on extra-large windows (see Containers.axaml).
+                    The side sheet sits beside the table only, so the search bar narrows when it opens.
+                -->
+                <Grid IsVisible="{Binding ShowClassroomList}"
+                      RowDefinitions="Auto,*"
+                      ColumnDefinitions="*,Auto"
+                      Container.Name="ClassroomPage"
+                      Container.Sizing="Width">
+                    <controls:MotionPresenter Grid.Row="1"
+                                              Grid.Column="1"
                                               Classes="SideSheet SideSheetMotion"
                                               Item="{Binding Details}"
                                               CloseDuration="{x:Static styles:Motion.Short4}">
@@ -88,9 +96,8 @@
                             <TranslateTransform />
                         </controls:MotionPresenter.RenderTransform>
                     </controls:MotionPresenter>
-                    <!-- After the side sheet, so the search bar narrows when it opens -->
-                    <filtering:ClassroomFilterBarView DockPanel.Dock="Top" DataContext="{Binding FilterBar}" />
-                    <Panel>
+                    <filtering:ClassroomFilterBarView DataContext="{Binding FilterBar}" />
+                    <Panel Grid.Row="1">
                         <views:ClassroomListView DataContext="{Binding ClassroomList}" />
 
                         <!--
@@ -149,7 +156,7 @@
                             </StackPanel>
                         </Border>
                     </Panel>
-                </DockPanel>
+                </Grid>
 
                 <views:StyleGalleryView IsVisible="{Binding IsStyleGalleryOpen}" />
             </Panel>

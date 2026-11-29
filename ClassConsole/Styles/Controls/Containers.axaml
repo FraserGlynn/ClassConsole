@@ -24,7 +24,11 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
-    <!-- What a menu sits on. The margin leaves room for the shadow inside the popup. -->
+    <!--
+        What a menu sits on, as M3 Expressive's vertical menu: https://m3.material.io/components/menus/specs
+        The margin leaves room for the shadow inside the popup. The spec has 2 at the top and bottom, but 4 all
+        round keeps the first and last items' corners evenly inside the menu's.
+    -->
     <Style Selector="Border.MenuSurface">
         <Setter Property="Background" Value="{DynamicResource SurfaceContainerLowBrush}" />
         <Setter Property="CornerRadius" Value="{StaticResource CornerLarge}" />
@@ -32,6 +36,34 @@
         <Setter Property="Padding" Value="4" />
         <Setter Property="Margin" Value="8" />
         <Setter Property="MinWidth" Value="200" />
+    </Style>
+    <!--
+        The first and last items round their outer corners to follow the menu's own, and keep small corners
+        between items. Covers items made by an ItemsControl and ones placed straight in a StackPanel.
+        Selected items keep their fully rounded shape.
+    -->
+    <Style Selector="Border.MenuSurface ContentPresenter:nth-child(1) > Button,
+                     Border.MenuSurface ContentPresenter:nth-child(1) > ToggleButton:not(:checked),
+                     Border.MenuSurface StackPanel > Button:nth-child(1),
+                     Border.MenuSurface StackPanel > ToggleButton:nth-child(1):not(:checked)">
+        <Setter Property="CornerRadius" Value="12,12,4,4" />
+    </Style>
+    <Style Selector="Border.MenuSurface ContentPresenter:nth-last-child(1) > Button,
+                     Border.MenuSurface ContentPresenter:nth-last-child(1) > ToggleButton:not(:checked),
+                     Border.MenuSurface StackPanel > Button:nth-last-child(1),
+                     Border.MenuSurface StackPanel > ToggleButton:nth-last-child(1):not(:checked)">
+        <Setter Property="CornerRadius" Value="4,4,12,12" />
+    </Style>
+    <Style Selector="Border.MenuSurface ContentPresenter:nth-child(1):nth-last-child(1) > Button,
+                     Border.MenuSurface ContentPresenter:nth-child(1):nth-last-child(1) > ToggleButton,
+                     Border.MenuSurface StackPanel > Button:nth-child(1):nth-last-child(1),
+                     Border.MenuSurface StackPanel > ToggleButton:nth-child(1):nth-last-child(1)">
+        <Setter Property="CornerRadius" Value="{StaticResource CornerMedium}" />
+    </Style>
+    <!-- A list with more of the menu after it, e.g. the search suggestions above the people, keeps its last corners small -->
+    <Style Selector="Border.MenuSurface ItemsControl.MoreBelow ContentPresenter:nth-last-child(1) > Button,
+                     Border.MenuSurface ItemsControl.MoreBelow ContentPresenter:nth-last-child(1) > ToggleButton:not(:checked)">
+        <Setter Property="CornerRadius" Value="{StaticResource CornerExtraSmall}" />
     </Style>
 
     <!-- A classroom's state in the list and side sheet. Active stands out, archived is muted. -->
@@ -71,8 +103,7 @@
         <Setter Property="Background" Value="{DynamicResource SurfaceContainerLowBrush}" />
         <Setter Property="CornerRadius" Value="{StaticResource CornerLarge}" />
         <Setter Property="Width" Value="400" />
-        <!-- The top lines up with the search bar beside it -->
-        <Setter Property="Margin" Value="0,8,16,16" />
+        <Setter Property="Margin" Value="0,0,16,16" />
     </Style>
     <!--
         M3's extra-large windows (1600dp and up) have room for a wider detail pane next to the list:
