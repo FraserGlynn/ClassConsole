@@ -287,6 +287,55 @@
         </Style>
     </ControlTheme>
 
+    <!--
+        Just the text and its placeholder, with no outline or background, for typing inside a field drawn by
+        something else, e.g. after the chips in the people picker.
+    -->
+    <ControlTheme x:Key="BareTextBox" TargetType="TextBox">
+        <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="CaretBrush" Value="{DynamicResource PrimaryBrush}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource PrimaryContainerBrush}" />
+        <Setter Property="SelectionForegroundBrush" Value="{DynamicResource OnPrimaryContainerBrush}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="LetterSpacing" Value="0.5" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Ibeam" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel Background="{TemplateBinding Background}" Margin="{TemplateBinding Padding}">
+                    <TextBlock Name="PART_Placeholder"
+                               Text="{TemplateBinding PlaceholderText}"
+                               Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                               VerticalAlignment="Center"
+                               IsVisible="False"
+                               IsHitTestVisible="False" />
+                    <ScrollViewer Name="PART_ScrollViewer"
+                                  HorizontalScrollBarVisibility="Hidden"
+                                  VerticalScrollBarVisibility="Disabled"
+                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}">
+                        <TextPresenter Name="PART_TextPresenter"
+                                       Text="{TemplateBinding Text, Mode=TwoWay}"
+                                       CaretIndex="{TemplateBinding CaretIndex}"
+                                       CaretBrush="{TemplateBinding CaretBrush}"
+                                       CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
+                                       SelectionStart="{TemplateBinding SelectionStart}"
+                                       SelectionEnd="{TemplateBinding SelectionEnd}"
+                                       SelectionBrush="{TemplateBinding SelectionBrush}"
+                                       SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                       LetterSpacing="{TemplateBinding LetterSpacing}"
+                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </ScrollViewer>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:empty /template/ TextBlock#PART_Placeholder">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+    </ControlTheme>
+
     <!-- M3 outlined field that opens a menu, as in M3's multi-select menu example -->
     <ControlTheme x:Key="{x:Type controls:DropdownField}" TargetType="controls:DropdownField">
         <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}" />

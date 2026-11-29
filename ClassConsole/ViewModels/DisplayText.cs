@@ -21,7 +21,20 @@ namespace ClassConsole.ViewModels
             return string.Format(Strings.Count_Classrooms, count);
         }
 
-        public static string Date(DateTimeOffset? date)
+        /// <summary>
+        /// "1 person" or "12 people".
+        /// </summary>
+        public static string People(int count)
+        {
+            if (count == 1)
+            {
+                return string.Format(Strings.Count_Person, count);
+            }
+
+            return string.Format(Strings.Count_People, count);
+        }
+
+                public static string Date(DateTimeOffset? date)
         {
             if (date == null)
             {

@@ -1,19 +1,19 @@
 using ClassConsole.Commands;
 using ClassConsole.Models;
-using ClassConsole.Resources;
 using System;
+using System.Threading.Tasks;
 using System.Windows.Input;
 
 namespace ClassConsole.ViewModels.People
 {
     /// <summary>
-    /// One teacher or student in the side sheet, with any change waiting to be saved.
+    /// One teacher or student in the side sheet.
     /// </summary>
     public class ClassroomMemberViewModel : BaseViewModel
     {
-        private readonly RelayCommand _removeCommand;
-        private readonly RelayCommand _undoCommand;
-        private readonly RelayCommand _makeOwnerCommand;
+        private readonly AsyncRelayCommand _removeCommand;
+        private readonly AsyncRelayCommand _makeOwnerCommand;
+        private readonly Action _selectionChanged;
 
         public ClassroomMemberModel Member
         {
@@ -32,6 +32,21 @@ namespace ClassConsole.ViewModels.People
         public string Email => Member.Email;
         public bool IsTeacher => Member.Role == ClassroomRole.Teacher;
 
+        /// <summary>
+        /// Ticked to be removed with other students in one go. Teachers can't be ticked, as in Classroom.
+        /// </summary>
+        public bool IsSelected
+        {
+            get => Get<bool>();
+            set
+            {
+                if (Set(value))
+                {
+                    _selectionChanged();
+                }
+            }
+        }
+
         public bool IsOwner
         {
             get => Get<bool>();
@@ -45,33 +60,9 @@ namespace ClassConsole.ViewModels.People
         }
 
         /// <summary>
-        /// Picked to be added, but not saved yet.
+        /// Waiting for Google to remove them or make them the owner.
         /// </summary>
-        public bool IsPendingAdd
-        {
-            get => Get<bool>();
-            set
-            {
-                if (Set(value))
-                {
-                    Refresh();
-                }
-            }
-        }
-
-        public bool IsPendingRemoval
-        {
-            get => Get<bool>();
-            set
-            {
-                if (Set(value))
-                {
-                    Refresh();
-                }
-            }
-        }
-
-        public bool IsPendingOwner
+        public bool IsBusy
         {
             get => Get<bool>();
             set
@@ -84,22 +75,25 @@ namespace ClassConsole.ViewModels.People
         }
 
         /// <summary>
-        /// The owner can only be removed once someone else is going to take over.
+        /// Being removed along with other ticked students. The actions row shows the progress then, so the row
+        /// is only greyed out, without a spinner of its own.
         /// </summary>
-        public bool CanRemoveOwner
+        public bool IsInBulkRemoval
         {
             get => Get<bool>();
             set
             {
                 if (Set(value))
                 {
-                    Refresh();
+                    OnPropertyChanged(nameof(IsShowingSpinner));
                 }
             }
         }
 
+        public bool IsShowingSpinner => IsBusy && IsInBulkRemoval == false;
+
         /// <summary>
-        /// Why Google refused the last save of this change.
+        /// Why Google refused the last change to this person.
         /// </summary>
         public string? ErrorMessage
         {
@@ -107,62 +101,28 @@ namespace ClassConsole.ViewModels.People
             set => Set(value);
         }
 
-        public string? StatusText
-        {
-            get
-            {
-                if (IsPendingRemoval)
-                {
-                    return Strings.People_WillBeRemoved;
-                }
-
-                if (IsPendingOwner)
-                {
-                    return IsPendingAdd ? Strings.People_WillBeAddedAsOwner : Strings.People_WillBeOwner;
-                }
-
-                if (IsPendingAdd)
-                {
-                    return Strings.People_WillBeAdded;
-                }
-
-                if (IsOwner)
-                {
-                    return Strings.People_Owner;
-                }
-
-                return null;
-            }
-        }
-
-        public bool HasPendingChange => IsPendingAdd || IsPendingRemoval || IsPendingOwner;
-
-        public bool CanRemove => IsPendingRemoval == false && (IsOwner == false || CanRemoveOwner);
-        public bool CanUndo => IsPendingRemoval || IsPendingOwner;
-        public bool CanMakeOwner => IsTeacher && IsOwner == false && IsPendingOwner == false && IsPendingRemoval == false;
+        // The owner can't be removed, ownership has to move to someone else first
+        public bool CanRemove => IsOwner == false && IsBusy == false;
+        public bool CanMakeOwner => IsTeacher && IsOwner == false && IsBusy == false;
 
         public ICommand RemoveCommand => _removeCommand;
-        public ICommand UndoCommand => _undoCommand;
         public ICommand MakeOwnerCommand => _makeOwnerCommand;
 
-        public ClassroomMemberViewModel(ClassroomMemberModel member, Action<ClassroomMemberViewModel> remove, Action<ClassroomMemberViewModel> undo, Action<ClassroomMemberViewModel> makeOwner)
+        public ClassroomMemberViewModel(ClassroomMemberModel member, Func<ClassroomMemberViewModel, Task> removeAsync, Func<ClassroomMemberViewModel, Task> makeOwnerAsync, Action selectionChanged)
         {
             Member = member;
+            _selectionChanged = selectionChanged;
 
-            _removeCommand = new RelayCommand(() => remove(this), () => CanRemove);
-            _undoCommand = new RelayCommand(() => undo(this), () => CanUndo);
-            _makeOwnerCommand = new RelayCommand(() => makeOwner(this), () => CanMakeOwner);
+            _removeCommand = new AsyncRelayCommand(() => removeAsync(this), () => CanRemove);
+            _makeOwnerCommand = new AsyncRelayCommand(() => makeOwnerAsync(this), () => CanMakeOwner);
         }
 
         private void Refresh()
         {
-            OnPropertyChanged(nameof(StatusText));
-            OnPropertyChanged(nameof(HasPendingChange));
+            OnPropertyChanged(nameof(IsShowingSpinner));
             OnPropertyChanged(nameof(CanRemove));
-            OnPropertyChanged(nameof(CanUndo));
             OnPropertyChanged(nameof(CanMakeOwner));
             _removeCommand.RaiseCanExecuteChanged();
-            _undoCommand.RaiseCanExecuteChanged();
             _makeOwnerCommand.RaiseCanExecuteChanged();
         }
     }

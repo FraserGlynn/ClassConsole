@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:ClassConsole.Controls"
+             xmlns:models="using:ClassConsole.Models"
+             xmlns:people="using:ClassConsole.Views.People"
+             xmlns:vm="using:ClassConsole.ViewModels.Dialogs"
+             x:Class="ClassConsole.Views.Dialogs.AddClassroomMembersDialogView"
+             x:DataType="vm:AddClassroomMembersDialogViewModel">
+
+    <controls:Dialog Title="{Binding Title}"
+                     CancelText="{Binding CancelButtonText}"
+                     CancelCommand="{Binding CancelButtonCommand}"
+                     ConfirmText="{Binding ConfirmButtonText}"
+                     ConfirmCommand="{Binding ConfirmButtonCommand}">
+
+        <StackPanel Width="480">
+            <!-- Picking -->
+            <Panel IsVisible="{Binding IsPicking}">
+                <people:PeopleMultiPickerView DataContext="{Binding People}" />
+            </Panel>
+
+            <!-- Adding, the same as the bulk action dialogs -->
+            <StackPanel IsVisible="{Binding IsRunning}" Spacing="12">
+                <ProgressBar Minimum="0"
+                             Maximum="{Binding TotalCount}"
+                             Value="{Binding CompletedCount}" />
+                <TextBlock Classes="BodyMedium" Text="{Binding ProgressText}" />
+            </StackPanel>
+
+            <!-- Finished, only shown if someone couldn't be added or it was stopped -->
+            <StackPanel IsVisible="{Binding IsFinished}" Spacing="16">
+                <TextBlock Classes="BodyMedium"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource OnSurfaceBrush}"
+                           Text="{Binding ResultText}" />
+
+                <StackPanel IsVisible="{Binding HasFailures}" Spacing="8">
+                    <TextBlock Classes="TitleSmall"
+                               Foreground="{DynamicResource ErrorBrush}"
+                               Text="{Binding FailuresHeading}" />
+                    <Border BorderThickness="1"
+                            BorderBrush="{DynamicResource OutlineVariantBrush}"
+                            CornerRadius="{StaticResource CornerMedium}"
+                            MaxHeight="260"
+                            ClipToBounds="True">
+                        <ScrollViewer>
+                            <ItemsControl ItemsSource="{Binding Failures}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:PersonFailure">
+                                        <StackPanel Margin="16,10" Spacing="2">
+                                            <TextBlock Classes="BodyLarge"
+                                                       Foreground="{DynamicResource OnSurfaceBrush}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Text="{Binding PersonText}" />
+                                            <TextBlock Classes="BodySmall"
+                                                       TextWrapping="Wrap"
+                                                       Text="{Binding ErrorMessage}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+
+    </controls:Dialog>
+</UserControl>

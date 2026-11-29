@@ -9,7 +9,7 @@ using System.Windows.Input;
 namespace ClassConsole.ViewModels.Dialogs
 {
     /// <summary>
-    /// A bulk action that needs one person picking first, e.g. removing them or making them the owner.
+    /// A bulk action that needs one person picking first, e.g. making them the owner.
     /// </summary>
     public abstract class PersonActionDialogViewModel : ClassroomActionDialogViewModel
     {
@@ -36,10 +36,10 @@ namespace ClassConsole.ViewModels.Dialogs
 
         public ICommand ClearPersonCommand { get; }
 
-        protected PersonActionDialogViewModel(DialogNavigationStore dialogNavigationStore, IClassroomInteraction classroomInteraction, IReadOnlyList<ClassroomModel> classrooms, string pickerPlaceholder)
+        protected PersonActionDialogViewModel(DialogNavigationStore dialogNavigationStore, IDirectoryInteraction directoryInteraction, IReadOnlyList<ClassroomModel> classrooms, string pickerPlaceholder)
             : base(dialogNavigationStore, classrooms)
         {
-            Picker = new PeoplePickerViewModel(classroomInteraction, pickerPlaceholder, user => Person = user);
+            Picker = new PeoplePickerViewModel(directoryInteraction, pickerPlaceholder, user => Person = user);
             ClearPersonCommand = new RelayCommand(() => Person = null);
         }
 

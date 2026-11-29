@@ -1,0 +1,138 @@
+<!--
+    Picks several people, like Google Classroom's invite box: the people picked are chips in the field, with the
+    text box after them, and the list underneath always shows who can be picked. Keys are handled in the code-behind.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:ClassConsole.Controls"
+             xmlns:resources="using:ClassConsole.Resources"
+             xmlns:vm="using:ClassConsole.ViewModels.People"
+             x:Class="ClassConsole.Views.People.PeopleMultiPickerView"
+             x:DataType="vm:PeopleMultiPickerViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Border#Field">
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="8" />
+        </Style>
+        <!-- The thicker outline takes its extra pixel from the padding so nothing moves -->
+        <Style Selector="Border#Field:focus-within">
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="Padding" Value="7" />
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel Spacing="8">
+        <Border Name="Field"
+                MinHeight="56"
+                CornerRadius="{StaticResource CornerExtraSmall}"
+                Background="Transparent"
+                Cursor="Ibeam"
+                PointerPressed="Field_PointerPressed">
+            <ItemsControl ItemsSource="{Binding FieldItems}" VerticalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.DataTemplates>
+                    <DataTemplate DataType="vm:PersonChipViewModel">
+                        <Border Classes="InputChip"
+                                Classes.Highlighted="{Binding IsHighlighted}"
+                                Padding="4,0,4,0"
+                                Cursor="Arrow"
+                                ToolTip.Tip="{Binding Email}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <controls:Avatar NameText="{Binding Text}"
+                                                 ColourKey="{Binding Email}"
+                                                 Width="24" Height="24"
+                                                 FontSize="12" />
+                                <TextBlock Text="{Binding Text}" />
+                                <Button Theme="{StaticResource ChipRemoveButton}"
+                                        Focusable="False"
+                                        Command="{Binding RemoveCommand}"
+                                        ToolTip.Tip="{x:Static resources:Strings.People_Remove}">
+                                    <controls:MaterialIcon Data="{StaticResource CloseIcon}" Width="18" Height="18" />
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                    <!-- The picker itself stands for the text box, which always comes last -->
+                    <DataTemplate DataType="vm:PeopleMultiPickerViewModel">
+                        <TextBox Name="SearchBox"
+                                 Theme="{StaticResource BareTextBox}"
+                                 MinWidth="140"
+                                 Height="32"
+                                 Padding="4,0"
+                                 PlaceholderText="{Binding Placeholder}"
+                                 Text="{Binding SearchText}" />
+                    </DataTemplate>
+                </ItemsControl.DataTemplates>
+            </ItemsControl>
+        </Border>
+
+        <!-- The list's area stays the same height, so the dialog doesn't jump about while it loads -->
+        <Panel Height="280">
+            <!-- The selected row is the keyboard's highlight, so arrowing keeps it scrolled into view -->
+            <ListBox Name="OptionsList"
+                     ItemsSource="{Binding Options}"
+                     SelectedItem="{Binding HighlightedOption}"
+                     ItemContainerTheme="{StaticResource ListItem}"
+                     Background="Transparent"
+                     IsVisible="{Binding !Search.IsSearching}"
+                     Focusable="False"
+                     Tapped="OptionsList_Tapped">
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="vm:PersonOptionViewModel">
+                        <Grid ColumnDefinitions="Auto,*" Margin="16,8">
+                            <controls:Avatar NameText="{Binding Name}"
+                                             ColourKey="{Binding Email}"
+                                             IsChecked="{Binding IsSelected}"
+                                             VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                                <controls:HighlightedText Classes="BodyLarge"
+                                                          TextTrimming="CharacterEllipsis"
+                                                          FullText="{Binding Name}"
+                                                          Highlight="{Binding MatchText}" />
+                                <controls:HighlightedText Classes="BodyMedium"
+                                                          TextTrimming="CharacterEllipsis"
+                                                          Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                                          FullText="{Binding Email}"
+                                                          Highlight="{Binding MatchText}" />
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- While the next page loads, along the bottom so the list can still be used -->
+            <ProgressBar IsIndeterminate="True"
+                         VerticalAlignment="Bottom"
+                         IsVisible="{Binding Search.IsLoadingMore}" />
+
+            <!-- While a new search loads, along the top where the first results will appear -->
+            <ProgressBar IsIndeterminate="True"
+                         VerticalAlignment="Top"
+                         IsVisible="{Binding Search.IsSearching}" />
+
+            <TextBlock Classes="BodyMedium"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                       Text="{x:Static resources:Strings.PeoplePicker_NoResults}"
+                       IsVisible="{Binding HasNoOptions}" />
+
+            <TextBlock Classes="BodyMedium"
+                       Margin="16"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource ErrorBrush}"
+                       Text="{Binding Search.ErrorMessage}"
+                       IsVisible="{Binding Search.ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </Panel>
+    </StackPanel>
+</UserControl>

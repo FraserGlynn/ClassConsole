@@ -4,7 +4,7 @@ using System.Windows.Input;
 namespace ClassConsole.ViewModels.People
 {
     /// <summary>
-    /// Someone found by a search, shown in the people picker's menu.
+    /// Someone found by a search, shown in a people picker's list.
     /// </summary>
     public class PersonOptionViewModel : BaseViewModel
     {
@@ -13,12 +13,27 @@ namespace ClassConsole.ViewModels.People
         public string Name => string.IsNullOrEmpty(User.Name) ? User.Email : User.Name;
         public string Email => User.Email;
 
+        /// <summary>
+        /// What was searched for, so the matching part can be shown in bold.
+        /// </summary>
+        public string? MatchText { get; }
+
+        /// <summary>
+        /// Already picked, shown with a tick in the picker that takes more than one person.
+        /// </summary>
+        public bool IsSelected
+        {
+            get => Get<bool>();
+            set => Set(value);
+        }
+
         public ICommand PickCommand { get; }
 
-        public PersonOptionViewModel(DirectoryUserModel user, ICommand pickCommand)
+        public PersonOptionViewModel(DirectoryUserModel user, ICommand pickCommand, string? matchText = null)
         {
             User = user;
             PickCommand = pickCommand;
+            MatchText = matchText;
         }
     }
 }

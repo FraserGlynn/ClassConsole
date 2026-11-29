@@ -1,0 +1,39 @@
+<!-- The round avatar for people: their initial on a colour, or a tick on the primary colour when they're picked -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="using:ClassConsole.Controls">
+
+    <ControlTheme x:Key="{x:Type controls:Avatar}" TargetType="controls:Avatar">
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Name="PART_Circle"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="999">
+                        <TextBlock Text="{TemplateBinding Initial}"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
+                    <Border Name="PART_Check"
+                            Background="{DynamicResource PrimaryBrush}"
+                            CornerRadius="999"
+                            IsVisible="False">
+                        <controls:MaterialIcon Data="{StaticResource CheckIcon}"
+                                               Foreground="{DynamicResource OnPrimaryBrush}" />
+                    </Border>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^[IsChecked=True] /template/ Border#PART_Check">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+    </ControlTheme>
+
+</ResourceDictionary>

@@ -1,7 +1,6 @@
 using Google;
 using Google.Apis.Admin.Directory.directory_v1;
 using Google.Apis.Admin.Directory.directory_v1.Data;
-using System.Collections.Generic;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
@@ -36,17 +35,17 @@ namespace ClassConsole.Services.Google
             }
         }
 
-        public async Task<List<User>> SearchUsersAsync(string text, int maxResults, CancellationToken cancellationToken)
+        public async Task<Users> ListUsersAsync(string? searchText, int maxResults, string? pageToken, CancellationToken cancellationToken)
         {
             UsersResource.ListRequest request = _googleServiceProvider.GetDirectoryService().Users.List();
             request.Customer = MyCustomer;
-            request.Query = BuildQuery(text);
+            request.Query = string.IsNullOrWhiteSpace(searchText) ? null : BuildQuery(searchText);
             request.MaxResults = maxResults;
+            request.PageToken = pageToken;
             request.OrderBy = UsersResource.ListRequest.OrderByEnum.Email;
-            request.Fields = "users(id,primaryEmail,name/fullName)";
+            request.Fields = "users(id,primaryEmail,name/fullName),nextPageToken";
 
-            Users response = await request.ExecuteAsync(cancellationToken);
-            return response.UsersValue != null ? new List<User>(response.UsersValue) : new List<User>();
+            return await request.ExecuteAsync(cancellationToken);
         }
 
         // A single word with no field name is matched against the start of the first name, last name and email.

@@ -1,8 +1,10 @@
+using ClassConsole.Commands;
 using ClassConsole.Models;
 using ClassConsole.Resources;
 using ClassConsole.Services;
 using ClassConsole.Services.Google;
 using ClassConsole.Stores;
+using ClassConsole.ViewModels.Dialogs;
 using Serilog;
 using System;
 using System.Collections.Generic;
@@ -10,30 +12,34 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Input;
 
 namespace ClassConsole.ViewModels.People
 {
     /// <summary>
-    /// The teachers and students in the side sheet. Adding, removing and changing the owner are only marked
-    /// until the sheet is saved, then they're sent to Google. Only what Google confirms is shown as done,
-    /// anything it refuses stays marked with the reason. (The old app's ClassroomMembershipManager.)
+    /// The teachers and students in the side sheet, laid out like Google Classroom's People page.
+    /// Changes go to Google straight away: people are added through a dialog, and removing someone or making them
+    /// the owner asks first. Anything Google refuses is shown against the person.
     /// </summary>
     public class ClassroomPeopleViewModel : BaseViewModel
     {
         private static readonly ILogger _logger = Log.ForContext<ClassroomPeopleViewModel>();
 
         // Enough to be quick without hitting Google's limits
-        private const int MaxConcurrentChanges = 5;
+        private const int MaxConcurrentRemovals = 5;
 
         private readonly ClassroomModel _classroom;
         private readonly ClassroomsStore _classroomsStore;
         private readonly IClassroomInteraction _classroomInteraction;
+        private readonly DialogNavigationStore _dialogNavigationStore;
+        private readonly DialogFactory _dialogFactory;
+        private readonly CancellationToken _cancellationToken;
+        private readonly RelayCommand _addTeachersCommand;
+        private readonly RelayCommand _addStudentsCommand;
+        private readonly AsyncRelayCommand _removeSelectedStudentsCommand;
 
         public ObservableCollection<ClassroomMemberViewModel> Teachers { get; } = new();
         public ObservableCollection<ClassroomMemberViewModel> Students { get; } = new();
-
-        public PeoplePickerViewModel TeacherPicker { get; }
-        public PeoplePickerViewModel StudentPicker { get; }
 
         public bool IsLoading
         {
@@ -54,71 +60,128 @@ namespace ClassConsole.ViewModels.People
             {
                 if (Set(value))
                 {
-                    OnPropertyChanged(nameof(TabText));
+                    RefreshCounts();
                 }
             }
         }
 
-        public string TeachersHeading => string.Format(Strings.People_TeachersHeading, Teachers.Count(member => member.IsPendingAdd == false));
-        public string StudentsHeading => string.Format(Strings.People_StudentsHeading, Students.Count(member => member.IsPendingAdd == false));
+        /// <summary>
+        /// e.g. "3 teachers", next to the Add button like Classroom.
+        /// </summary>
+        public string TeachersCountText => Teachers.Count == 1 ? Strings.People_OneTeacher : string.Format(Strings.People_TeachersCount, Teachers.Count);
+        public string StudentsCountText => Students.Count == 1 ? Strings.People_OneStudent : string.Format(Strings.People_StudentsCount, Students.Count);
 
         /// <summary>
         /// e.g. "People (34)", once they've loaded.
         /// </summary>
-        public string TabText
-        {
-            get
-            {
-                if (HasLoaded == false)
-                {
-                    return Strings.People_Heading;
-                }
+        public string TabText => HasLoaded ? string.Format(Strings.People_TabWithCount, Teachers.Count + Students.Count) : Strings.People_Heading;
 
-                return string.Format(Strings.People_TabWithCount, AllMembers().Count(member => member.IsPendingAdd == false));
+        public ICommand AddTeachersCommand => _addTeachersCommand;
+        public ICommand AddStudentsCommand => _addStudentsCommand;
+        public ICommand RemoveSelectedStudentsCommand => _removeSelectedStudentsCommand;
+
+        public int SelectedStudentCount => Students.Count(student => student.IsSelected);
+
+        public bool HasSelectedStudents => SelectedStudentCount > 0;
+
+        public string SelectedStudentsText => string.Format(Strings.People_SelectedCount, SelectedStudentCount);
+
+        public bool HasStudents => Students.Count > 0;
+
+        public bool IsRemovingStudents
+        {
+            get => Get<bool>();
+            private set
+            {
+                if (Set(value))
+                {
+                    OnPropertyChanged(nameof(IsShowingSelectedCount));
+                }
             }
         }
 
-        public bool HasChanges => AllMembers().Any(member => member.HasPendingChange);
+        public int RemovalTotal
+        {
+            get => Get<int>();
+            private set => Set(value);
+        }
 
-        public int RemovalCount => AllMembers().Count(member => member.IsPendingRemoval);
+        public int RemovalCompleted
+        {
+            get => Get<int>();
+            private set
+            {
+                if (Set(value))
+                {
+                    OnPropertyChanged(nameof(RemovalProgressText));
+                }
+            }
+        }
 
         /// <summary>
-        /// Raised whenever a change is marked or undone, so the sheet's Save button can follow it.
+        /// e.g. "2 of 5 removed", in place of how many are ticked while they're being removed.
         /// </summary>
-        public event EventHandler? ChangesChanged;
+        public string RemovalProgressText => string.Format(Strings.People_RemovingProgress, RemovalCompleted, RemovalTotal);
 
-        public ClassroomPeopleViewModel(ClassroomModel classroom, ClassroomsStore classroomsStore, IClassroomInteraction classroomInteraction)
+        public bool IsShowingSelectedCount => HasSelectedStudents && IsRemovingStudents == false;
+
+        /// <summary>
+        /// The tick above the students: on when they're all ticked, off when none are, and in between otherwise.
+        /// Ticking it ticks everyone, unticking it clears them.
+        /// </summary>
+        public bool? AreAllStudentsSelected
+        {
+            get
+            {
+                if (SelectedStudentCount == 0)
+                {
+                    return false;
+                }
+
+                return SelectedStudentCount == Students.Count ? true : null;
+            }
+            set
+            {
+                bool isSelecting = value == true;
+                foreach (ClassroomMemberViewModel student in Students)
+                {
+                    student.IsSelected = isSelecting;
+                }
+            }
+        }
+
+        /// <param name="cancellationToken">Cancelled when the side sheet closes.</param>
+        public ClassroomPeopleViewModel(ClassroomModel classroom, ClassroomsStore classroomsStore, IClassroomInteraction classroomInteraction, DialogNavigationStore dialogNavigationStore, DialogFactory dialogFactory, CancellationToken cancellationToken)
         {
             _classroom = classroom;
             _classroomsStore = classroomsStore;
             _classroomInteraction = classroomInteraction;
+            _dialogNavigationStore = dialogNavigationStore;
+            _dialogFactory = dialogFactory;
+            _cancellationToken = cancellationToken;
 
-            TeacherPicker = new PeoplePickerViewModel(classroomInteraction, Strings.People_AddTeacher, user => Add(user, ClassroomRole.Teacher));
-            StudentPicker = new PeoplePickerViewModel(classroomInteraction, Strings.People_AddStudent, user => Add(user, ClassroomRole.Student));
+            _addTeachersCommand = new RelayCommand(() => OpenAddDialog(ClassroomRole.Teacher), () => HasLoaded);
+            _addStudentsCommand = new RelayCommand(() => OpenAddDialog(ClassroomRole.Student), () => HasLoaded);
+            _removeSelectedStudentsCommand = new AsyncRelayCommand(RemoveSelectedStudentsAsync, () => HasSelectedStudents);
         }
 
-        public override void Dispose()
-        {
-            TeacherPicker.Dispose();
-            StudentPicker.Dispose();
-            base.Dispose();
-        }
-
-        public async Task LoadAsync(CancellationToken cancellationToken)
+        public async Task LoadAsync()
         {
             IsLoading = true;
             LoadErrorMessage = null;
 
             try
             {
-                Task<List<ClassroomMemberModel>> teachersTask = _classroomInteraction.ListMembersAsync(_classroom.Id, ClassroomRole.Teacher, cancellationToken);
-                Task<List<ClassroomMemberModel>> studentsTask = _classroomInteraction.ListMembersAsync(_classroom.Id, ClassroomRole.Student, cancellationToken);
+                Task<List<ClassroomMemberModel>> teachersTask = _classroomInteraction.ListMembersAsync(_classroom.Id, ClassroomRole.Teacher, _cancellationToken);
+                Task<List<ClassroomMemberModel>> studentsTask = _classroomInteraction.ListMembersAsync(_classroom.Id, ClassroomRole.Student, _cancellationToken);
 
                 await Task.WhenAll(teachersTask, studentsTask);
 
                 Fill(Teachers, teachersTask.Result);
                 Fill(Students, studentsTask.Result);
                 HasLoaded = true;
+                _addTeachersCommand.RaiseCanExecuteChanged();
+                _addStudentsCommand.RaiseCanExecuteChanged();
 
                 // Now the counts are known exactly, the list can show them too
                 _classroomsStore.SetMemberCounts(_classroom, Teachers.Count, Students.Count);
@@ -132,206 +195,173 @@ namespace ClassConsole.ViewModels.People
             {
                 IsLoading = false;
             }
-
-            RaiseChangesChanged();
         }
 
         /// <summary>
-        /// Adds go first, then the new owner, then removals, so someone can be added, made owner and the old owner
-        /// removed in one save. Failures don't stop the rest, they're shown against the person.
-        /// </summary>
-        public async Task SaveAsync(CancellationToken cancellationToken)
-        {
-            List<ClassroomMemberViewModel> toAdd = AllMembers().Where(member => member.IsPendingAdd).ToList();
-            ClassroomMemberViewModel? newOwner = Teachers.FirstOrDefault(member => member.IsPendingOwner);
-            List<ClassroomMemberViewModel> toRemove = AllMembers().Where(member => member.IsPendingRemoval).ToList();
-
-            using (SemaphoreService semaphore = new(MaxConcurrentChanges))
-            {
-                await semaphore.RunAsync(toAdd, member => AddToGoogleAsync(member, cancellationToken), cancellationToken);
-
-                if (newOwner != null)
-                {
-                    await TransferOwnershipAsync(newOwner, cancellationToken);
-                }
-
-                await semaphore.RunAsync(toRemove, member => RemoveFromGoogleAsync(member, cancellationToken), cancellationToken);
-            }
-
-            RefreshOwner();
-            RaiseChangesChanged();
-        }
-
-        /// <summary>
-        /// Undoes every change that hasn't been saved.
-        /// </summary>
-        public void Discard()
-        {
-            foreach (ClassroomMemberViewModel member in AllMembers().ToList())
-            {
-                if (member.IsPendingAdd)
-                {
-                    RemoveFromList(member);
-                    continue;
-                }
-
-                member.IsPendingRemoval = false;
-                member.IsPendingOwner = false;
-                member.ErrorMessage = null;
-            }
-
-            TeacherPicker.ErrorMessage = null;
-            StudentPicker.ErrorMessage = null;
-            RefreshOwner();
-            RaiseChangesChanged();
-        }
-
-        /// <summary>
-        /// For when the owner was changed somewhere else, e.g. a bulk transfer.
+        /// For when the owner was changed, here or somewhere else such as a bulk transfer.
         /// </summary>
         public void RefreshOwner()
         {
-            bool hasNewOwner = Teachers.Any(member => member.IsPendingOwner);
-
             foreach (ClassroomMemberViewModel teacher in Teachers)
             {
-                teacher.IsOwner = teacher.Member.UserId == _classroom.OwnerId && teacher.IsPendingAdd == false;
-                teacher.CanRemoveOwner = hasNewOwner;
-
-                // The owner can't be removed unless someone else takes over
-                if (teacher.IsOwner && teacher.IsPendingRemoval && hasNewOwner == false)
-                {
-                    teacher.IsPendingRemoval = false;
-                }
+                teacher.IsOwner = teacher.Member.UserId == _classroom.OwnerId;
             }
         }
 
-        private void Add(DirectoryUserModel user, ClassroomRole role)
+        private void OpenAddDialog(ClassroomRole role)
         {
-            PeoplePickerViewModel picker = role == ClassroomRole.Teacher ? TeacherPicker : StudentPicker;
-            ClassroomMemberViewModel? existing = AllMembers().FirstOrDefault(member => IsSamePerson(member, user));
-
-            if (existing != null)
-            {
-                if (existing.Member.Role != role)
-                {
-                    string message = role == ClassroomRole.Teacher ? Strings.MemberError_AlreadyStudent : Strings.MemberError_AlreadyTeacher;
-                    picker.ErrorMessage = string.Format(message, user.Email);
-                    return;
-                }
-
-                // Adding someone marked for removal just keeps them
-                existing.IsPendingRemoval = false;
-                existing.ErrorMessage = null;
-                RaiseChangesChanged();
-                return;
-            }
-
-            ClassroomMemberModel member = new()
-            {
-                UserId = user.Id,
-                Email = user.Email,
-                Name = user.Name,
-                Role = role
-            };
-
-            ClassroomMemberViewModel memberViewModel = CreateMemberViewModel(member);
-            memberViewModel.IsPendingAdd = true;
-            ListFor(role).Add(memberViewModel);
-
-            RaiseChangesChanged();
+            List<ClassroomMemberModel> currentMembers = Teachers.Concat(Students).Select(member => member.Member).ToList();
+            AddClassroomMembersDialogViewModel dialog = _dialogFactory.CreateAddMembersDialog(_classroom, role, currentMembers, MemberAdded);
+            _dialogNavigationStore.Open(dialog);
         }
 
-        private void Remove(ClassroomMemberViewModel member)
+        private void MemberAdded(ClassroomMemberModel member)
         {
-            member.ErrorMessage = null;
+            ObservableCollection<ClassroomMemberViewModel> list = ListFor(member.Role);
 
-            if (member.IsPendingAdd)
-            {
-                RemoveFromList(member);
-            }
-            else
-            {
-                member.IsPendingOwner = false;
-                member.IsPendingRemoval = true;
-            }
-
-            RefreshOwner();
-            RaiseChangesChanged();
-        }
-
-        private void Undo(ClassroomMemberViewModel member)
-        {
-            member.ErrorMessage = null;
-            member.IsPendingRemoval = false;
-            member.IsPendingOwner = false;
-
-            RefreshOwner();
-            RaiseChangesChanged();
-        }
-
-        private void MakeOwner(ClassroomMemberViewModel member)
-        {
-            foreach (ClassroomMemberViewModel teacher in Teachers)
-            {
-                teacher.IsPendingOwner = false;
-            }
-
-            member.ErrorMessage = null;
-            member.IsPendingOwner = true;
-
-            RefreshOwner();
-            RaiseChangesChanged();
-        }
-
-        private async Task AddToGoogleAsync(ClassroomMemberViewModel member, CancellationToken cancellationToken)
-        {
-            try
-            {
-                member.Member = await _classroomsStore.AddMemberAsync(_classroom, member.Member.Email, member.Member.Role, cancellationToken);
-                member.IsPendingAdd = false;
-                member.ErrorMessage = null;
-            }
-            catch (ClassConsoleException ex)
-            {
-                _logger.Warning(ex, "Couldn't add {Email} to classroom {ClassroomId}", member.Member.Email, _classroom.Id);
-                member.ErrorMessage = ex.Message;
-            }
-        }
-
-        private async Task TransferOwnershipAsync(ClassroomMemberViewModel newOwner, CancellationToken cancellationToken)
-        {
-            // If adding them failed, Google would refuse this too
-            if (newOwner.IsPendingAdd)
+            // Google says someone already there was added, so they'd otherwise show twice
+            if (list.Any(existing => existing.Member.UserId == member.UserId))
             {
                 return;
             }
 
+            list.Add(CreateMemberViewModel(member));
+            RefreshCounts();
+        }
+
+        private async Task RemoveAsync(ClassroomMemberViewModel member)
+        {
+            string title = string.Format(Strings.People_ConfirmRemoveTitle, member.Name);
+            string message = string.Format(Strings.People_ConfirmRemoveMessage, member.Name);
+            if (await ConfirmAsync(title, message, Strings.People_Remove) == false)
+            {
+                return;
+            }
+
+            member.IsBusy = true;
+            member.ErrorMessage = null;
+
             try
             {
-                newOwner.Member = await _classroomsStore.TransferOwnershipAsync(_classroom, newOwner.Member.Email, cancellationToken);
-                newOwner.IsPendingOwner = false;
-                newOwner.ErrorMessage = null;
+                await _classroomsStore.RemoveMemberAsync(_classroom, member.Member, _cancellationToken);
+                ListFor(member.Member.Role).Remove(member);
+                RefreshCounts();
+            }
+            catch (OperationCanceledException)
+            {
+                // The side sheet was closed
             }
             catch (ClassConsoleException ex)
             {
-                _logger.Warning(ex, "Couldn't make {Email} the owner of classroom {ClassroomId}", newOwner.Member.Email, _classroom.Id);
-                newOwner.ErrorMessage = ex.Message;
+                _logger.Warning(ex, "Couldn't remove {Email} from classroom {ClassroomId}", member.Email, _classroom.Id);
+                member.ErrorMessage = ex.Message;
+            }
+            finally
+            {
+                member.IsBusy = false;
             }
         }
 
-        private async Task RemoveFromGoogleAsync(ClassroomMemberViewModel member, CancellationToken cancellationToken)
+        private async Task RemoveSelectedStudentsAsync()
         {
+            List<ClassroomMemberViewModel> students = Students.Where(student => student.IsSelected).ToList();
+
+            string title = students.Count == 1
+                ? string.Format(Strings.People_ConfirmRemoveTitle, students[0].Name)
+                : string.Format(Strings.People_ConfirmRemoveStudentsTitle, students.Count);
+            if (await ConfirmAsync(title, Strings.People_ConfirmRemoveStudentsMessage, Strings.People_Remove) == false)
+            {
+                return;
+            }
+
+            RemovalTotal = students.Count;
+            RemovalCompleted = 0;
+            IsRemovingStudents = true;
+
             try
             {
-                await _classroomsStore.RemoveMemberAsync(_classroom, member.Member, cancellationToken);
-                RemoveFromList(member);
+                using (SemaphoreService semaphore = new(MaxConcurrentRemovals))
+                {
+                    await semaphore.RunAsync(students, RemoveSelectedStudentAsync, _cancellationToken);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // The side sheet was closed. Whoever was removed already stays removed.
+            }
+            finally
+            {
+                IsRemovingStudents = false;
+            }
+        }
+
+        // Anyone Google refuses stays ticked, with the reason, so they can be tried again
+        private async Task RemoveSelectedStudentAsync(ClassroomMemberViewModel student)
+        {
+            student.IsInBulkRemoval = true;
+            student.IsBusy = true;
+            student.ErrorMessage = null;
+
+            try
+            {
+                await _classroomsStore.RemoveMemberAsync(_classroom, student.Member, _cancellationToken);
+                student.IsSelected = false;
+                Students.Remove(student);
+                RefreshCounts();
             }
             catch (ClassConsoleException ex)
             {
-                _logger.Warning(ex, "Couldn't remove {Email} from classroom {ClassroomId}", member.Member.Email, _classroom.Id);
+                _logger.Warning(ex, "Couldn't remove {Email} from classroom {ClassroomId}", student.Email, _classroom.Id);
+                student.ErrorMessage = ex.Message;
+            }
+            finally
+            {
+                student.IsBusy = false;
+                student.IsInBulkRemoval = false;
+                RemovalCompleted++;
+            }
+        }
+
+        private async Task MakeOwnerAsync(ClassroomMemberViewModel member)
+        {
+            ClassroomMemberViewModel? currentOwner = Teachers.FirstOrDefault(teacher => teacher.IsOwner);
+            string currentOwnerName = currentOwner?.Name ?? Strings.People_CurrentOwner;
+
+            string title = string.Format(Strings.People_ConfirmOwnerTitle, member.Name);
+            string message = string.Format(Strings.People_ConfirmOwnerMessage, member.Name, currentOwnerName);
+            if (await ConfirmAsync(title, message, Strings.People_MakeOwner) == false)
+            {
+                return;
+            }
+
+            member.IsBusy = true;
+            member.ErrorMessage = null;
+
+            try
+            {
+                await _classroomsStore.TransferOwnershipAsync(_classroom, member.Email, _cancellationToken);
+                RefreshOwner();
+            }
+            catch (OperationCanceledException)
+            {
+                // The side sheet was closed
+            }
+            catch (ClassConsoleException ex)
+            {
+                _logger.Warning(ex, "Couldn't make {Email} the owner of classroom {ClassroomId}", member.Email, _classroom.Id);
                 member.ErrorMessage = ex.Message;
             }
+            finally
+            {
+                member.IsBusy = false;
+            }
+        }
+
+        private async Task<bool> ConfirmAsync(string title, string message, string confirmText)
+        {
+            ConfirmDialogViewModel dialog = _dialogFactory.CreateConfirmDialog(title, message, confirmText);
+            _dialogNavigationStore.Open(dialog);
+            return await dialog.Result;
         }
 
         private void Fill(ObservableCollection<ClassroomMemberViewModel> list, List<ClassroomMemberModel> members)
@@ -353,31 +383,30 @@ namespace ClassConsole.ViewModels.People
 
         private ClassroomMemberViewModel CreateMemberViewModel(ClassroomMemberModel member)
         {
-            return new ClassroomMemberViewModel(member, Remove, Undo, MakeOwner);
-        }
-
-        private void RemoveFromList(ClassroomMemberViewModel member)
-        {
-            ListFor(member.Member.Role).Remove(member);
+            ClassroomMemberViewModel memberViewModel = new(member, RemoveAsync, MakeOwnerAsync, SelectionChanged);
+            memberViewModel.IsOwner = member.UserId == _classroom.OwnerId;
+            return memberViewModel;
         }
 
         private ObservableCollection<ClassroomMemberViewModel> ListFor(ClassroomRole role) => role == ClassroomRole.Teacher ? Teachers : Students;
 
-        private IEnumerable<ClassroomMemberViewModel> AllMembers() => Teachers.Concat(Students);
-
-        private static bool IsSamePerson(ClassroomMemberViewModel member, DirectoryUserModel user)
+        private void RefreshCounts()
         {
-            return member.Member.UserId == user.Id || string.Equals(member.Member.Email, user.Email, StringComparison.OrdinalIgnoreCase);
+            OnPropertyChanged(nameof(TeachersCountText));
+            OnPropertyChanged(nameof(StudentsCountText));
+            OnPropertyChanged(nameof(TabText));
+            OnPropertyChanged(nameof(HasStudents));
+            SelectionChanged();
         }
 
-        private void RaiseChangesChanged()
+        private void SelectionChanged()
         {
-            OnPropertyChanged(nameof(HasChanges));
-            OnPropertyChanged(nameof(RemovalCount));
-            OnPropertyChanged(nameof(TeachersHeading));
-            OnPropertyChanged(nameof(StudentsHeading));
-            OnPropertyChanged(nameof(TabText));
-            ChangesChanged?.Invoke(this, EventArgs.Empty);
+            OnPropertyChanged(nameof(SelectedStudentCount));
+            OnPropertyChanged(nameof(HasSelectedStudents));
+            OnPropertyChanged(nameof(SelectedStudentsText));
+            OnPropertyChanged(nameof(IsShowingSelectedCount));
+            OnPropertyChanged(nameof(AreAllStudentsSelected));
+            _removeSelectedStudentsCommand.RaiseCanExecuteChanged();
         }
     }
 }

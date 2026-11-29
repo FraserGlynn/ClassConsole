@@ -15,6 +15,15 @@ namespace ClassConsole.ViewModels.People
         public string Text => string.IsNullOrEmpty(User.Name) ? User.Email : User.Name;
         public string Email => User.Email;
 
+        /// <summary>
+        /// Picked out with Backspace, ready to be removed by pressing it again.
+        /// </summary>
+        public bool IsHighlighted
+        {
+            get => Get<bool>();
+            set => Set(value);
+        }
+
         public ICommand RemoveCommand { get; }
 
         public PersonChipViewModel(DirectoryUserModel user, Action<PersonChipViewModel> remove)

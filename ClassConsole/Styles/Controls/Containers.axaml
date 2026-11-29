@@ -11,7 +11,13 @@
         <Setter Property="BorderBrush" Value="{DynamicResource OutlineVariantBrush}" />
         <Setter Property="Padding" Value="12,0,4,0" />
     </Style>
-    <Style Selector="Border.InputChip TextBlock">
+    <!-- Picked out ready to remove, e.g. with Backspace in the people picker -->
+    <Style Selector="Border.InputChip.Highlighted">
+        <Setter Property="Background" Value="{DynamicResource SecondaryContainerBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SecondaryContainerBrush}" />
+    </Style>
+    <!-- Only the chip's own label, not text inside things on the chip such as an avatar's letter -->
+    <Style Selector="Border.InputChip > StackPanel > TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource OnSurfaceVariantBrush}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="Medium" />
@@ -125,16 +131,18 @@
         </Style.Animations>
     </Style>
 
-    <!-- A teacher or student in the side sheet. Someone marked for removal is struck through, and a change waiting for Save is in the primary colour. -->
-    <Style Selector="TextBlock.MemberName.Removed">
-        <Setter Property="TextDecorations" Value="Strikethrough" />
-        <Setter Property="Foreground" Value="{DynamicResource OnSurfaceVariantBrush}" />
+    <!--
+        A teacher or student in the side sheet, in rows divided by lines like Classroom's People page.
+        A row waiting on Google is greyed out, with a spinner in place of its buttons.
+    -->
+    <Style Selector="Border.MemberRow">
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlineVariantBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="MinHeight" Value="56" />
+        <Setter Property="Padding" Value="0,4" />
     </Style>
-    <Style Selector="TextBlock.MemberStatus">
-        <Setter Property="Foreground" Value="{DynamicResource OnSurfaceVariantBrush}" />
-    </Style>
-    <Style Selector="TextBlock.MemberStatus.Pending">
-        <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+    <Style Selector="Border.MemberRow.Busy CheckBox, Border.MemberRow.Busy controls|Avatar, Border.MemberRow.Busy TextBlock">
+        <Setter Property="Opacity" Value="{StaticResource DisabledContentOpacity}" />
     </Style>
 
 </Styles>

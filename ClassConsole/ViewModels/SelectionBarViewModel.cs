@@ -28,7 +28,7 @@ namespace ClassConsole.ViewModels
         private readonly RelayCommand _activateCommand;
         private readonly RelayCommand _deleteCommand;
         private readonly RelayCommand _addPeopleCommand;
-        private readonly RelayCommand _removePersonCommand;
+        private readonly RelayCommand _removePeopleCommand;
         private readonly RelayCommand _transferOwnershipCommand;
 
         private List<ClassroomModel> _selectedClassrooms = new();
@@ -42,7 +42,7 @@ namespace ClassConsole.ViewModels
         public ICommand ActivateCommand => _activateCommand;
         public ICommand DeleteCommand => _deleteCommand;
         public ICommand AddPeopleCommand => _addPeopleCommand;
-        public ICommand RemovePersonCommand => _removePersonCommand;
+        public ICommand RemovePeopleCommand => _removePeopleCommand;
         public ICommand TransferOwnershipCommand => _transferOwnershipCommand;
         public ICommand ClearSelectionCommand { get; }
 
@@ -59,7 +59,7 @@ namespace ClassConsole.ViewModels
             _activateCommand = new RelayCommand(Activate, () => GetToActivate().Count > 0);
             _deleteCommand = new RelayCommand(Delete, () => HasSelection);
             _addPeopleCommand = new RelayCommand(AddPeople, () => HasSelection);
-            _removePersonCommand = new RelayCommand(RemovePerson, () => HasSelection);
+            _removePeopleCommand = new RelayCommand(RemovePeople, () => HasSelection);
             _transferOwnershipCommand = new RelayCommand(TransferOwnership, () => HasSelection);
             ClearSelectionCommand = new RelayCommand(_selectedClassroomsStore.Clear);
 
@@ -90,7 +90,7 @@ namespace ClassConsole.ViewModels
 
         private void AddPeople() => _dialogNavigationStore.Open(_dialogFactory.CreateAddPeopleDialog(_selectedClassrooms));
 
-        private void RemovePerson() => _dialogNavigationStore.Open(_dialogFactory.CreateRemovePersonDialog(_selectedClassrooms));
+        private void RemovePeople() => _dialogNavigationStore.Open(_dialogFactory.CreateRemovePeopleDialog(_selectedClassrooms));
 
         private void TransferOwnership() => _dialogNavigationStore.Open(_dialogFactory.CreateTransferOwnershipDialog(_selectedClassrooms));
 
@@ -112,7 +112,7 @@ namespace ClassConsole.ViewModels
             _activateCommand.RaiseCanExecuteChanged();
             _deleteCommand.RaiseCanExecuteChanged();
             _addPeopleCommand.RaiseCanExecuteChanged();
-            _removePersonCommand.RaiseCanExecuteChanged();
+            _removePeopleCommand.RaiseCanExecuteChanged();
             _transferOwnershipCommand.RaiseCanExecuteChanged();
         }
     }

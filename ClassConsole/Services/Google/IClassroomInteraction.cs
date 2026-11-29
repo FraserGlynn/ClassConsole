@@ -51,10 +51,5 @@ namespace ClassConsole.Services.Google
         /// Returns the classroom as Google has it after the change.
         /// </summary>
         Task<ClassroomModel> SetOwnerAsync(string classroomId, ClassroomMemberModel newOwner, CancellationToken cancellationToken);
-
-        /// <summary>
-        /// People in the organisation whose name or email starts with the text.
-        /// </summary>
-        Task<List<DirectoryUserModel>> SearchUsersAsync(string text, CancellationToken cancellationToken);
     }
 }

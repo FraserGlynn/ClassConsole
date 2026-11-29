@@ -252,6 +252,26 @@
                 <StackPanel Spacing="16">
                     <TextBlock Classes="TitleMedium SectionTitle" Text="People" />
                     <WrapPanel ItemSpacing="12" LineSpacing="12">
+                        <controls:Avatar NameText="Amelia Ahmed" ColourKey="amelia.ahmed@example.school" />
+                        <controls:Avatar NameText="Ben Baker" ColourKey="ben.baker@example.school" />
+                        <controls:Avatar NameText="Chloe Clarke" ColourKey="chloe.clarke@example.school" IsChecked="True" />
+                        <Border Classes="InputChip" Padding="4,0,4,0" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <controls:Avatar NameText="Ben Baker" ColourKey="ben.baker@example.school" Width="24" Height="24" FontSize="12" />
+                                <TextBlock Text="Ben Baker" />
+                                <Button Theme="{StaticResource ChipRemoveButton}"><controls:MaterialIcon Data="{StaticResource CloseIcon}" Width="18" Height="18" /></Button>
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="InputChip Highlighted" Padding="4,0,4,0" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <controls:Avatar NameText="Grace Ahmed" ColourKey="grace.ahmed@example.school" Width="24" Height="24" FontSize="12" />
+                                <TextBlock Text="Grace Ahmed (Backspace)" />
+                                <Button Theme="{StaticResource ChipRemoveButton}"><controls:MaterialIcon Data="{StaticResource CloseIcon}" Width="18" Height="18" /></Button>
+                            </StackPanel>
+                        </Border>
+                        <controls:HighlightedText Classes="BodyLarge" VerticalAlignment="Center" FullText="parent.test@example.school" Highlight="test" />
+                    </WrapPanel>
+                    <WrapPanel ItemSpacing="12" LineSpacing="12">
                         <TextBox Theme="{StaticResource OutlinedTextField}" Classes="LeadingIcon" Width="360" PlaceholderText="Add a teacher">
                             <TextBox.InnerLeftContent>
                                 <controls:MaterialIcon Data="{StaticResource PersonSearchIcon}" Margin="12,0,0,0" />
@@ -282,31 +302,36 @@
                             </Grid>
                         </StackPanel>
                     </Border>
-                    <StackPanel Width="400" HorizontalAlignment="Left" Spacing="4">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Classes="BodyLarge MemberName" Text="J Smith" />
-                                <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariantBrush}" Text="j.smith@example.school" />
-                            </StackPanel>
-                            <TextBlock Grid.Column="1" Classes="LabelMedium MemberStatus" VerticalAlignment="Center" Margin="8,0" Text="Owner" />
+                    <StackPanel Width="400" HorizontalAlignment="Left">
+                        <Grid ColumnDefinitions="*,Auto,Auto" MinHeight="56">
+                            <TextBlock Classes="TitleLarge" VerticalAlignment="Center" Text="Teachers" />
+                            <TextBlock Grid.Column="1" Classes="BodyMedium" VerticalAlignment="Center" Margin="8,0" Text="2 teachers" />
+                            <Button Grid.Column="2" Theme="{StaticResource IconButton}"><controls:MaterialIcon Data="{StaticResource PersonAddIcon}" /></Button>
                         </Grid>
-                        <Grid ColumnDefinitions="*,Auto,Auto">
+                        <Border Height="1" Background="{DynamicResource OutlineVariantBrush}" />
+                        <Border Classes="MemberRow">
+                            <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+                                <controls:Avatar NameText="J Smith" ColourKey="j.smith@example.school" Width="32" Height="32" FontSize="14" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Classes="BodyLarge" Margin="16,0,8,0" VerticalAlignment="Center" Text="J Smith" />
+                                <TextBlock Grid.Column="2" Classes="LabelMedium" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource OnSurfaceVariantBrush}" Text="Owner" />
+                            </Grid>
+                        </Border>
+                        <Border Classes="MemberRow Busy">
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Classes="BodyLarge MemberName" Text="A Lee" />
-                                <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariantBrush}" Text="a.lee@example.school" />
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <controls:Avatar NameText="A Lee" ColourKey="a.lee@example.school" Width="32" Height="32" FontSize="14" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Classes="BodyLarge" Margin="16,0,8,0" VerticalAlignment="Center" Text="A Lee (waiting on Google)" />
+                                    <Panel Grid.Column="2" Width="40" Height="40">
+                                        <Arc Classes="Spinner" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Arc.RenderTransform>
+                                                <RotateTransform />
+                                            </Arc.RenderTransform>
+                                        </Arc>
+                                    </Panel>
+                                </Grid>
+                                <TextBlock Classes="BodySmall" Margin="48,4,0,0" Foreground="{DynamicResource ErrorBrush}" Text="Couldn't find a.lee@example.school." />
                             </StackPanel>
-                            <TextBlock Grid.Column="1" Classes="LabelMedium MemberStatus Pending" VerticalAlignment="Center" Margin="8,0" Text="Will be added" />
-                            <Button Grid.Column="2" Theme="{StaticResource IconButton}"><controls:MaterialIcon Data="{StaticResource PersonRemoveIcon}" /></Button>
-                        </Grid>
-                        <Grid ColumnDefinitions="*,Auto,Auto">
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Classes="BodyLarge MemberName Removed" Text="R Patel" />
-                                <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariantBrush}" Text="r.patel@example.school" />
-                            </StackPanel>
-                            <TextBlock Grid.Column="1" Classes="LabelMedium MemberStatus Pending" VerticalAlignment="Center" Margin="8,0" Text="Will be removed" />
-                            <Button Grid.Column="2" Theme="{StaticResource IconButton}"><controls:MaterialIcon Data="{StaticResource UndoIcon}" /></Button>
-                        </Grid>
-                        <TextBlock Classes="BodySmall" Foreground="{DynamicResource ErrorBrush}" Text="The owner can't be removed from their own classroom." />
+                        </Border>
                     </StackPanel>
                 </StackPanel>
             </Border>
@@ -332,7 +357,6 @@
                         <controls:MaterialIcon Data="{StaticResource PersonRemoveIcon}" ToolTip.Tip="Person remove" />
                         <controls:MaterialIcon Data="{StaticResource PersonSearchIcon}" ToolTip.Tip="Person search" />
                         <controls:MaterialIcon Data="{StaticResource TransferOwnershipIcon}" ToolTip.Tip="Transfer ownership" />
-                        <controls:MaterialIcon Data="{StaticResource UndoIcon}" ToolTip.Tip="Undo" />
                     </WrapPanel>
                 </StackPanel>
             </Border>

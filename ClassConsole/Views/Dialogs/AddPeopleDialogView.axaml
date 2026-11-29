@@ -3,7 +3,6 @@
              xmlns:controls="using:ClassConsole.Controls"
              xmlns:dialogs="using:ClassConsole.Views.Dialogs"
              xmlns:people="using:ClassConsole.Views.People"
-             xmlns:peoplevm="using:ClassConsole.ViewModels.People"
              xmlns:resources="using:ClassConsole.Resources"
              xmlns:vm="using:ClassConsole.ViewModels.Dialogs"
              x:Class="ClassConsole.Views.Dialogs.AddPeopleDialogView"
@@ -34,29 +33,7 @@
                                  IsChecked="{Binding IsAddingStudents}" />
                 </StackPanel>
 
-                <people:PeoplePickerView DataContext="{Binding Picker}" />
-
-                <ItemsControl ItemsSource="{Binding People}" IsVisible="{Binding HasPeople}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel ItemSpacing="8" LineSpacing="8" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="peoplevm:PersonChipViewModel">
-                            <Border Classes="InputChip" ToolTip.Tip="{Binding Email}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <TextBlock Text="{Binding Text}" />
-                                    <Button Theme="{StaticResource ChipRemoveButton}"
-                                            Command="{Binding RemoveCommand}"
-                                            ToolTip.Tip="{x:Static resources:Strings.People_Remove}">
-                                        <controls:MaterialIcon Data="{StaticResource CloseIcon}" Width="18" Height="18" />
-                                    </Button>
-                                </StackPanel>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                <people:PeopleMultiPickerView DataContext="{Binding People}" />
             </StackPanel>
 
             <dialogs:ClassroomActionStatusView />

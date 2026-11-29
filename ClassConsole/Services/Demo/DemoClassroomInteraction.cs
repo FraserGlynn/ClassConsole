@@ -18,10 +18,6 @@ namespace ClassConsole.Services.Demo
         private const int ClassroomCount = 1234;
 
         private static readonly string[] _subjects = { "Maths", "English", "Science", "History", "Geography", "Art", "Music", "Computing", "French", "PE" };
-        private static readonly string[] _teachers = { "j.smith", "a.lee", "r.patel", "s.jones", "m.brown", "k.wilson", "t.evans", "h.khan" };
-        private static readonly string[] _firstNames = { "Amelia", "Ben", "Chloe", "Daniel", "Ella", "Finn", "Grace", "Harry", "Isla", "Jack", "Kai", "Lily", "Mia", "Noah", "Olivia", "Priya", "Ruby", "Sam", "Theo", "Zara" };
-        private static readonly string[] _lastNames = { "Ahmed", "Baker", "Clarke", "Davies", "Hughes", "Jones", "Murphy", "Nowak", "Okafor", "Shaw", "Taylor", "Wright" };
-        private const string Domain = "@example.school";
 
         public bool CanConnect => true;
 
@@ -34,7 +30,7 @@ namespace ClassConsole.Services.Demo
 
         // Made once so changes stick until the app closes, like they would in Google
         private readonly List<ClassroomModel> _classrooms = CreateClassrooms();
-        private readonly List<DirectoryUserModel> _directory = CreateDirectory();
+        private readonly IReadOnlyList<DirectoryUserModel> _directory = DemoDirectory.Users;
 
         // Each classroom's teachers and students, made the first time they're needed
         private readonly Dictionary<string, List<ClassroomMemberModel>> _members = new();
@@ -71,7 +67,7 @@ namespace ClassConsole.Services.Demo
 
             List<ClassroomMemberModel> members = GetMembers(classroom.Id);
 
-            classroom.OwnerEmail = classroom.OwnerId + Domain;
+            classroom.OwnerEmail = classroom.OwnerId + DemoDirectory.Domain;
             classroom.TeacherCount = members.Count(member => member.Role == ClassroomRole.Teacher);
             classroom.StudentCount = members.Count(member => member.Role == ClassroomRole.Student);
             classroom.HasDetails = true;
@@ -145,7 +141,7 @@ namespace ClassConsole.Services.Demo
                 return (Copy(existingMember), false);
             }
 
-            DirectoryUserModel? user = _directory.Find(user => string.Equals(user.Email, email, StringComparison.OrdinalIgnoreCase));
+            DirectoryUserModel? user = _directory.FirstOrDefault(user => string.Equals(user.Email, email, StringComparison.OrdinalIgnoreCase));
             if (user == null)
             {
                 throw new ClassConsoleException(string.Format(Strings.MemberError_UserNotFound, email));
@@ -207,19 +203,6 @@ namespace ClassConsole.Services.Demo
             return Copy(classroom);
         }
 
-        public async Task<List<DirectoryUserModel>> SearchUsersAsync(string text, CancellationToken cancellationToken)
-        {
-            await Task.Delay(Random.Shared.Next(150, 400), cancellationToken);
-
-            string searchText = text.Trim();
-            return _directory
-                .Where(user => user.Email.StartsWith(searchText, StringComparison.OrdinalIgnoreCase)
-                    || user.Name.StartsWith(searchText, StringComparison.OrdinalIgnoreCase)
-                    || user.Name.Split(' ').Any(word => word.StartsWith(searchText, StringComparison.OrdinalIgnoreCase)))
-                .Take(10)
-                .ToList();
-        }
-
         private bool IsIn(ClassroomModel classroom, string? email, ClassroomRole role)
         {
             if (email == null)
@@ -242,8 +225,8 @@ namespace ClassConsole.Services.Demo
             ClassroomModel classroom = Find(classroomId);
             members = new List<ClassroomMemberModel>();
 
-            List<DirectoryUserModel> teachers = _directory.Where(user => _teachers.Contains(user.Id)).ToList();
-            List<DirectoryUserModel> students = _directory.Where(user => _teachers.Contains(user.Id) == false).ToList();
+            List<DirectoryUserModel> teachers = _directory.Where(user => DemoDirectory.TeacherIds.Contains(user.Id)).ToList();
+            List<DirectoryUserModel> students = _directory.Where(user => DemoDirectory.TeacherIds.Contains(user.Id) == false).ToList();
 
             members.Add(ToMember(teachers.First(teacher => teacher.Id == classroom.OwnerId), ClassroomRole.Teacher));
             foreach (DirectoryUserModel teacher in teachers.OrderBy(teacher => random.Next()).Take(random.Next(0, 3)))
@@ -294,30 +277,6 @@ namespace ClassConsole.Services.Demo
             };
         }
 
-        private static List<DirectoryUserModel> CreateDirectory()
-        {
-            List<DirectoryUserModel> users = new();
-
-            foreach (string teacher in _teachers)
-            {
-                // e.g. "j.smith" becomes "J Smith"
-                string[] parts = teacher.Split('.');
-                string name = char.ToUpper(parts[0][0]) + " " + char.ToUpper(parts[1][0]) + parts[1].Substring(1);
-                users.Add(new DirectoryUserModel { Id = teacher, Email = teacher + Domain, Name = name });
-            }
-
-            foreach (string lastName in _lastNames)
-            {
-                foreach (string firstName in _firstNames)
-                {
-                    string id = firstName.ToLower() + "." + lastName.ToLower();
-                    users.Add(new DirectoryUserModel { Id = id, Email = id + Domain, Name = firstName + " " + lastName });
-                }
-            }
-
-            return users;
-        }
-
         private ClassroomModel Find(string classroomId)
         {
             ClassroomModel? classroom = _classrooms.Find(classroom => classroom.Id == classroomId);
@@ -345,7 +304,7 @@ namespace ClassConsole.Services.Demo
                     Name = $"Year {year} {subject}",
                     Section = $"{year}{(char)('A' + random.Next(6))}{random.Next(1, 4)}",
                     State = PickState(random.Next(20)),
-                    OwnerId = _teachers[random.Next(_teachers.Length)],
+                    OwnerId = DemoDirectory.TeacherIds[random.Next(DemoDirectory.TeacherIds.Count)],
                     CreatedOn = DateTimeOffset.Now.AddDays(-random.Next(30, 900)),
                     UpdatedOn = DateTimeOffset.Now.AddDays(-random.Next(0, 30))
                 });

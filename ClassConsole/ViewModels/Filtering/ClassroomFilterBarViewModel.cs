@@ -22,6 +22,9 @@ namespace ClassConsole.ViewModels.Filtering
             ClassroomState.Suspended
         };
 
+        // Few enough to sit under the filter suggestions without a long menu
+        private const int MaxPeopleSuggestions = 5;
+
         private readonly ClassroomFilterManager _filterManager;
 
         public string SearchText
@@ -115,11 +118,11 @@ namespace ClassConsole.ViewModels.Filtering
         public ICommand AddFirstSuggestionCommand { get; }
         public ICommand ClearFiltersCommand { get; }
 
-        public ClassroomFilterBarViewModel(ClassroomFilterManager filterManager, IClassroomInteraction classroomInteraction)
+        public ClassroomFilterBarViewModel(ClassroomFilterManager filterManager, IDirectoryInteraction directoryInteraction)
         {
             _filterManager = filterManager;
 
-            PeopleSearch = new PeopleSearchViewModel(classroomInteraction);
+            PeopleSearch = new PeopleSearchViewModel(directoryInteraction, MaxPeopleSuggestions, isListingWhenEmpty: false);
             PeopleSearch.ResultsChanged += PeopleSearch_ResultsChanged;
 
             Suggestions = new List<FilterSuggestionViewModel>();

@@ -15,9 +15,14 @@
 
         <Border Classes="InputChip"
                 HorizontalAlignment="Left"
+                Padding="4,0,4,0"
                 IsVisible="{Binding HasPerson}"
                 ToolTip.Tip="{Binding PersonEmail}">
             <StackPanel Orientation="Horizontal" Spacing="8">
+                <controls:Avatar NameText="{Binding PersonName}"
+                                 ColourKey="{Binding PersonEmail}"
+                                 Width="24" Height="24"
+                                 FontSize="12" />
                 <TextBlock Text="{Binding PersonName}" />
                 <Button Theme="{StaticResource ChipRemoveButton}"
                         Command="{Binding ClearPersonCommand}"
