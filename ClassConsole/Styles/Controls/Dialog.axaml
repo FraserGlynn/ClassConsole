@@ -15,6 +15,8 @@
         <Setter Property="MaxWidth" Value="560" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="VerticalAlignment" Value="Center" />
+        <!-- Keeps a gap to the window's edges when the dialog is as tall as it can be -->
+        <Setter Property="Margin" Value="24" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Border Background="{TemplateBinding Background}"
@@ -52,9 +54,13 @@
                                      IsVisible="{TemplateBinding IsBusy}"
                                      Margin="0,0,0,16" />
 
-                        <ContentPresenter Name="PART_ContentPresenter"
-                                          Content="{TemplateBinding Content}"
-                                          ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        <!-- The title and buttons stay put, and the body scrolls if the dialog would be taller than the window -->
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                                      VerticalScrollBarVisibility="Auto">
+                            <ContentPresenter Name="PART_ContentPresenter"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </ScrollViewer>
                     </DockPanel>
                 </Border>
             </ControlTemplate>

@@ -1,7 +1,6 @@
 using ClassConsole.Models;
 using ClassConsole.Resources;
 using Google;
-using Google.Apis.Admin.Directory.directory_v1.Data;
 using Google.Apis.Classroom.v1;
 using Google.Apis.Classroom.v1.Data;
 using Serilog;
@@ -19,9 +18,6 @@ namespace ClassConsole.Services.Google
     public class ClassroomInteraction : IClassroomInteraction
     {
         private static readonly ILogger _logger = Log.ForContext<ClassroomInteraction>();
-
-        // Enough to find someone while typing without a long list
-        private const int MaxSearchResults = 10;
 
         private readonly GoogleServiceProvider _googleServiceProvider;
         private readonly IClassroomClient _classroomClient;
@@ -252,19 +248,6 @@ namespace ClassConsole.Services.Google
             }
         }
 
-        public async Task<List<DirectoryUserModel>> SearchUsersAsync(string text, CancellationToken cancellationToken)
-        {
-            try
-            {
-                List<User> users = await _directoryClient.SearchUsersAsync(text, MaxSearchResults, cancellationToken);
-                return users.Select(ToDirectoryUser).ToList();
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail, GoogleScopes.Directory);
-            }
-        }
-
         private async Task<ClassroomMemberModel> GetExistingMemberAsync(string classroomId, string email, ClassroomRole role, CancellationToken cancellationToken)
         {
             try
@@ -350,16 +333,6 @@ namespace ClassConsole.Services.Google
                 Email = student.Profile?.EmailAddress ?? string.Empty,
                 Name = student.Profile?.Name?.FullName ?? string.Empty,
                 Role = ClassroomRole.Student
-            };
-        }
-
-        private static DirectoryUserModel ToDirectoryUser(User user)
-        {
-            return new DirectoryUserModel
-            {
-                Id = user.Id ?? string.Empty,
-                Email = user.PrimaryEmail ?? string.Empty,
-                Name = user.Name?.FullName ?? string.Empty
             };
         }
 

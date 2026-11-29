@@ -24,6 +24,8 @@
                 <ResourceInclude Source="/Styles/Controls/CheckBoxes.axaml" />
                 <ResourceInclude Source="/Styles/Controls/SegmentedButtons.axaml" />
                 <ResourceInclude Source="/Styles/Controls/Tabs.axaml" />
+                <ResourceInclude Source="/Styles/Controls/Lists.axaml" />
+                <ResourceInclude Source="/Styles/Controls/Avatars.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

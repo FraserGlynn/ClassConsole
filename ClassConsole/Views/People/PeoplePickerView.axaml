@@ -62,13 +62,18 @@
                                 <Button Theme="{StaticResource MenuItemButton}"
                                         Padding="12,6"
                                         Command="{Binding PickCommand}">
-                                    <StackPanel>
-                                        <TextBlock Classes="BodyLarge" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
-                                        <TextBlock Classes="BodySmall"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                                                   Text="{Binding Email}" />
-                                    </StackPanel>
+                                    <Grid ColumnDefinitions="Auto,*">
+                                        <controls:Avatar NameText="{Binding Name}"
+                                                         ColourKey="{Binding Email}"
+                                                         VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock Classes="BodyLarge" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+                                            <TextBlock Classes="BodySmall"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                                       Text="{Binding Email}" />
+                                        </StackPanel>
+                                    </Grid>
                                 </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

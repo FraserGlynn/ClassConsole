@@ -136,8 +136,8 @@
                                     <controls:MaterialIcon Data="{StaticResource PersonAddIcon}" />
                                 </Button>
                                 <Button Theme="{StaticResource IconButton}"
-                                        Command="{Binding SelectionBar.RemovePersonCommand}"
-                                        ToolTip.Tip="{x:Static resources:Strings.SelectionBar_RemovePerson}">
+                                        Command="{Binding SelectionBar.RemovePeopleCommand}"
+                                        ToolTip.Tip="{x:Static resources:Strings.SelectionBar_RemovePeople}">
                                     <controls:MaterialIcon Data="{StaticResource PersonRemoveIcon}" />
                                 </Button>
                                 <Button Theme="{StaticResource IconButton}"

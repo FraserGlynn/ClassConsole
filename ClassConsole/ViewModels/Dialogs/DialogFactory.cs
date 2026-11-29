@@ -3,6 +3,7 @@ using ClassConsole.Services;
 using ClassConsole.Services.Google;
 using ClassConsole.Services.Settings;
 using ClassConsole.Stores;
+using System;
 using System.Collections.Generic;
 
 namespace ClassConsole.ViewModels.Dialogs
@@ -17,16 +18,16 @@ namespace ClassConsole.ViewModels.Dialogs
         private readonly GoogleServiceProvider _googleServiceProvider;
         private readonly IFileDialogService _fileDialogService;
         private readonly ClassroomsStore _classroomsStore;
-        private readonly IClassroomInteraction _classroomInteraction;
+        private readonly IDirectoryInteraction _directoryInteraction;
 
-        public DialogFactory(DialogNavigationStore dialogNavigationStore, ISettingsService settingsService, GoogleServiceProvider googleServiceProvider, IFileDialogService fileDialogService, ClassroomsStore classroomsStore, IClassroomInteraction classroomInteraction)
+        public DialogFactory(DialogNavigationStore dialogNavigationStore, ISettingsService settingsService, GoogleServiceProvider googleServiceProvider, IFileDialogService fileDialogService, ClassroomsStore classroomsStore, IDirectoryInteraction directoryInteraction)
         {
             _dialogNavigationStore = dialogNavigationStore;
             _settingsService = settingsService;
             _googleServiceProvider = googleServiceProvider;
             _fileDialogService = fileDialogService;
             _classroomsStore = classroomsStore;
-            _classroomInteraction = classroomInteraction;
+            _directoryInteraction = directoryInteraction;
         }
 
         public SettingsDialogViewModel CreateSettingsDialog()
@@ -56,17 +57,25 @@ namespace ClassConsole.ViewModels.Dialogs
 
         public AddPeopleDialogViewModel CreateAddPeopleDialog(IReadOnlyList<ClassroomModel> classrooms)
         {
-            return new AddPeopleDialogViewModel(_dialogNavigationStore, _classroomsStore, _classroomInteraction, classrooms);
+            return new AddPeopleDialogViewModel(_dialogNavigationStore, _classroomsStore, _directoryInteraction, classrooms);
         }
 
-        public RemovePersonDialogViewModel CreateRemovePersonDialog(IReadOnlyList<ClassroomModel> classrooms)
+        public RemovePeopleDialogViewModel CreateRemovePeopleDialog(IReadOnlyList<ClassroomModel> classrooms)
         {
-            return new RemovePersonDialogViewModel(_dialogNavigationStore, _classroomsStore, _classroomInteraction, classrooms);
+            return new RemovePeopleDialogViewModel(_dialogNavigationStore, _classroomsStore, _directoryInteraction, classrooms);
         }
 
         public TransferOwnershipDialogViewModel CreateTransferOwnershipDialog(IReadOnlyList<ClassroomModel> classrooms)
         {
-            return new TransferOwnershipDialogViewModel(_dialogNavigationStore, _classroomsStore, _classroomInteraction, classrooms);
+            return new TransferOwnershipDialogViewModel(_dialogNavigationStore, _classroomsStore, _directoryInteraction, classrooms);
+        }
+
+        /// <summary>
+        /// Adds teachers or students to one classroom. added is called for each person as soon as Google has added them.
+        /// </summary>
+        public AddClassroomMembersDialogViewModel CreateAddMembersDialog(ClassroomModel classroom, ClassroomRole role, IReadOnlyList<ClassroomMemberModel> currentMembers, Action<ClassroomMemberModel> added)
+        {
+            return new AddClassroomMembersDialogViewModel(_dialogNavigationStore, _classroomsStore, _directoryInteraction, classroom, role, currentMembers, added);
         }
 
         public ConfirmDialogViewModel CreateConfirmDialog(string title, string message, string confirmText)

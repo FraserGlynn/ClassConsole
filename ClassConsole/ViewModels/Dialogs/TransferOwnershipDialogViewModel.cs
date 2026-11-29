@@ -22,8 +22,8 @@ namespace ClassConsole.ViewModels.Dialogs
             set => Set(value);
         }
 
-        public TransferOwnershipDialogViewModel(DialogNavigationStore dialogNavigationStore, ClassroomsStore classroomsStore, IClassroomInteraction classroomInteraction, IReadOnlyList<ClassroomModel> classrooms)
-            : base(dialogNavigationStore, classroomInteraction, classrooms, Strings.TransferOwnershipDialog_Search)
+        public TransferOwnershipDialogViewModel(DialogNavigationStore dialogNavigationStore, ClassroomsStore classroomsStore, IDirectoryInteraction directoryInteraction, IReadOnlyList<ClassroomModel> classrooms)
+            : base(dialogNavigationStore, directoryInteraction, classrooms, Strings.TransferOwnershipDialog_Search)
         {
             _classroomsStore = classroomsStore;
 

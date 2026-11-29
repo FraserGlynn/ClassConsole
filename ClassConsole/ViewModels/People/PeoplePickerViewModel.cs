@@ -14,6 +14,9 @@ namespace ClassConsole.ViewModels.People
     /// </summary>
     public class PeoplePickerViewModel : BaseViewModel
     {
+        // Enough to find someone while typing without a long list
+        private const int MaxResults = 10;
+
         private readonly Action<DirectoryUserModel> _picked;
 
         public PeopleSearchViewModel Search { get; }
@@ -60,12 +63,12 @@ namespace ClassConsole.ViewModels.People
 
         public ICommand PickFirstCommand { get; }
 
-        public PeoplePickerViewModel(IClassroomInteraction classroomInteraction, string placeholder, Action<DirectoryUserModel> picked)
+        public PeoplePickerViewModel(IDirectoryInteraction directoryInteraction, string placeholder, Action<DirectoryUserModel> picked)
         {
             _picked = picked;
             Placeholder = placeholder;
 
-            Search = new PeopleSearchViewModel(classroomInteraction);
+            Search = new PeopleSearchViewModel(directoryInteraction, MaxResults, isListingWhenEmpty: false);
             Search.ResultsChanged += Search_ResultsChanged;
 
             PickFirstCommand = new RelayCommand(PickFirst);

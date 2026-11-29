@@ -1,11 +1,11 @@
-<!-- Used by remove person, which only needs someone picking -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:ClassConsole.Controls"
              xmlns:dialogs="using:ClassConsole.Views.Dialogs"
+             xmlns:people="using:ClassConsole.Views.People"
              xmlns:vm="using:ClassConsole.ViewModels.Dialogs"
-             x:Class="ClassConsole.Views.Dialogs.PersonActionDialogView"
-             x:DataType="vm:PersonActionDialogViewModel">
+             x:Class="ClassConsole.Views.Dialogs.RemovePeopleDialogView"
+             x:DataType="vm:RemovePeopleDialogViewModel">
 
     <controls:Dialog Title="{Binding Title}"
                      CancelText="{Binding CancelButtonText}"
@@ -18,7 +18,8 @@
                 <TextBlock Classes="BodyMedium"
                            TextWrapping="Wrap"
                            Text="{Binding Message}" />
-                <dialogs:PickedPersonView />
+
+                <people:PeopleMultiPickerView DataContext="{Binding People}" />
             </StackPanel>
 
             <dialogs:ClassroomActionStatusView />

@@ -15,8 +15,8 @@ using System.Windows.Input;
 namespace ClassConsole.ViewModels
 {
     /// <summary>
-    /// The side sheet for one classroom. Edits are made to copies of the fields, and changes to the people are only
-    /// marked, so the classroom itself only changes once Google has saved them.
+    /// The side sheet for one classroom. Edits are made to copies of the fields, so the classroom itself only changes
+    /// once Google has saved them. Changes to the people go to Google straight away.
     /// </summary>
     public class ClassroomDetailsViewModel : BaseViewModel
     {
@@ -110,6 +110,7 @@ namespace ClassConsole.ViewModels
             {
                 if (Set(value))
                 {
+                    OnPropertyChanged(nameof(IsSaveBarVisible));
                     _saveCommand.RaiseCanExecuteChanged();
                     _discardChangesCommand.RaiseCanExecuteChanged();
                 }
@@ -122,7 +123,12 @@ namespace ClassConsole.ViewModels
             private set => Set(value);
         }
 
-        public bool HasChanges => GetChanges().HasChanges || People.HasChanges;
+        public bool HasChanges => GetChanges().HasChanges;
+
+        /// <summary>
+        /// Save and Discard only show once a field has been changed, and stay while saving.
+        /// </summary>
+        public bool IsSaveBarVisible => HasChanges || IsSaving;
 
         /// <summary>
         /// 0 for Details, 1 for People. Only used when the sheet is too narrow to show both side by side.
@@ -184,14 +190,13 @@ namespace ClassConsole.ViewModels
             _close = close;
 
             _saveCommand = new AsyncRelayCommand(SaveAsync, () => HasChanges && IsSaving == false && string.IsNullOrWhiteSpace(Name) == false);
-            _discardChangesCommand = new RelayCommand(DiscardChanges, () => HasChanges && IsSaving == false);
+            _discardChangesCommand = new RelayCommand(ResetFields, () => HasChanges && IsSaving == false);
             CloseCommand = new RelayCommand(_close);
             ArchiveCommand = new RelayCommand(() => _dialogNavigationStore.Open(_dialogFactory.CreateArchiveDialog(OnlyThisClassroom())));
             ActivateCommand = new RelayCommand(() => _dialogNavigationStore.Open(_dialogFactory.CreateActivateDialog(OnlyThisClassroom())));
             DeleteCommand = new RelayCommand(() => _dialogNavigationStore.Open(_dialogFactory.CreateDeleteDialog(OnlyThisClassroom())));
 
-            People = new ClassroomPeopleViewModel(classroom, classroomsStore, classroomInteraction);
-            People.ChangesChanged += People_ChangesChanged;
+            People = new ClassroomPeopleViewModel(classroom, classroomsStore, classroomInteraction, dialogNavigationStore, dialogFactory, _cancellation.Token);
 
             ResetFields();
 
@@ -215,85 +220,40 @@ namespace ClassConsole.ViewModels
             _classroomsStore.ClassroomUpdated -= ClassroomsStore_ClassroomUpdated;
             _classroomsStore.ClassroomRemoved -= ClassroomsStore_ClassroomRemoved;
             _classroomsStore.ClassroomsChanged -= ClassroomsStore_ClassroomsChanged;
-            People.ChangesChanged -= People_ChangesChanged;
             People.Dispose();
             base.Dispose();
         }
 
         private async Task SaveAsync()
         {
-            if (People.RemovalCount > 0)
-            {
-                bool isConfirmed = await ConfirmRemovalsAsync();
-                if (isConfirmed == false)
-                {
-                    return;
-                }
-            }
-
             IsSaving = true;
             ErrorMessage = null;
 
             try
             {
-                bool hasSavedFields = await SaveFieldsAsync();
-                await People.SaveAsync(_cancellation.Token);
-
-                if (hasSavedFields)
-                {
-                    ResetFields();
-                }
+                await _classroomsStore.UpdateClassroomAsync(Classroom, GetChanges(), _cancellation.Token);
+                ResetFields();
             }
             catch (OperationCanceledException)
             {
                 // The sheet was closed while saving
             }
-            finally
-            {
-                IsSaving = false;
-                FieldChanged();
-            }
-        }
-
-        // Returns false if Google refused, the error is shown in the sheet. The people are still saved either way.
-        private async Task<bool> SaveFieldsAsync()
-        {
-            ClassroomChanges changes = GetChanges();
-            if (changes.HasChanges == false)
-            {
-                return true;
-            }
-
-            try
-            {
-                await _classroomsStore.UpdateClassroomAsync(Classroom, changes, _cancellation.Token);
-                return true;
-            }
             catch (ClassConsoleException ex)
             {
                 _logger.Warning(ex, "Couldn't save classroom {ClassroomId}", Classroom.Id);
                 ErrorMessage = ex.Message;
-                return false;
             }
-        }
-
-        private async Task<bool> ConfirmRemovalsAsync()
-        {
-            string message = People.RemovalCount == 1
-                ? Strings.People_ConfirmRemoveOne
-                : string.Format(Strings.People_ConfirmRemoveMany, People.RemovalCount);
-
-            ConfirmDialogViewModel dialog = _dialogFactory.CreateConfirmDialog(Strings.People_ConfirmRemoveTitle, message, Strings.People_ConfirmRemoveAction);
-            _dialogNavigationStore.Open(dialog);
-
-            return await dialog.Result;
+            finally
+            {
+                IsSaving = false;
+            }
         }
 
         private async Task LoadPeopleAsync()
         {
             try
             {
-                await People.LoadAsync(_cancellation.Token);
+                await People.LoadAsync();
             }
             catch (OperationCanceledException)
             {
@@ -361,17 +321,12 @@ namespace ClassConsole.ViewModels
             ErrorMessage = null;
         }
 
-        private void DiscardChanges()
-        {
-            ResetFields();
-            People.Discard();
-        }
-
         private List<ClassroomModel> OnlyThisClassroom() => new() { Classroom };
 
         private void FieldChanged()
         {
             OnPropertyChanged(nameof(HasChanges));
+            OnPropertyChanged(nameof(IsSaveBarVisible));
             _saveCommand.RaiseCanExecuteChanged();
             _discardChangesCommand.RaiseCanExecuteChanged();
         }
@@ -415,8 +370,6 @@ namespace ClassConsole.ViewModels
                 _close();
             }
         }
-
-        private void People_ChangesChanged(object? sender, EventArgs e) => FieldChanged();
 
         // A reload makes new classrooms, so this one is out of date
         private void ClassroomsStore_ClassroomsChanged(object? sender, EventArgs e) => _close();

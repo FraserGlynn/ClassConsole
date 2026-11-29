@@ -11,6 +11,8 @@ namespace ClassConsole.ViewModels.People
     /// <summary>
     /// Searches the directory as someone types. It waits for a short pause in typing before asking Google,
     /// and an older search that's still running is cancelled so its results can't replace newer ones.
+    /// If it lists when empty, an empty search shows the first people in the directory rather than nobody.
+    /// Results come a page at a time, and LoadMore adds the next page on the end.
     /// </summary>
     public class PeopleSearchViewModel : BaseViewModel
     {
@@ -19,22 +21,16 @@ namespace ClassConsole.ViewModels.People
         public const int MinimumSearchLength = 2;
         private static readonly TimeSpan _typingPause = TimeSpan.FromMilliseconds(300);
 
-        private readonly IClassroomInteraction _classroomInteraction;
+        private readonly IDirectoryInteraction _directoryInteraction;
+        private readonly int _pageSize;
+        private readonly bool _isListingWhenEmpty;
 
+        private readonly List<DirectoryUserModel> _results = new();
         private CancellationTokenSource? _searchCancellation;
+        private string _searchText = string.Empty;
+        private string? _nextPageToken;
 
-        public IReadOnlyList<DirectoryUserModel> Results
-        {
-            get => Get<IReadOnlyList<DirectoryUserModel>>(new List<DirectoryUserModel>());
-            private set
-            {
-                if (Set(value))
-                {
-                    OnPropertyChanged(nameof(HasNoResults));
-                    ResultsChanged?.Invoke(this, EventArgs.Empty);
-                }
-            }
-        }
+        public IReadOnlyList<DirectoryUserModel> Results => _results;
 
         public bool IsSearching
         {
@@ -47,6 +43,17 @@ namespace ClassConsole.ViewModels.People
                 }
             }
         }
+
+        public bool IsLoadingMore
+        {
+            get => Get<bool>();
+            private set => Set(value);
+        }
+
+        /// <summary>
+        /// There's another page that LoadMore would fetch.
+        /// </summary>
+        public bool HasMore => _nextPageToken != null;
 
         public string? ErrorMessage
         {
@@ -63,7 +70,7 @@ namespace ClassConsole.ViewModels.People
         /// <summary>
         /// A search finished and found nobody.
         /// </summary>
-        public bool HasNoResults => HasSearched && IsSearching == false && ErrorMessage == null && Results.Count == 0;
+        public bool HasNoResults => HasSearched && IsSearching == false && ErrorMessage == null && _results.Count == 0;
 
         private bool HasSearched
         {
@@ -77,11 +84,21 @@ namespace ClassConsole.ViewModels.People
             }
         }
 
+        /// <summary>
+        /// Raised when the results are replaced by a new search.
+        /// </summary>
         public event EventHandler? ResultsChanged;
 
-        public PeopleSearchViewModel(IClassroomInteraction classroomInteraction)
+        /// <summary>
+        /// Raised when LoadMore adds a page on the end. The event holds just the new people.
+        /// </summary>
+        public event EventHandler<PeopleLoadedEventArgs>? MoreResultsLoaded;
+
+        public PeopleSearchViewModel(IDirectoryInteraction directoryInteraction, int pageSize, bool isListingWhenEmpty)
         {
-            _classroomInteraction = classroomInteraction;
+            _directoryInteraction = directoryInteraction;
+            _pageSize = pageSize;
+            _isListingWhenEmpty = isListingWhenEmpty;
         }
 
         public override void Dispose()
@@ -91,22 +108,36 @@ namespace ClassConsole.ViewModels.People
         }
 
         /// <summary>
-        /// Starts a new search, or clears the results if there's too little text to search for.
+        /// Starts a new search, or clears the results if there's too little text to search for (unless it lists when empty).
         /// </summary>
         public void Search(string text)
         {
             string searchText = text.Trim();
-            if (searchText.Length < MinimumSearchLength)
+            bool isTooShort = _isListingWhenEmpty == false && searchText.Length < MinimumSearchLength;
+            if (isTooShort)
             {
                 Clear();
                 return;
             }
 
-            _searchCancellation?.Cancel();
-            _searchCancellation = new CancellationTokenSource();
+            StartNewRequest();
 
             // Not awaited, SearchAfterPauseAsync handles its own errors
-            _ = SearchAfterPauseAsync(searchText, _searchCancellation.Token);
+            _ = SearchAfterPauseAsync(searchText, _searchCancellation!.Token);
+        }
+
+        /// <summary>
+        /// Fetches the next page, if there is one and nothing else is loading.
+        /// </summary>
+        public void LoadMore()
+        {
+            if (HasMore == false || IsSearching || IsLoadingMore || _searchCancellation == null)
+            {
+                return;
+            }
+
+            // Not awaited, LoadMoreAsync handles its own errors. A new search cancels it.
+            _ = LoadMoreAsync(_nextPageToken!, _searchCancellation.Token);
         }
 
         public void Clear()
@@ -114,10 +145,19 @@ namespace ClassConsole.ViewModels.People
             _searchCancellation?.Cancel();
             _searchCancellation = null;
 
-            Results = new List<DirectoryUserModel>();
+            ReplaceResults(new DirectoryUserPage());
             IsSearching = false;
+            IsLoadingMore = false;
             ErrorMessage = null;
             HasSearched = false;
+        }
+
+        // Cancels whatever's still loading, so an old page can't land in the new results
+        private void StartNewRequest()
+        {
+            _searchCancellation?.Cancel();
+            _searchCancellation = new CancellationTokenSource();
+            IsLoadingMore = false;
         }
 
         private async Task SearchAfterPauseAsync(string text, CancellationToken cancellationToken)
@@ -127,9 +167,10 @@ namespace ClassConsole.ViewModels.People
                 await Task.Delay(_typingPause, cancellationToken);
 
                 IsSearching = true;
-                List<DirectoryUserModel> results = await _classroomInteraction.SearchUsersAsync(text, cancellationToken);
+                DirectoryUserPage page = await _directoryInteraction.ListUsersAsync(text, _pageSize, null, cancellationToken);
 
-                Results = results;
+                _searchText = text;
+                ReplaceResults(page);
                 ErrorMessage = null;
                 HasSearched = true;
                 IsSearching = false;
@@ -141,11 +182,49 @@ namespace ClassConsole.ViewModels.People
             catch (ClassConsoleException ex)
             {
                 _logger.Warning(ex, "Couldn't search the directory");
-                Results = new List<DirectoryUserModel>();
+                ReplaceResults(new DirectoryUserPage());
                 ErrorMessage = ex.Message;
                 HasSearched = true;
                 IsSearching = false;
             }
+        }
+
+        private async Task LoadMoreAsync(string pageToken, CancellationToken cancellationToken)
+        {
+            IsLoadingMore = true;
+
+            try
+            {
+                DirectoryUserPage page = await _directoryInteraction.ListUsersAsync(_searchText, _pageSize, pageToken, cancellationToken);
+
+                _results.AddRange(page.Users);
+                _nextPageToken = page.NextPageToken;
+                OnPropertyChanged(nameof(HasMore));
+                MoreResultsLoaded?.Invoke(this, new PeopleLoadedEventArgs(page.Users));
+            }
+            catch (OperationCanceledException)
+            {
+                // A new search started, so these aren't wanted any more
+                return;
+            }
+            catch (ClassConsoleException ex)
+            {
+                // What's already loaded stays, and scrolling to the bottom again tries again
+                _logger.Warning(ex, "Couldn't load more people from the directory");
+            }
+
+            IsLoadingMore = false;
+        }
+
+        private void ReplaceResults(DirectoryUserPage page)
+        {
+            _results.Clear();
+            _results.AddRange(page.Users);
+            _nextPageToken = page.NextPageToken;
+
+            OnPropertyChanged(nameof(HasMore));
+            OnPropertyChanged(nameof(HasNoResults));
+            ResultsChanged?.Invoke(this, EventArgs.Empty);
         }
     }
 }

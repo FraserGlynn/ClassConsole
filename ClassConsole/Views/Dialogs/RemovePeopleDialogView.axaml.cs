@@ -2,9 +2,9 @@ using Avalonia.Controls;
 
 namespace ClassConsole.Views.Dialogs
 {
-    public partial class PersonActionDialogView : UserControl
+    public partial class RemovePeopleDialogView : UserControl
     {
-        public PersonActionDialogView()
+        public RemovePeopleDialogView()
         {
             InitializeComponent();
         }

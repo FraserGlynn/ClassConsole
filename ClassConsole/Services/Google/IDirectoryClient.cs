@@ -1,5 +1,4 @@
 using Google.Apis.Admin.Directory.directory_v1.Data;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -16,8 +15,9 @@ namespace ClassConsole.Services.Google
         Task<string?> GetUserEmailAsync(string userKey, CancellationToken cancellationToken);
 
         /// <summary>
-        /// Users in the admin's own organisation whose name or email starts with the text, up to maxResults of them.
+        /// One page of users in the admin's own organisation whose name or email starts with searchText, in email order,
+        /// up to maxResults of them. With no searchText it's everyone. Pass the page token Google sent back for the next page.
         /// </summary>
-        Task<List<User>> SearchUsersAsync(string text, int maxResults, CancellationToken cancellationToken);
+        Task<Users> ListUsersAsync(string? searchText, int maxResults, string? pageToken, CancellationToken cancellationToken);
     }
 }

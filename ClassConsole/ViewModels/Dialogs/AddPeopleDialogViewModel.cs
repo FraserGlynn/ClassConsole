@@ -5,7 +5,6 @@ using ClassConsole.Stores;
 using ClassConsole.ViewModels.People;
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -19,11 +18,7 @@ namespace ClassConsole.ViewModels.Dialogs
     {
         private readonly ClassroomsStore _classroomsStore;
 
-        public PeoplePickerViewModel Picker { get; }
-
-        public ObservableCollection<PersonChipViewModel> People { get; } = new();
-
-        public bool HasPeople => People.Count > 0;
+        public PeopleMultiPickerViewModel People { get; }
 
         public bool IsAddingTeachers
         {
@@ -46,12 +41,13 @@ namespace ClassConsole.ViewModels.Dialogs
 
         private ClassroomRole Role => IsAddingTeachers ? ClassroomRole.Teacher : ClassroomRole.Student;
 
-        public AddPeopleDialogViewModel(DialogNavigationStore dialogNavigationStore, ClassroomsStore classroomsStore, IClassroomInteraction classroomInteraction, IReadOnlyList<ClassroomModel> classrooms)
+        public AddPeopleDialogViewModel(DialogNavigationStore dialogNavigationStore, ClassroomsStore classroomsStore, IDirectoryInteraction directoryInteraction, IReadOnlyList<ClassroomModel> classrooms)
             : base(dialogNavigationStore, classrooms)
         {
             _classroomsStore = classroomsStore;
 
-            Picker = new PeoplePickerViewModel(classroomInteraction, Strings.AddPeopleDialog_Search, AddPerson);
+            People = new PeopleMultiPickerViewModel(directoryInteraction, Strings.AddPeopleDialog_Search);
+            People.SelectionChanged += People_SelectionChanged;
 
             Title = Strings.AddPeopleDialog_Title;
             ActionText = Strings.AddPeopleDialog_Action;
@@ -60,18 +56,19 @@ namespace ClassConsole.ViewModels.Dialogs
 
         public override void Dispose()
         {
-            Picker.Dispose();
+            People.SelectionChanged -= People_SelectionChanged;
+            People.Dispose();
             base.Dispose();
         }
 
-        protected override bool CanRun() => People.Count > 0;
+        protected override bool CanRun() => People.HasSelection;
 
         // Everyone is tried even if one fails, and the classroom only counts as failed if someone couldn't be added
         protected override async Task ActionAsync(ClassroomModel classroom, CancellationToken cancellationToken)
         {
             List<string> errors = new();
 
-            foreach (PersonChipViewModel person in People.ToList())
+            foreach (PersonChipViewModel person in People.SelectedPeople.ToList())
             {
                 try
                 {
@@ -93,29 +90,7 @@ namespace ClassConsole.ViewModels.Dialogs
 
         protected override string GetFailuresHeading(int failedCount) => string.Format(Strings.AddPeopleDialog_Failures, DisplayText.Classrooms(failedCount));
 
-        private void AddPerson(DirectoryUserModel user)
-        {
-            bool isAlreadyPicked = People.Any(person => string.Equals(person.Email, user.Email, StringComparison.OrdinalIgnoreCase));
-            if (isAlreadyPicked)
-            {
-                return;
-            }
-
-            People.Add(new PersonChipViewModel(user, RemovePerson));
-            PeopleChanged();
-        }
-
-        private void RemovePerson(PersonChipViewModel person)
-        {
-            People.Remove(person);
-            PeopleChanged();
-        }
-
-        private void PeopleChanged()
-        {
-            OnPropertyChanged(nameof(HasPeople));
-            RaiseCanRunChanged();
-        }
+        private void People_SelectionChanged(object? sender, EventArgs e) => RaiseCanRunChanged();
 
         private void UpdateMessage()
         {

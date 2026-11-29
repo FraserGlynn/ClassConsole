@@ -71,7 +71,7 @@ namespace ClassConsole
             services.AddSingleton<GoogleServiceProvider>();
             services.AddSingleton<IClassroomClient, ClassroomClient>();
             services.AddSingleton<IDirectoryClient, DirectoryClient>();
-            AddClassroomInteraction(services, useDemoData);
+            AddGoogleInteractions(services, useDemoData);
 
             services.AddSingleton<ClassroomsStore>();
             services.AddSingleton<SelectedClassroomsStore>();
@@ -85,17 +85,19 @@ namespace ClassConsole
             services.AddSingleton<MainViewModel>();
         }
 
-        private static void AddClassroomInteraction(IServiceCollection services, bool useDemoData)
+        private static void AddGoogleInteractions(IServiceCollection services, bool useDemoData)
         {
 #if DEBUG
             if (useDemoData)
             {
                 _logger.Information("Using demo classrooms instead of Google");
                 services.AddSingleton<IClassroomInteraction, Services.Demo.DemoClassroomInteraction>();
+                services.AddSingleton<IDirectoryInteraction, Services.Demo.DemoDirectoryInteraction>();
                 return;
             }
 #endif
             services.AddSingleton<IClassroomInteraction, ClassroomInteraction>();
+            services.AddSingleton<IDirectoryInteraction, DirectoryInteraction>();
         }
 
         private void Desktop_Exit(object? sender, ControlledApplicationLifetimeExitEventArgs e)
