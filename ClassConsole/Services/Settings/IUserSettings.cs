@@ -16,5 +16,7 @@ namespace ClassConsole.Services.Settings
 
         int PageSize { get; }
         IReadOnlyList<ClassroomState> IncludedStates { get; }
+
+        AppTheme Theme { get; }
     }
 }

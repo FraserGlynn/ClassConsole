@@ -65,12 +65,6 @@
                                 ToolTip.Tip="{x:Static resources:Strings.MainWindow_Settings}">
                             <controls:MaterialIcon Data="{StaticResource SettingsIcon}" />
                         </Button>
-                        <Button Theme="{StaticResource IconButton}"
-                                IsVisible="{Binding IsDebugBuild}"
-                                Command="{Binding ToggleStyleGalleryCommand}"
-                                ToolTip.Tip="{x:Static resources:Strings.MainWindow_OpenStyleGallery}">
-                            <controls:MaterialIcon Data="{StaticResource PaletteIcon}" />
-                        </Button>
                     </StackPanel>
                     <!-- Kept in the app bar, rather than with the window buttons, so it dims with it under a dialog -->
                     <Border Grid.Column="2"
@@ -187,8 +181,6 @@
                         </Border>
                     </Panel>
                 </Grid>
-
-                <views:StyleGalleryView IsVisible="{Binding IsStyleGalleryOpen}" />
             </Panel>
         </DockPanel>
 

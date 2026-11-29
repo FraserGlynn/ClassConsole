@@ -1,5 +1,6 @@
 using Avalonia.Threading;
 using ClassConsole.Commands;
+using ClassConsole.Models;
 using ClassConsole.Resources;
 using ClassConsole.Services;
 using ClassConsole.Services.Google;
@@ -167,6 +168,100 @@ namespace ClassConsole.ViewModels.Dialogs
             private set => Set(value);
         }
 
+        /// <summary>
+        /// 0 is the Google connection tab, 1 is the Appearance tab.
+        /// </summary>
+        public int SelectedTabIndex
+        {
+            get => Get<int>();
+            set
+            {
+                if (Set(value))
+                {
+                    OnPropertyChanged(nameof(IsConnectionTabSelected));
+                    OnPropertyChanged(nameof(IsAppearanceTabSelected));
+                    OnPropertyChanged(nameof(CancelText));
+                    OnPropertyChanged(nameof(ConfirmCommand));
+                }
+            }
+        }
+
+        public bool IsConnectionTabSelected => SelectedTabIndex == 0;
+        public bool IsAppearanceTabSelected => SelectedTabIndex == 1;
+
+        // The theme is saved as soon as it's picked, so the Appearance tab only has Close and no Save.
+        // Close still discards any unsaved connection changes, the same as Cancel.
+        public string CancelText => IsAppearanceTabSelected ? Strings.Dialog_Close : Strings.Dialog_Cancel;
+        public ICommand? ConfirmCommand => IsAppearanceTabSelected ? null : SaveCommand;
+
+        public AppTheme Theme
+        {
+            get => Get<AppTheme>();
+            set
+            {
+                if (Set(value))
+                {
+                    OnPropertyChanged(nameof(IsSystemTheme));
+                    OnPropertyChanged(nameof(IsLightTheme));
+                    OnPropertyChanged(nameof(IsDarkTheme));
+                    SaveTheme();
+                }
+            }
+        }
+
+        // Each of these only acts on being ticked, the others being unticked is handled by Theme
+        public bool IsLightTheme
+        {
+            get
+            {
+                return Theme == AppTheme.Light;
+            }
+            set
+            {
+                if (value)
+                {
+                    Theme = AppTheme.Light;
+                }
+            }
+        }
+
+        public bool IsDarkTheme
+        {
+            get
+            {
+                return Theme == AppTheme.Dark;
+            }
+            set
+            {
+                if (value)
+                {
+                    Theme = AppTheme.Dark;
+                }
+            }
+        }
+
+        public bool IsSystemTheme
+        {
+            get
+            {
+                return Theme == AppTheme.System;
+            }
+            set
+            {
+                if (value)
+                {
+                    Theme = AppTheme.System;
+                }
+            }
+        }
+
+        // Kept apart from ErrorMessage, which is on the other tab
+        public string? ThemeErrorMessage
+        {
+            get => Get<string?>();
+            private set => Set(value);
+        }
+
         public ICommand ChooseKeyFileCommand { get; }
         public ICommand TestConnectionCommand => _testConnectionCommand;
         public ICommand SaveCommand => _saveCommand;
@@ -189,6 +284,7 @@ namespace ClassConsole.ViewModels.Dialogs
             _privateKey = settings.PrivateKey;
             AdminEmail = settings.AdminEmail;
             ServiceAccountEmail = settings.ServiceAccountEmail;
+            Theme = settings.Theme;
         }
 
         public override void Dispose()
@@ -295,6 +391,21 @@ namespace ClassConsole.ViewModels.Dialogs
             {
                 _logger.Error(ex, "Couldn't save settings");
                 ErrorMessage = ex.Message;
+            }
+        }
+
+        private void SaveTheme()
+        {
+            ThemeErrorMessage = null;
+
+            try
+            {
+                _settingsService.Update(settings => settings.Theme = Theme);
+            }
+            catch (Exception ex) when (ex is ClassConsoleException || ex is IOException || ex is UnauthorizedAccessException)
+            {
+                _logger.Error(ex, "Couldn't save the theme");
+                ThemeErrorMessage = ex.Message;
             }
         }
 

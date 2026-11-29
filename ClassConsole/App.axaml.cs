@@ -1,8 +1,10 @@
 ﻿using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using ClassConsole.Filtering;
+using ClassConsole.Models;
 using ClassConsole.Services;
 using ClassConsole.Services.Google;
 using ClassConsole.Services.Settings;
@@ -41,6 +43,11 @@ namespace ClassConsole
                 ServiceCollection services = new();
                 ConfigureServices(services, useDemoData);
                 _serviceProvider = services.BuildServiceProvider();
+
+                // Applied before the window opens so it doesn't flash the wrong theme
+                ISettingsService settingsService = _serviceProvider.GetRequiredService<ISettingsService>();
+                ApplyTheme(settingsService.Current.Theme);
+                settingsService.SettingsChanged += SettingsService_SettingsChanged;
 
                 MainViewModel mainViewModel = _serviceProvider.GetRequiredService<MainViewModel>();
                 MainWindow mainWindow = new() { DataContext = mainViewModel };
@@ -98,6 +105,30 @@ namespace ClassConsole
 #endif
             services.AddSingleton<IClassroomInteraction, ClassroomInteraction>();
             services.AddSingleton<IDirectoryInteraction, DirectoryInteraction>();
+        }
+
+        private void SettingsService_SettingsChanged(object? sender, EventArgs e)
+        {
+            if (sender is ISettingsService settingsService)
+            {
+                ApplyTheme(settingsService.Current.Theme);
+            }
+        }
+
+        private void ApplyTheme(AppTheme theme)
+        {
+            switch (theme)
+            {
+                case AppTheme.Light:
+                    RequestedThemeVariant = ThemeVariant.Light;
+                    break;
+                case AppTheme.Dark:
+                    RequestedThemeVariant = ThemeVariant.Dark;
+                    break;
+                default:
+                    RequestedThemeVariant = ThemeVariant.Default;
+                    break;
+            }
         }
 
         private void Desktop_Exit(object? sender, ControlledApplicationLifetimeExitEventArgs e)

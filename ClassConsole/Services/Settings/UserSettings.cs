@@ -19,6 +19,8 @@ namespace ClassConsole.Services.Settings
         public int PageSize { get; set; } = 50;
         public List<ClassroomState> IncludedStates { get; set; } = new() { ClassroomState.Active };
 
+        public AppTheme Theme { get; set; } = AppTheme.System;
+
         [JsonIgnore]
         public bool HasCredentials
         {

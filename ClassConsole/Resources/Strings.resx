@@ -313,6 +313,9 @@
   <data name="Dialog_Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
+  <data name="Dialog_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
   <data name="Dialog_Save" xml:space="preserve">
     <value>Save</value>
   </data>
@@ -443,9 +446,6 @@ In the Google Admin console, add them to the service account's domain-wide deleg
   </data>
   <data name="MainWindow_ConnectTitle" xml:space="preserve">
     <value>Connect ClassConsole to Google</value>
-  </data>
-  <data name="MainWindow_OpenStyleGallery" xml:space="preserve">
-    <value>Style gallery</value>
   </data>
   <data name="MainWindow_Refresh" xml:space="preserve">
     <value>Refresh classrooms</value>
@@ -627,6 +627,9 @@ In the Google Admin console, add them to the service account's domain-wide deleg
   <data name="Settings_AdminEmailHelp" xml:space="preserve">
     <value>A Google Workspace admin in your organisation. ClassConsole acts as this person.</value>
   </data>
+  <data name="Settings_AppearanceTab" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
   <data name="Settings_ChooseKeyFile" xml:space="preserve">
     <value>Choose key file…</value>
   </data>
@@ -636,7 +639,7 @@ In the Google Admin console, add them to the service account's domain-wide deleg
   <data name="Settings_ConnectionBody" xml:space="preserve">
     <value>ClassConsole connects using a service account with domain-wide delegation. The setup guide explains how to create one and download its key file.</value>
   </data>
-  <data name="Settings_ConnectionHeading" xml:space="preserve">
+  <data name="Settings_ConnectionTab" xml:space="preserve">
     <value>Google connection</value>
   </data>
   <data name="Settings_DirectoryTestFailed" xml:space="preserve">
@@ -692,6 +695,18 @@ In the Google Admin console, add them to the service account's domain-wide deleg
   </data>
   <data name="Settings_TestSucceeded" xml:space="preserve">
     <value>Connected. ClassConsole can read classrooms and users.</value>
+  </data>
+  <data name="Settings_ThemeDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Settings_ThemeHeading" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="Settings_ThemeLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Settings_ThemeSystem" xml:space="preserve">
+    <value>System</value>
   </data>
   <data name="Settings_Title" xml:space="preserve">
     <value>Settings</value>
