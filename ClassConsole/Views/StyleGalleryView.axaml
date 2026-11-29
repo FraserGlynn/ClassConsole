@@ -194,7 +194,7 @@
                     </WrapPanel>
                     <!-- Drawn in place here rather than in a popup -->
                     <Border Classes="MenuSurface" HorizontalAlignment="Left" Margin="0">
-                        <StackPanel>
+                        <StackPanel Spacing="2">
                             <Button Theme="{StaticResource MenuItemButton}" Content="Name contains &quot;maths&quot;" />
                             <ToggleButton Theme="{StaticResource MenuSelectableItem}" IsChecked="True">
                                 <StackPanel Orientation="Horizontal" Spacing="8">

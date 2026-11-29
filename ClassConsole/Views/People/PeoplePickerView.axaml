@@ -56,7 +56,7 @@
                                Text="{x:Static resources:Strings.PeoplePicker_KeepTyping}"
                                IsVisible="{Binding IsTooShortToSearch}" />
 
-                    <ItemsControl ItemsSource="{Binding Options}">
+                    <ItemsControl ItemsSource="{Binding Options}" ItemsPanel="{StaticResource MenuItemsPanel}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:PersonOptionViewModel">
                                 <Button Theme="{StaticResource MenuItemButton}"

@@ -46,7 +46,7 @@
                                     <Border.RenderTransform>
                                         <ScaleTransform />
                                     </Border.RenderTransform>
-                                    <ItemsControl ItemsSource="{Binding PageSizeOptions}">
+                                    <ItemsControl ItemsSource="{Binding PageSizeOptions}" ItemsPanel="{StaticResource MenuItemsPanel}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate x:DataType="vm:PageSizeOptionViewModel">
                                                 <ToggleButton Theme="{StaticResource MenuSelectableItem}"
@@ -95,8 +95,7 @@
                           IsReadOnly="True"
                           CanUserSortColumns="True"
                           CanUserReorderColumns="False"
-                          SelectionMode="Single"
-                          Tapped="ClassroomsGrid_Tapped">
+                          SelectionMode="Single">
                     <DataGrid.Styles>
                         <Style Selector="DataGridColumnHeader:nth-child(1)">
                             <Setter Property="Theme" Value="{StaticResource CheckBoxColumnHeader}" />

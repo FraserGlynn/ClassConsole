@@ -109,12 +109,14 @@ namespace ClassConsole.ViewModels
 
             Details?.Dispose();
             Details = new ClassroomDetailsViewModel(e.Classroom, _classroomsStore, _classroomInteraction, _dialogNavigationStore, _dialogFactory, CloseDetails);
+            ClassroomList.OpenClassroom = e.Classroom;
         }
 
         private void CloseDetails()
         {
             Details?.Dispose();
             Details = null;
+            ClassroomList.OpenClassroom = null;
         }
 
         private void DialogNavigationStore_CurrentDialogChanged(object? sender, EventArgs e)

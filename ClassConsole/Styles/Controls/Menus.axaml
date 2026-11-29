@@ -12,6 +12,11 @@
         <Setter Property="HorizontalContentAlignment" Value="Left" />
     </ControlTheme>
 
+    <!-- M3 Expressive menus leave a small gap between items -->
+    <ItemsPanelTemplate x:Key="MenuItemsPanel">
+        <StackPanel Spacing="2" />
+    </ItemsPanelTemplate>
+
     <!-- A menu item that can be selected, e.g. in the state menu. Put a check mark in the content for when it's selected. -->
     <ControlTheme x:Key="MenuSelectableItem" TargetType="ToggleButton" BasedOn="{StaticResource MenuItemButton}">
         <Style Selector="^:checked">

@@ -1015,7 +1015,7 @@ namespace ClassConsole.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Search names and sections.
+        ///   Looks up a localized string similar to Search.
         /// </summary>
         public static string FilterBar_SearchPlaceholder {
             get {

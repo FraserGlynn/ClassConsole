@@ -2,6 +2,7 @@ using Avalonia.Collections;
 using Avalonia.Threading;
 using ClassConsole.Commands;
 using ClassConsole.Filtering;
+using ClassConsole.Models;
 using ClassConsole.Resources;
 using ClassConsole.Services;
 using ClassConsole.Services.Google;
@@ -88,6 +89,38 @@ namespace ClassConsole.ViewModels
                 {
                     RaiseDisplayChanged();
                 }
+            }
+        }
+
+        /// <summary>
+        /// The classroom shown in the side sheet. Its row is the grid's selected row, and nothing else is.
+        /// </summary>
+        public ClassroomModel? OpenClassroom
+        {
+            get => Get<ClassroomModel?>();
+            set
+            {
+                if (Set(value))
+                {
+                    SyncOpenRow();
+                }
+            }
+        }
+
+        /// <summary>
+        /// The open classroom's row if it's on this page, which should be the only selected row.
+        /// </summary>
+        public ClassroomListItemViewModel? OpenRow
+        {
+            get
+            {
+                if (OpenClassroom == null)
+                {
+                    return null;
+                }
+
+                // Matched by id, as a reload makes new classroom models
+                return Rows.Cast<ClassroomListItemViewModel>().FirstOrDefault(row => row.Classroom.Id == OpenClassroom.Id);
             }
         }
 
@@ -234,7 +267,7 @@ namespace ClassConsole.ViewModels
             _previousPageCommand = new RelayCommand(() => Rows.MoveToPreviousPage(), () => CurrentPage > 1);
             _nextPageCommand = new RelayCommand(() => Rows.MoveToNextPage(), () => CurrentPage < PageCount);
             _lastPageCommand = new RelayCommand(() => Rows.MoveToLastPage(), () => CurrentPage < PageCount);
-            OpenClassroomCommand = new RelayCommand(OpenClassroom);
+            OpenClassroomCommand = new RelayCommand(RaiseClassroomOpened);
 
             _classroomsStore.ClassroomsChanged += ClassroomsStore_ClassroomsChanged;
             _classroomsStore.ClassroomUpdated += ClassroomsStore_ClassroomUpdated;
@@ -364,11 +397,30 @@ namespace ClassConsole.ViewModels
             IsPageSizeMenuOpen = false;
         }
 
-        private void OpenClassroom(object? parameter)
+        private void RaiseClassroomOpened(object? parameter)
         {
             if (parameter is ClassroomListItemViewModel row)
             {
                 ClassroomOpened?.Invoke(this, new ClassroomEventArgs(row.Classroom));
+            }
+        }
+
+        // Selects the open classroom's row, or no row when the side sheet is closed or the row isn't on this page
+        private void SyncOpenRow()
+        {
+            ClassroomListItemViewModel? openRow = OpenRow;
+            if (Rows.CurrentItem == openRow)
+            {
+                return;
+            }
+
+            if (openRow == null)
+            {
+                Rows.MoveCurrentToPosition(-1);
+            }
+            else
+            {
+                Rows.MoveCurrentTo(openRow);
             }
         }
 
@@ -433,7 +485,7 @@ namespace ClassConsole.ViewModels
             _lastPageCommand.RaiseCanExecuteChanged();
 
             // The view picks the first row as "current" on every change, which the grid shows as selected
-            Rows.MoveCurrentToPosition(-1);
+            SyncOpenRow();
 
             // Only the rows on the current page are listed when the view is paged
             List<ClassroomListItemViewModel> pageRows = Rows.Cast<ClassroomListItemViewModel>().ToList();
