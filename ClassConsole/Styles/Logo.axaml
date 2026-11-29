@@ -1,0 +1,31 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ClassConsole logo as a vector drawing on a 256 x 256 grid, so padding and aspect ratio match the PNGs -->
+    <DrawingImage x:Key="ClassConsoleLogo">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="Transparent" Geometry="M0,0 H256 V256 H0 Z" />
+                <!-- Wooden frame -->
+                <GeometryDrawing Brush="#A0703F"
+                                 Geometry="M38,24 H218 A26,26 0 0 1 244,50 V206 A26,26 0 0 1 218,232 H38 A26,26 0 0 1 12,206 V50 A26,26 0 0 1 38,24 Z" />
+                <!-- Chalkboard -->
+                <GeometryDrawing Brush="#2B3133"
+                                 Geometry="M42,46 H214 A8,8 0 0 1 222,54 V188 A8,8 0 0 1 214,196 H42 A8,8 0 0 1 34,188 V54 A8,8 0 0 1 42,46 Z" />
+                <!-- Ledge -->
+                <GeometryDrawing Brush="#7A5032"
+                                 Geometry="M38,208 H218 A4,4 0 0 1 218,216 H38 A4,4 0 0 1 38,208 Z" />
+                <!-- Chalk -->
+                <GeometryDrawing Brush="#F1EDE3"
+                                 Geometry="M168.5,199 H193.5 A4.5,4.5 0 0 1 193.5,208 H168.5 A4.5,4.5 0 0 1 168.5,199 Z" />
+                <!-- Prompt >_ -->
+                <GeometryDrawing Geometry="M64,76 L90,96 L64,116 M102,118 L134,118">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#F1EDE3" Thickness="12" LineCap="Round" LineJoin="Round" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+</ResourceDictionary>

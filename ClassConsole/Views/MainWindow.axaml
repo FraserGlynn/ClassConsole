@@ -12,7 +12,7 @@
         mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
         x:Class="ClassConsole.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Icon="/Assets/avalonia-logo.ico"
+        Icon="/Assets/classconsole.ico"
         Title="{x:Static resources:Strings.App_Title}"
         Width="1200" Height="800"
         MinWidth="800" MinHeight="500"
@@ -37,9 +37,18 @@
                     Background="Transparent"
                     chrome:WindowDecorationProperties.ElementRole="TitleBar">
                 <Grid ColumnDefinitions="*,Auto,Auto,Auto">
-                    <TextBlock Classes="TitleLarge"
-                               Text="{x:Static resources:Strings.App_Title}"
+                    <!-- Hidden on the connect prompt, which shows the logo itself -->
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="12"
+                                VerticalAlignment="Center"
+                                IsVisible="{Binding !ShowConnectPrompt}">
+                        <Image Source="{StaticResource ClassConsoleLogo}"
+                               Width="32" Height="32"
                                VerticalAlignment="Center" />
+                        <TextBlock Classes="TitleLarge"
+                                   Text="{x:Static resources:Strings.App_Title}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
                     <StackPanel Grid.Column="1"
                                 Orientation="Horizontal"
                                 Spacing="4"
@@ -81,9 +90,9 @@
                             VerticalAlignment="Center"
                             MaxWidth="480"
                             Spacing="12">
-                    <controls:MaterialIcon Data="{StaticResource SchoolIcon}"
-                              Width="48" Height="48"
-                              Foreground="{DynamicResource PrimaryBrush}" />
+                    <Image Source="{StaticResource ClassConsoleLogo}"
+                           Width="96" Height="96"
+                           HorizontalAlignment="Center" />
                     <TextBlock Classes="HeadlineSmall"
                                HorizontalAlignment="Center"
                                Text="{x:Static resources:Strings.MainWindow_ConnectTitle}" />
