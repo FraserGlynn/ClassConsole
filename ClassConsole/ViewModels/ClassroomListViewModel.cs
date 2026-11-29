@@ -165,7 +165,26 @@ namespace ClassConsole.ViewModels
             }
         }
 
-        public IReadOnlyList<int> PageSizeOptions { get; } = new List<int> { 25, 50, 100 };
+        private static readonly int[] _pageSizes = { 25, 50, 100 };
+
+        public IReadOnlyList<PageSizeOptionViewModel> PageSizeOptions
+        {
+            get => Get<IReadOnlyList<PageSizeOptionViewModel>>(Array.Empty<PageSizeOptionViewModel>());
+            private set => Set(value);
+        }
+
+        public bool IsPageSizeMenuOpen
+        {
+            get => Get<bool>();
+            set
+            {
+                if (Set(value) && value)
+                {
+                    // Made afresh each time so the current size is the one shown selected
+                    PageSizeOptions = _pageSizes.Select(size => new PageSizeOptionViewModel(size, size == PageSize, PickPageSize)).ToList();
+                }
+            }
+        }
 
         public int PageSize
         {
@@ -337,6 +356,12 @@ namespace ClassConsole.ViewModels
                 Rows.Refresh();
                 PageContentsChanged();
             }, DispatcherPriority.Background);
+        }
+
+        private void PickPageSize(int size)
+        {
+            PageSize = size;
+            IsPageSizeMenuOpen = false;
         }
 
         private void OpenClassroom(object? parameter)

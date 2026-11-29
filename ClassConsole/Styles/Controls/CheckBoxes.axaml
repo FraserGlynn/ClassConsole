@@ -1,8 +1,12 @@
 <!-- M3 checkbox: https://m3.material.io/components/checkbox/specs -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:controls="using:ClassConsole.Controls">
+                    xmlns:styles="using:ClassConsole.Styles">
 
+    <!--
+        Animated like Google's own: ticking it grows the fill in from 60% and draws the tick from its short end,
+        slowing as it lands. Unticking runs the other way, quicker and speeding up as it goes.
+    -->
     <ControlTheme x:Key="M3CheckBox" TargetType="CheckBox">
         <Setter Property="Foreground" Value="{DynamicResource OnSurfaceBrush}" />
         <Setter Property="Background" Value="Transparent" />
@@ -16,26 +20,31 @@
                                 CornerRadius="{StaticResource CornerFull}"
                                 Background="{DynamicResource OnSurfaceBrush}"
                                 Opacity="0" />
-                        <Border Name="PART_Box"
-                                Width="18" Height="18"
-                                CornerRadius="2"
-                                BorderThickness="2"
-                                BorderBrush="{DynamicResource OnSurfaceVariantBrush}"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center">
-                            <Panel>
-                                <!-- The full 18 by 18 box, as the tick is drawn on its 24 by 24 grid with space around it -->
-                                <controls:MaterialIcon Name="PART_Check"
-                                          Data="{StaticResource CheckIcon}"
-                                          Width="18" Height="18"
-                                          Foreground="{DynamicResource OnPrimaryBrush}"
-                                          IsVisible="False" />
-                                <Border Name="PART_Dash"
-                                        Width="10" Height="2"
-                                        Background="{DynamicResource OnPrimaryBrush}"
-                                        IsVisible="False" />
-                            </Panel>
-                        </Border>
+                        <Panel Name="PART_Box"
+                               Width="18" Height="18"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center">
+                            <Border Name="PART_Outline"
+                                    CornerRadius="2"
+                                    BorderThickness="2"
+                                    BorderBrush="{DynamicResource OnSurfaceVariantBrush}" />
+                            <Border Name="PART_Fill"
+                                    CornerRadius="2"
+                                    Background="{DynamicResource PrimaryBrush}"
+                                    Opacity="0"
+                                    RenderTransform="scale(0.6)" />
+                            <!-- The tick as a line on the 18 by 18 box, so it can be drawn in with a dash -->
+                            <Path Name="PART_Check"
+                                  Data="M 3.5,9.5 L 7,13 L 14.5,5.5"
+                                  Stroke="{DynamicResource OnPrimaryBrush}"
+                                  StrokeThickness="2"
+                                  StrokeDashArray="8,8"
+                                  StrokeDashOffset="8" />
+                            <Border Name="PART_Dash"
+                                    Width="10" Height="2"
+                                    Background="{DynamicResource OnPrimaryBrush}"
+                                    RenderTransform="scaleX(0)" />
+                        </Panel>
                     </Panel>
                     <ContentPresenter Name="PART_ContentPresenter"
                                       Grid.Column="1"
@@ -48,15 +57,56 @@
             </ControlTemplate>
         </Setter>
 
-        <Style Selector="^:checked /template/ Border#PART_Box, ^:indeterminate /template/ Border#PART_Box">
-            <Setter Property="Background" Value="{DynamicResource PrimaryBrush}" />
-            <Setter Property="BorderThickness" Value="0" />
+        <!-- Unticking: quick, speeding up. The Transitions come first so they're in place before the values change. -->
+        <Style Selector="^ /template/ Border#PART_Fill">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="{x:Static styles:Motion.Short3}" Easing="{StaticResource EmphasizedAccelerate}" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="{x:Static styles:Motion.Short3}" Easing="{StaticResource EmphasizedAccelerate}" />
+                </Transitions>
+            </Setter>
         </Style>
-        <Style Selector="^:checked /template/ controls|MaterialIcon#PART_Check">
-            <Setter Property="IsVisible" Value="True" />
+        <Style Selector="^ /template/ Path#PART_Check">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="StrokeDashOffset" Duration="{x:Static styles:Motion.Short3}" Easing="{StaticResource EmphasizedAccelerate}" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^ /template/ Border#PART_Dash">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="{x:Static styles:Motion.Short3}" Easing="{StaticResource EmphasizedAccelerate}" />
+                </Transitions>
+            </Setter>
+        </Style>
+
+        <!-- Ticking: slower, slowing down as it lands -->
+        <Style Selector="^:checked /template/ Border#PART_Fill, ^:indeterminate /template/ Border#PART_Fill">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="{x:Static styles:Motion.Medium3}" Easing="{StaticResource EmphasizedDecelerate}" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="{x:Static styles:Motion.Medium3}" Easing="{StaticResource EmphasizedDecelerate}" />
+                </Transitions>
+            </Setter>
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="RenderTransform" Value="scale(1)" />
+        </Style>
+        <Style Selector="^:checked /template/ Path#PART_Check">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="StrokeDashOffset" Duration="{x:Static styles:Motion.Medium3}" Easing="{StaticResource EmphasizedDecelerate}" />
+                </Transitions>
+            </Setter>
+            <Setter Property="StrokeDashOffset" Value="0" />
         </Style>
         <Style Selector="^:indeterminate /template/ Border#PART_Dash">
-            <Setter Property="IsVisible" Value="True" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="{x:Static styles:Motion.Medium3}" Easing="{StaticResource EmphasizedDecelerate}" />
+                </Transitions>
+            </Setter>
+            <Setter Property="RenderTransform" Value="scaleX(1)" />
         </Style>
         <Style Selector="^:checked /template/ Border#PART_StateLayer">
             <Setter Property="Background" Value="{DynamicResource PrimaryBrush}" />
@@ -72,7 +122,7 @@
             <Setter Property="Opacity" Value="{StaticResource StatePressedOpacity}" />
         </Style>
 
-        <Style Selector="^:disabled /template/ Border#PART_Box">
+        <Style Selector="^:disabled /template/ Panel#PART_Box">
             <Setter Property="Opacity" Value="{StaticResource DisabledContentOpacity}" />
         </Style>
     </ControlTheme>

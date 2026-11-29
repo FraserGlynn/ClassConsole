@@ -30,10 +30,36 @@
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource OnSurfaceVariantBrush}"
                                    Text="{x:Static resources:Strings.Paging_RowsPerPage}" />
-                        <ComboBox ItemsSource="{Binding PageSizeOptions}"
-                                  SelectedItem="{Binding PageSize}"
-                                  MinWidth="80"
-                                  VerticalAlignment="Center" />
+                        <!-- The same field and menu as States, small and without a label of its own -->
+                        <Panel VerticalAlignment="Center">
+                            <controls:DropdownField Name="PageSizeField"
+                                                    Classes="Small"
+                                                    Width="88"
+                                                    Content="{Binding PageSize}"
+                                                    IsChecked="{Binding IsPageSizeMenuOpen, Mode=TwoWay}" />
+
+                            <controls:MenuPopup PlacementTarget="{Binding #PageSizeField}"
+                                                Placement="TopEdgeAlignedLeft"
+                                                IsLightDismissEnabled="True"
+                                                IsOpen="{Binding IsPageSizeMenuOpen, Mode=TwoWay}">
+                                <Border Classes="MenuSurface" Width="{Binding #PageSizeField.Bounds.Width}">
+                                    <Border.RenderTransform>
+                                        <ScaleTransform />
+                                    </Border.RenderTransform>
+                                    <ItemsControl ItemsSource="{Binding PageSizeOptions}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:PageSizeOptionViewModel">
+                                                <ToggleButton Theme="{StaticResource MenuSelectableItem}"
+                                                              IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                                              Command="{Binding PickCommand}">
+                                                    <TextBlock Text="{Binding Size}" VerticalAlignment="Center" />
+                                                </ToggleButton>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Border>
+                            </controls:MenuPopup>
+                        </Panel>
                         <TextBlock Classes="BodySmall"
                                    VerticalAlignment="Center"
                                    Margin="24,0"
