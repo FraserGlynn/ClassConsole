@@ -7,7 +7,7 @@ using System.Linq;
 namespace ClassConsole.Filtering
 {
     /// <summary>
-    /// Holds the search text, the filter chips and the state filter, so the filter bar and the list work
+    /// Holds the filter chips and the state filter, so the filter bar and the list work
     /// from the same filters.
     /// </summary>
     public class ClassroomFilterManager
@@ -19,8 +19,6 @@ namespace ClassConsole.Filtering
 
         // Kept apart from the chips as it has its own chip that can't be removed
         public StateFilter StateFilter { get; private set; }
-
-        public string SearchText { get; private set; } = string.Empty;
 
         public event EventHandler<FiltersChangedEventArgs>? FiltersChanged;
 
@@ -58,26 +56,14 @@ namespace ClassConsole.Filtering
         }
 
         /// <summary>
-        /// Removes the chips and search text. The state filter stays as it is.
+        /// Removes the chips. The state filter stays as it is.
         /// </summary>
         public void Clear()
         {
             bool hadExternalFilters = _filters.Any(filter => filter.IsLocal == false);
 
             _filters.Clear();
-            SearchText = string.Empty;
             RaiseFiltersChanged(hadExternalFilters);
-        }
-
-        public void SetSearchText(string text)
-        {
-            if (text == SearchText)
-            {
-                return;
-            }
-
-            SearchText = text;
-            RaiseFiltersChanged(false);
         }
 
         public void SetStates(IEnumerable<ClassroomState> states)
@@ -108,11 +94,6 @@ namespace ClassConsole.Filtering
 
         public bool Matches(ClassroomModel classroom)
         {
-            if (MatchesSearchText(classroom) == false)
-            {
-                return false;
-            }
-
             foreach (LocalClassroomFilter filter in _filters.OfType<LocalClassroomFilter>())
             {
                 if (filter.Filter(classroom) == false)
@@ -122,18 +103,6 @@ namespace ClassConsole.Filtering
             }
 
             return true;
-        }
-
-        private bool MatchesSearchText(ClassroomModel classroom)
-        {
-            string text = SearchText.Trim();
-            if (text.Length == 0)
-            {
-                return true;
-            }
-
-            return classroom.Name.Contains(text, StringComparison.OrdinalIgnoreCase)
-                || classroom.Section.Contains(text, StringComparison.OrdinalIgnoreCase);
         }
 
         private void RaiseFiltersChanged(bool isQueryChanged)

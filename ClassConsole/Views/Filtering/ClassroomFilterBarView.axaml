@@ -1,3 +1,7 @@
+<!--
+    The search bar works like the people multi picker: filters are chips inside the bar with the text box after them,
+    and it grows taller as they wrap. Keys are handled in the code-behind.
+-->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -9,145 +13,189 @@
              x:Class="ClassConsole.Views.Filtering.ClassroomFilterBarView"
              x:DataType="vm:ClassroomFilterBarViewModel">
 
+    <UserControl.Styles>
+        <Style Selector="Panel#Field:pointerover > Border#FieldStateLayer">
+            <Setter Property="Opacity" Value="{StaticResource StateHoverOpacity}" />
+        </Style>
+    </UserControl.Styles>
+
     <!-- The top margin leaves room for the States field's label -->
-    <StackPanel Margin="16,8,16,12" Spacing="12">
-        <StackPanel Orientation="Horizontal" Spacing="12">
-            <Panel>
-                <TextBox Name="SearchBox"
-                         Theme="{StaticResource SearchField}"
-                         Width="400"
-                         PlaceholderText="{x:Static resources:Strings.FilterBar_SearchPlaceholder}"
-                         Text="{Binding SearchText}">
-                    <TextBox.InnerLeftContent>
-                        <controls:MaterialIcon Data="{StaticResource SearchIcon}" />
-                    </TextBox.InnerLeftContent>
-                    <TextBox.KeyBindings>
-                        <KeyBinding Gesture="Enter" Command="{Binding AddFirstSuggestionCommand}" />
-                    </TextBox.KeyBindings>
-                </TextBox>
+    <Grid ColumnDefinitions="*,Auto" Margin="16,8,16,12">
+        <!-- M3 search bar: https://m3.material.io/components/search/specs. A fixed radius so it's a pill on one line. -->
+        <Panel Name="Field"
+               MinHeight="56"
+               Cursor="Ibeam"
+               PointerPressed="Field_PointerPressed">
+            <Border Background="{DynamicResource SurfaceContainerHighBrush}" CornerRadius="28" />
+            <Border Name="FieldStateLayer"
+                    Background="{DynamicResource OnSurfaceBrush}"
+                    CornerRadius="28"
+                    Opacity="0"
+                    IsHitTestVisible="False" />
 
-                <!-- Turns what's been typed into a filter chip -->
-                <controls:MenuPopup PlacementTarget="{Binding #SearchBox}"
-                       Placement="BottomEdgeAlignedLeft"
-                       IsLightDismissEnabled="True"
-                       IsOpen="{Binding IsSuggestionsOpen, Mode=TwoWay}">
-                    <Border Classes="MenuSurface">
-                        <Border.RenderTransform>
-                            <ScaleTransform />
-                        </Border.RenderTransform>
-                        <StackPanel>
-                            <ItemsControl ItemsSource="{Binding Suggestions}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:FilterSuggestionViewModel">
-                                        <Button Theme="{StaticResource MenuItemButton}"
-                                                Content="{Binding Text}"
-                                                Command="{Binding AddCommand}" />
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+            <!-- The icon and clear button line up with the first row as the bar grows -->
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="16,12,8,12">
+                <controls:MaterialIcon Data="{StaticResource SearchIcon}"
+                                       VerticalAlignment="Top"
+                                       Margin="0,4,0,0"
+                                       Foreground="{DynamicResource OnSurfaceVariantBrush}" />
 
-                            <!-- People found in the directory, to show only the classrooms they teach or are a student in -->
-                            <ProgressBar IsIndeterminate="True"
-                                         Margin="12,8"
-                                         IsVisible="{Binding PeopleSearch.IsSearching}" />
-                            <StackPanel IsVisible="{Binding HasPersonSuggestions}">
-                                <Border Height="1" Margin="0,4" Background="{DynamicResource OutlineVariantBrush}" />
-                                <TextBlock Classes="LabelMedium"
-                                           Margin="12,8,12,4"
-                                           Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                                           Text="{x:Static resources:Strings.FilterBar_PeopleHeading}" />
-                                <ItemsControl ItemsSource="{Binding PersonSuggestions}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:PersonFilterSuggestionViewModel">
-                                            <Grid ColumnDefinitions="*,Auto,Auto" Margin="12,4,4,4">
-                                                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                                                    <TextBlock Classes="BodyLarge" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
-                                                    <TextBlock Classes="BodySmall"
-                                                               TextTrimming="CharacterEllipsis"
-                                                               Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                                                               Text="{Binding Email}" />
-                                                </StackPanel>
-                                                <Button Grid.Column="1"
-                                                        Theme="{StaticResource TextButton}"
-                                                        Content="{x:Static resources:Strings.FilterBar_AsTeacher}"
-                                                        ToolTip.Tip="{x:Static resources:Strings.FilterBar_AsTeacherTip}"
-                                                        Command="{Binding AddAsTeacherCommand}" />
-                                                <Button Grid.Column="2"
-                                                        Theme="{StaticResource TextButton}"
-                                                        Content="{x:Static resources:Strings.FilterBar_AsStudent}"
-                                                        ToolTip.Tip="{x:Static resources:Strings.FilterBar_AsStudentTip}"
-                                                        Command="{Binding AddAsStudentCommand}" />
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-                </controls:MenuPopup>
-            </Panel>
+                <ItemsControl Grid.Column="1"
+                              Margin="12,0,8,0"
+                              VerticalAlignment="Center"
+                              ItemsSource="{Binding FieldItems}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.DataTemplates>
+                        <DataTemplate DataType="vm:FilterChipViewModel">
+                            <Border Classes="InputChip"
+                                    Classes.Highlighted="{Binding IsHighlighted}"
+                                    Cursor="Arrow">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="{Binding Text}" />
+                                    <Button Theme="{StaticResource ChipRemoveButton}"
+                                            Focusable="False"
+                                            Command="{Binding RemoveCommand}"
+                                            ToolTip.Tip="{x:Static resources:Strings.FilterBar_RemoveFilter}">
+                                        <controls:MaterialIcon Data="{StaticResource CloseIcon}" Width="18" Height="18" />
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                        <!-- The bar's view model stands for the text box, which always comes last -->
+                        <DataTemplate DataType="vm:ClassroomFilterBarViewModel">
+                            <TextBox Name="SearchBox"
+                                     Theme="{StaticResource BareTextBox}"
+                                     MinWidth="200"
+                                     Height="32"
+                                     Padding="4,0"
+                                     PlaceholderText="{x:Static resources:Strings.FilterBar_SearchPlaceholder}"
+                                     Text="{Binding SearchText}"
+                                     Loaded="SearchBox_Loaded" />
+                        </DataTemplate>
+                    </ItemsControl.DataTemplates>
+                </ItemsControl>
 
-            <Panel>
-                <controls:DropdownField Name="StatesField"
-                                        Width="280"
-                                        Label="{x:Static resources:Strings.FilterBar_States}"
-                                        Content="{Binding StatesText}"
-                                        IsChecked="{Binding IsStateMenuOpen, Mode=TwoWay}" />
+                <Button Grid.Column="2"
+                        Theme="{StaticResource IconButton}"
+                        VerticalAlignment="Top"
+                        Margin="0,-4,0,0"
+                        Cursor="Hand"
+                        IsVisible="{Binding HasContent}"
+                        Command="{Binding ClearCommand}"
+                        ToolTip.Tip="{x:Static resources:Strings.FilterBar_ClearFilters}">
+                    <controls:MaterialIcon Data="{StaticResource CloseIcon}" />
+                </Button>
+            </Grid>
 
-                <controls:MenuPopup PlacementTarget="{Binding #StatesField}"
-                       Placement="BottomEdgeAlignedLeft"
-                       IsLightDismissEnabled="True"
-                       IsOpen="{Binding IsStateMenuOpen, Mode=TwoWay}">
-                    <Border Classes="MenuSurface" Width="{Binding #StatesField.Bounds.Width}">
-                        <Border.RenderTransform>
-                            <ScaleTransform />
-                        </Border.RenderTransform>
-                        <ItemsControl ItemsSource="{Binding StateOptions}">
+            <!-- Turns what's been typed into a filter chip. Placed against the text box in the code-behind, so it follows the caret. -->
+            <controls:MenuPopup Name="SuggestionsPopup"
+                                Placement="BottomEdgeAlignedLeft"
+                                VerticalOffset="12"
+                                IsLightDismissEnabled="True"
+                                IsOpen="{Binding IsSuggestionsOpen, Mode=TwoWay}">
+                <Border Classes="MenuSurface">
+                    <Border.RenderTransform>
+                        <ScaleTransform />
+                    </Border.RenderTransform>
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Suggestions}">
                             <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:StateOptionViewModel">
-                                    <ToggleButton Theme="{StaticResource MenuSelectableItem}"
-                                                  IsChecked="{Binding IsSelected}">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <controls:MaterialIcon Data="{StaticResource CheckIcon}"
-                                                      Width="18" Height="18"
-                                                      IsVisible="{Binding IsSelected}" />
-                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                                        </StackPanel>
-                                    </ToggleButton>
+                                <DataTemplate x:DataType="vm:FilterSuggestionViewModel">
+                                    <Button Theme="{StaticResource MenuItemButton}"
+                                            Classes.Highlighted="{Binding IsHighlighted}"
+                                            Focusable="False"
+                                            Content="{Binding Text}"
+                                            Command="{Binding AddCommand}"
+                                            PointerEntered="Suggestion_PointerEntered" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                    </Border>
-                </controls:MenuPopup>
-            </Panel>
 
-            <Button Theme="{StaticResource TextButton}"
-                    VerticalAlignment="Center"
-                    IsVisible="{Binding HasChips}"
-                    Content="{x:Static resources:Strings.FilterBar_ClearFilters}"
-                    Command="{Binding ClearFiltersCommand}" />
-        </StackPanel>
-
-        <ItemsControl ItemsSource="{Binding Chips}" IsVisible="{Binding HasChips}">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <WrapPanel ItemSpacing="8" LineSpacing="8" />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:FilterChipViewModel">
-                    <Border Classes="InputChip">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="{Binding Text}" />
-                            <Button Theme="{StaticResource ChipRemoveButton}"
-                                    Command="{Binding RemoveCommand}"
-                                    ToolTip.Tip="{x:Static resources:Strings.FilterBar_RemoveFilter}">
-                                <controls:MaterialIcon Data="{StaticResource CloseIcon}" Width="18" Height="18" />
-                            </Button>
+                        <!-- People found in the directory, to show only the classrooms they teach or are a student in -->
+                        <ProgressBar IsIndeterminate="True"
+                                     Margin="12,8"
+                                     IsVisible="{Binding PeopleSearch.IsSearching}" />
+                        <StackPanel IsVisible="{Binding HasPersonSuggestions}">
+                            <Border Height="1" Margin="0,4" Background="{DynamicResource OutlineVariantBrush}" />
+                            <TextBlock Classes="LabelMedium"
+                                       Margin="12,8,12,4"
+                                       Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                       Text="{x:Static resources:Strings.FilterBar_PeopleHeading}" />
+                            <ItemsControl ItemsSource="{Binding PersonSuggestions}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PersonFilterSuggestionViewModel">
+                                        <Grid ColumnDefinitions="*,Auto,Auto" Margin="12,4,4,4">
+                                            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                                <TextBlock Classes="BodyLarge" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+                                                <TextBlock Classes="BodySmall"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                                                           Text="{Binding Email}" />
+                                            </StackPanel>
+                                            <Button Grid.Column="1"
+                                                    Name="AsTeacherButton"
+                                                    Theme="{StaticResource TextButton}"
+                                                    Classes.Highlighted="{Binding IsTeacherHighlighted}"
+                                                    Focusable="False"
+                                                    Content="{x:Static resources:Strings.FilterBar_AsTeacher}"
+                                                    ToolTip.Tip="{x:Static resources:Strings.FilterBar_AsTeacherTip}"
+                                                    Command="{Binding AddAsTeacherCommand}"
+                                                    PointerEntered="Suggestion_PointerEntered" />
+                                            <Button Grid.Column="2"
+                                                    Name="AsStudentButton"
+                                                    Theme="{StaticResource TextButton}"
+                                                    Classes.Highlighted="{Binding IsStudentHighlighted}"
+                                                    Focusable="False"
+                                                    Content="{x:Static resources:Strings.FilterBar_AsStudent}"
+                                                    ToolTip.Tip="{x:Static resources:Strings.FilterBar_AsStudentTip}"
+                                                    Command="{Binding AddAsStudentCommand}"
+                                                    PointerEntered="Suggestion_PointerEntered" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
-                    </Border>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
-    </StackPanel>
+                    </StackPanel>
+                </Border>
+            </controls:MenuPopup>
+        </Panel>
+
+        <Panel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Top">
+            <controls:DropdownField Name="StatesField"
+                                    Width="280"
+                                    Label="{x:Static resources:Strings.FilterBar_States}"
+                                    Content="{Binding StatesText}"
+                                    IsChecked="{Binding IsStateMenuOpen, Mode=TwoWay}" />
+
+            <controls:MenuPopup PlacementTarget="{Binding #StatesField}"
+                                Placement="BottomEdgeAlignedLeft"
+                                IsLightDismissEnabled="True"
+                                IsOpen="{Binding IsStateMenuOpen, Mode=TwoWay}">
+                <Border Classes="MenuSurface" Width="{Binding #StatesField.Bounds.Width}">
+                    <Border.RenderTransform>
+                        <ScaleTransform />
+                    </Border.RenderTransform>
+                    <ItemsControl ItemsSource="{Binding StateOptions}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:StateOptionViewModel">
+                                <ToggleButton Theme="{StaticResource MenuSelectableItem}"
+                                              IsChecked="{Binding IsSelected}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <controls:MaterialIcon Data="{StaticResource CheckIcon}"
+                                                               Width="18" Height="18"
+                                                               IsVisible="{Binding IsSelected}" />
+                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </ToggleButton>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+            </controls:MenuPopup>
+        </Panel>
+    </Grid>
 </UserControl>

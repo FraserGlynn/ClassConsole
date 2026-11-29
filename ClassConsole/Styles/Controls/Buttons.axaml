@@ -61,6 +61,10 @@
         <Style Selector="^:focus-visible /template/ Border#PART_StateLayer">
             <Setter Property="Opacity" Value="{StaticResource StateFocusOpacity}" />
         </Style>
+        <!-- The keyboard's highlight in a menu, e.g. the search suggestions, which look the same as hovering -->
+        <Style Selector="^.Highlighted /template/ Border#PART_StateLayer">
+            <Setter Property="Opacity" Value="{StaticResource StateHoverOpacity}" />
+        </Style>
         <Style Selector="^:pressed /template/ Border#PART_StateLayer">
             <Setter Property="Opacity" Value="{StaticResource StatePressedOpacity}" />
         </Style>
