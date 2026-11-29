@@ -385,7 +385,8 @@
                             Margin="12,-8,0,0"
                             Padding="4,0"
                             Background="{DynamicResource TextFieldLabelBackgroundBrush}"
-                            IsHitTestVisible="False">
+                            IsHitTestVisible="False"
+                            IsVisible="{TemplateBinding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                         <TextBlock Name="PART_Label"
                                    Text="{TemplateBinding Label}"
                                    Foreground="{DynamicResource OnSurfaceVariantBrush}"
@@ -414,6 +415,17 @@
         </Style>
         <Style Selector="^:checked /template/ controls|MaterialIcon#PART_Arrow">
             <Setter Property="RenderTransform" Value="rotate(180deg)" />
+        </Style>
+
+        <!--
+            Small, for a field with its label beside it rather than on it, like rows per page. M3 doesn't have a
+            dense field, so this follows its small icon button's 40 high and Body Medium text.
+        -->
+        <Style Selector="^.Small">
+            <Setter Property="MinHeight" Value="40" />
+            <Setter Property="Padding" Value="12,0,8,0" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="LetterSpacing" Value="0.25" />
         </Style>
 
         <Style Selector="^:disabled /template/ Border#PART_Outline">

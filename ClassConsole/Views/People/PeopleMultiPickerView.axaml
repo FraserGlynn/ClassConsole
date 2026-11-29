@@ -112,10 +112,15 @@
                          VerticalAlignment="Bottom"
                          IsVisible="{Binding Search.IsLoadingMore}" />
 
-            <!-- While a new search loads, along the top where the first results will appear -->
-            <ProgressBar IsIndeterminate="True"
-                         VerticalAlignment="Top"
-                         IsVisible="{Binding Search.IsSearching}" />
+            <!-- While a new search loads, in the middle of where the results will appear -->
+            <Arc Classes="Spinner Large"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center"
+                 IsVisible="{Binding Search.IsSearching}">
+                <Arc.RenderTransform>
+                    <RotateTransform />
+                </Arc.RenderTransform>
+            </Arc>
 
             <TextBlock Classes="BodyMedium"
                        HorizontalAlignment="Center"

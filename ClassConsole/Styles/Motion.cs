@@ -21,6 +21,7 @@ namespace ClassConsole.Styles
         public static TimeSpan Short4 => Pick(200);
         public static TimeSpan Medium1 => Pick(250);
         public static TimeSpan Medium2 => Pick(300);
+        public static TimeSpan Medium3 => Pick(350);
         public static TimeSpan Medium4 => Pick(400);
 
         /// <summary>
