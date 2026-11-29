@@ -101,6 +101,87 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Add.
+        /// </summary>
+        public static string AddPeopleDialog_Action {
+            get {
+                return ResourceManager.GetString("AddPeopleDialog_Action", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to As students.
+        /// </summary>
+        public static string AddPeopleDialog_AsStudents {
+            get {
+                return ResourceManager.GetString("AddPeopleDialog_AsStudents", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to As teachers.
+        /// </summary>
+        public static string AddPeopleDialog_AsTeachers {
+            get {
+                return ResourceManager.GetString("AddPeopleDialog_AsTeachers", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Not everyone could be added to {0}.
+        /// </summary>
+        public static string AddPeopleDialog_Failures {
+            get {
+                return ResourceManager.GetString("AddPeopleDialog_Failures", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Add these people as students to {0}. Anyone already in a classroom is left as they are..
+        /// </summary>
+        public static string AddPeopleDialog_MessageStudents {
+            get {
+                return ResourceManager.GetString("AddPeopleDialog_MessageStudents", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Add these people as teachers to {0}. Anyone already in a classroom is left as they are..
+        /// </summary>
+        public static string AddPeopleDialog_MessageTeachers {
+            get {
+                return ResourceManager.GetString("AddPeopleDialog_MessageTeachers", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Added everyone to {0}..
+        /// </summary>
+        public static string AddPeopleDialog_Result {
+            get {
+                return ResourceManager.GetString("AddPeopleDialog_Result", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Find people to add.
+        /// </summary>
+        public static string AddPeopleDialog_Search {
+            get {
+                return ResourceManager.GetString("AddPeopleDialog_Search", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Add people.
+        /// </summary>
+        public static string AddPeopleDialog_Title {
+            get {
+                return ResourceManager.GetString("AddPeopleDialog_Title", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to ClassConsole.
         /// </summary>
         public static string App_Title {
@@ -578,6 +659,15 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Details.
+        /// </summary>
+        public static string Details_DetailsTab {
+            get {
+                return ResourceManager.GetString("Details_DetailsTab", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Discard.
         /// </summary>
         public static string Details_Discard {
@@ -776,11 +866,74 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Student is.
+        /// </summary>
+        public static string Filter_Student {
+            get {
+                return ResourceManager.GetString("Filter_Student", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Teacher is.
+        /// </summary>
+        public static string Filter_Teacher {
+            get {
+                return ResourceManager.GetString("Filter_Teacher", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Student.
+        /// </summary>
+        public static string FilterBar_AsStudent {
+            get {
+                return ResourceManager.GetString("FilterBar_AsStudent", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Only show classrooms they're a student in.
+        /// </summary>
+        public static string FilterBar_AsStudentTip {
+            get {
+                return ResourceManager.GetString("FilterBar_AsStudentTip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Teacher.
+        /// </summary>
+        public static string FilterBar_AsTeacher {
+            get {
+                return ResourceManager.GetString("FilterBar_AsTeacher", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Only show classrooms they teach.
+        /// </summary>
+        public static string FilterBar_AsTeacherTip {
+            get {
+                return ResourceManager.GetString("FilterBar_AsTeacherTip", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Clear filters.
         /// </summary>
         public static string FilterBar_ClearFilters {
             get {
                 return ResourceManager.GetString("FilterBar_ClearFilters", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to People.
+        /// </summary>
+        public static string FilterBar_PeopleHeading {
+            get {
+                return ResourceManager.GetString("FilterBar_PeopleHeading", resourceCulture);
             }
         }
 
@@ -830,11 +983,29 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to This classroom is full. Google limits how many people can be in one classroom..
+        /// </summary>
+        public static string GoogleError_CourseMemberLimitReached {
+            get {
+                return ResourceManager.GetString("GoogleError_CourseMemberLimitReached", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Google won't let this classroom be changed in its current state..
         /// </summary>
         public static string GoogleError_CourseNotModifiable {
             get {
                 return ResourceManager.GetString("GoogleError_CourseNotModifiable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to This classroom already has as many teachers as Google allows (20)..
+        /// </summary>
+        public static string GoogleError_CourseTeacherLimitReached {
+            get {
+                return ResourceManager.GetString("GoogleError_CourseTeacherLimitReached", resourceCulture);
             }
         }
 
@@ -940,6 +1111,15 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to This person is already in as many classrooms as Google allows..
+        /// </summary>
+        public static string GoogleError_UserGroupsMembershipLimitReached {
+            get {
+                return ResourceManager.GetString("GoogleError_UserGroupsMembershipLimitReached", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to ClassConsole uses a Google service account to see every classroom in your organisation. Set one up using the setup guide, then add its key file in settings..
         /// </summary>
         public static string MainWindow_ConnectBody {
@@ -990,6 +1170,51 @@ namespace ClassConsole.Resources {
         public static string MainWindow_Settings {
             get {
                 return ResourceManager.GetString("MainWindow_Settings", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is already a student in this classroom, so they can't be added as a teacher. Remove them as a student first..
+        /// </summary>
+        public static string MemberError_AlreadyStudent {
+            get {
+                return ResourceManager.GetString("MemberError_AlreadyStudent", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is already a teacher in this classroom, so they can't be added as a student. Remove them as a teacher first..
+        /// </summary>
+        public static string MemberError_AlreadyTeacher {
+            get {
+                return ResourceManager.GetString("MemberError_AlreadyTeacher", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The owner can't be removed from their own classroom. Transfer ownership to someone else first..
+        /// </summary>
+        public static string MemberError_CannotRemoveOwner {
+            get {
+                return ResourceManager.GetString("MemberError_CannotRemoveOwner", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Google is still finishing the ownership transfer. Try removing them again in a few minutes..
+        /// </summary>
+        public static string MemberError_OwnershipTransferInProgress {
+            get {
+                return ResourceManager.GetString("MemberError_OwnershipTransferInProgress", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't find {0}. Check they're in your organisation and their account hasn't been deleted..
+        /// </summary>
+        public static string MemberError_UserNotFound {
+            get {
+                return ResourceManager.GetString("MemberError_UserNotFound", resourceCulture);
             }
         }
 
@@ -1048,6 +1273,249 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Add a student.
+        /// </summary>
+        public static string People_AddStudent {
+            get {
+                return ResourceManager.GetString("People_AddStudent", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Add a teacher.
+        /// </summary>
+        public static string People_AddTeacher {
+            get {
+                return ResourceManager.GetString("People_AddTeacher", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Remove and save.
+        /// </summary>
+        public static string People_ConfirmRemoveAction {
+            get {
+                return ResourceManager.GetString("People_ConfirmRemoveAction", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} people will be removed from this classroom. They'll lose access to it, but their work is kept and they can be added back later..
+        /// </summary>
+        public static string People_ConfirmRemoveMany {
+            get {
+                return ResourceManager.GetString("People_ConfirmRemoveMany", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 1 person will be removed from this classroom. They'll lose access to it, but their work is kept and they can be added back later..
+        /// </summary>
+        public static string People_ConfirmRemoveOne {
+            get {
+                return ResourceManager.GetString("People_ConfirmRemoveOne", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Remove people?.
+        /// </summary>
+        public static string People_ConfirmRemoveTitle {
+            get {
+                return ResourceManager.GetString("People_ConfirmRemoveTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to People.
+        /// </summary>
+        public static string People_Heading {
+            get {
+                return ResourceManager.GetString("People_Heading", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Make owner.
+        /// </summary>
+        public static string People_MakeOwner {
+            get {
+                return ResourceManager.GetString("People_MakeOwner", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Owner.
+        /// </summary>
+        public static string People_Owner {
+            get {
+                return ResourceManager.GetString("People_Owner", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Pick someone else.
+        /// </summary>
+        public static string People_PickSomeoneElse {
+            get {
+                return ResourceManager.GetString("People_PickSomeoneElse", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Remove.
+        /// </summary>
+        public static string People_Remove {
+            get {
+                return ResourceManager.GetString("People_Remove", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Students ({0:N0}).
+        /// </summary>
+        public static string People_StudentsHeading {
+            get {
+                return ResourceManager.GetString("People_StudentsHeading", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to People ({0:N0}).
+        /// </summary>
+        public static string People_TabWithCount {
+            get {
+                return ResourceManager.GetString("People_TabWithCount", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Teachers ({0:N0}).
+        /// </summary>
+        public static string People_TeachersHeading {
+            get {
+                return ResourceManager.GetString("People_TeachersHeading", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Undo.
+        /// </summary>
+        public static string People_Undo {
+            get {
+                return ResourceManager.GetString("People_Undo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Will be added.
+        /// </summary>
+        public static string People_WillBeAdded {
+            get {
+                return ResourceManager.GetString("People_WillBeAdded", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Will be added as owner.
+        /// </summary>
+        public static string People_WillBeAddedAsOwner {
+            get {
+                return ResourceManager.GetString("People_WillBeAddedAsOwner", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Will be owner.
+        /// </summary>
+        public static string People_WillBeOwner {
+            get {
+                return ResourceManager.GetString("People_WillBeOwner", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Will be removed.
+        /// </summary>
+        public static string People_WillBeRemoved {
+            get {
+                return ResourceManager.GetString("People_WillBeRemoved", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Keep typing to search.
+        /// </summary>
+        public static string PeoplePicker_KeepTyping {
+            get {
+                return ResourceManager.GetString("PeoplePicker_KeepTyping", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No one found.
+        /// </summary>
+        public static string PeoplePicker_NoResults {
+            get {
+                return ResourceManager.GetString("PeoplePicker_NoResults", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Remove.
+        /// </summary>
+        public static string RemovePersonDialog_Action {
+            get {
+                return ResourceManager.GetString("RemovePersonDialog_Action", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to They couldn't be removed from {0}.
+        /// </summary>
+        public static string RemovePersonDialog_Failures {
+            get {
+                return ResourceManager.GetString("RemovePersonDialog_Failures", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Remove someone from {0}, whether they're a teacher or a student. Classrooms they own are skipped, so transfer those first..
+        /// </summary>
+        public static string RemovePersonDialog_Message {
+            get {
+                return ResourceManager.GetString("RemovePersonDialog_Message", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Removed {0} from {1}..
+        /// </summary>
+        public static string RemovePersonDialog_Result {
+            get {
+                return ResourceManager.GetString("RemovePersonDialog_Result", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Find the person to remove.
+        /// </summary>
+        public static string RemovePersonDialog_Search {
+            get {
+                return ResourceManager.GetString("RemovePersonDialog_Search", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Remove a person.
+        /// </summary>
+        public static string RemovePersonDialog_Title {
+            get {
+                return ResourceManager.GetString("RemovePersonDialog_Title", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Saving credentials securely isn't supported on this operating system yet..
         /// </summary>
         public static string SecretStore_Exception_PlatformNotSupported {
@@ -1071,6 +1539,15 @@ namespace ClassConsole.Resources {
         public static string SelectionBar_Activate {
             get {
                 return ResourceManager.GetString("SelectionBar_Activate", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Add people.
+        /// </summary>
+        public static string SelectionBar_AddPeople {
+            get {
+                return ResourceManager.GetString("SelectionBar_AddPeople", resourceCulture);
             }
         }
 
@@ -1111,11 +1588,29 @@ namespace ClassConsole.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Remove a person.
+        /// </summary>
+        public static string SelectionBar_RemovePerson {
+            get {
+                return ResourceManager.GetString("SelectionBar_RemovePerson", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to {0:N0} selected.
         /// </summary>
         public static string SelectionBar_Selected {
             get {
                 return ResourceManager.GetString("SelectionBar_Selected", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Transfer ownership.
+        /// </summary>
+        public static string SelectionBar_TransferOwnership {
+            get {
+                return ResourceManager.GetString("SelectionBar_TransferOwnership", resourceCulture);
             }
         }
 
@@ -1341,6 +1836,78 @@ namespace ClassConsole.Resources {
         public static string Settings_Title {
             get {
                 return ResourceManager.GetString("Settings_Title", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Transfer.
+        /// </summary>
+        public static string TransferOwnershipDialog_Action {
+            get {
+                return ResourceManager.GetString("TransferOwnershipDialog_Action", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Not everything worked for {0}.
+        /// </summary>
+        public static string TransferOwnershipDialog_Failures {
+            get {
+                return ResourceManager.GetString("TransferOwnershipDialog_Failures", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Make someone the owner of {0}. They're added as a teacher first if they aren't one, and the previous owner stays on as a teacher..
+        /// </summary>
+        public static string TransferOwnershipDialog_Message {
+            get {
+                return ResourceManager.GetString("TransferOwnershipDialog_Message", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Ownership was transferred, but the previous owner couldn't be removed. {0}.
+        /// </summary>
+        public static string TransferOwnershipDialog_PreviousOwnerNotRemoved {
+            get {
+                return ResourceManager.GetString("TransferOwnershipDialog_PreviousOwnerNotRemoved", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Also remove the previous owner.
+        /// </summary>
+        public static string TransferOwnershipDialog_RemovePreviousOwner {
+            get {
+                return ResourceManager.GetString("TransferOwnershipDialog_RemovePreviousOwner", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} now owns {1}..
+        /// </summary>
+        public static string TransferOwnershipDialog_Result {
+            get {
+                return ResourceManager.GetString("TransferOwnershipDialog_Result", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Find the new owner.
+        /// </summary>
+        public static string TransferOwnershipDialog_Search {
+            get {
+                return ResourceManager.GetString("TransferOwnershipDialog_Search", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Transfer ownership.
+        /// </summary>
+        public static string TransferOwnershipDialog_Title {
+            get {
+                return ResourceManager.GetString("TransferOwnershipDialog_Title", resourceCulture);
             }
         }
     }

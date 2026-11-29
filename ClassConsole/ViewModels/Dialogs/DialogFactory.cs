@@ -17,14 +17,16 @@ namespace ClassConsole.ViewModels.Dialogs
         private readonly GoogleServiceProvider _googleServiceProvider;
         private readonly IFileDialogService _fileDialogService;
         private readonly ClassroomsStore _classroomsStore;
+        private readonly IClassroomInteraction _classroomInteraction;
 
-        public DialogFactory(DialogNavigationStore dialogNavigationStore, ISettingsService settingsService, GoogleServiceProvider googleServiceProvider, IFileDialogService fileDialogService, ClassroomsStore classroomsStore)
+        public DialogFactory(DialogNavigationStore dialogNavigationStore, ISettingsService settingsService, GoogleServiceProvider googleServiceProvider, IFileDialogService fileDialogService, ClassroomsStore classroomsStore, IClassroomInteraction classroomInteraction)
         {
             _dialogNavigationStore = dialogNavigationStore;
             _settingsService = settingsService;
             _googleServiceProvider = googleServiceProvider;
             _fileDialogService = fileDialogService;
             _classroomsStore = classroomsStore;
+            _classroomInteraction = classroomInteraction;
         }
 
         public SettingsDialogViewModel CreateSettingsDialog()
@@ -50,6 +52,26 @@ namespace ClassConsole.ViewModels.Dialogs
         public DeleteClassroomsDialogViewModel CreateDeleteDialog(IReadOnlyList<ClassroomModel> classrooms)
         {
             return new DeleteClassroomsDialogViewModel(_dialogNavigationStore, _classroomsStore, classrooms);
+        }
+
+        public AddPeopleDialogViewModel CreateAddPeopleDialog(IReadOnlyList<ClassroomModel> classrooms)
+        {
+            return new AddPeopleDialogViewModel(_dialogNavigationStore, _classroomsStore, _classroomInteraction, classrooms);
+        }
+
+        public RemovePersonDialogViewModel CreateRemovePersonDialog(IReadOnlyList<ClassroomModel> classrooms)
+        {
+            return new RemovePersonDialogViewModel(_dialogNavigationStore, _classroomsStore, _classroomInteraction, classrooms);
+        }
+
+        public TransferOwnershipDialogViewModel CreateTransferOwnershipDialog(IReadOnlyList<ClassroomModel> classrooms)
+        {
+            return new TransferOwnershipDialogViewModel(_dialogNavigationStore, _classroomsStore, _classroomInteraction, classrooms);
+        }
+
+        public ConfirmDialogViewModel CreateConfirmDialog(string title, string message, string confirmText)
+        {
+            return new ConfirmDialogViewModel(_dialogNavigationStore, title, message, confirmText);
         }
     }
 }

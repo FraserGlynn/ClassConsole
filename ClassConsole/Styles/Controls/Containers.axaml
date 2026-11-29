@@ -67,6 +67,17 @@
         <Setter Property="Width" Value="400" />
         <Setter Property="Margin" Value="0,0,16,16" />
     </Style>
+    <!--
+        M3's extra-large windows (1600dp and up) have room for a wider detail pane next to the list:
+        https://m3.material.io/foundations/layout/breakpoints/large-extra-large
+        Two 360 columns with 24 margins and spacer, so the side sheet can show its details and people side by side
+        and the list still has room for all its columns.
+    -->
+    <ContainerQuery Name="ClassroomPage" Query="min-width:1600">
+        <Style Selector="ContentControl.SideSheet">
+            <Setter Property="Width" Value="792" />
+        </Style>
+    </ContainerQuery>
 
     <!--
         M3 floating toolbar, using the vibrant colours: https://m3.material.io/components/toolbars/specs
@@ -112,6 +123,18 @@
                 </KeyFrame>
             </Animation>
         </Style.Animations>
+    </Style>
+
+    <!-- A teacher or student in the side sheet. Someone marked for removal is struck through, and a change waiting for Save is in the primary colour. -->
+    <Style Selector="TextBlock.MemberName.Removed">
+        <Setter Property="TextDecorations" Value="Strikethrough" />
+        <Setter Property="Foreground" Value="{DynamicResource OnSurfaceVariantBrush}" />
+    </Style>
+    <Style Selector="TextBlock.MemberStatus">
+        <Setter Property="Foreground" Value="{DynamicResource OnSurfaceVariantBrush}" />
+    </Style>
+    <Style Selector="TextBlock.MemberStatus.Pending">
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
     </Style>
 
 </Styles>

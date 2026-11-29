@@ -1,6 +1,8 @@
 using ClassConsole.Commands;
 using ClassConsole.Filtering;
 using ClassConsole.Models;
+using ClassConsole.Services.Google;
+using ClassConsole.ViewModels.People;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,6 +32,7 @@ namespace ClassConsole.ViewModels.Filtering
                 if (Set(value))
                 {
                     _filterManager.SetSearchText(value);
+                    PeopleSearch.Search(value);
                     Suggestions = CreateSuggestions();
                     IsSuggestionsOpen = string.IsNullOrWhiteSpace(value) == false;
                 }
@@ -41,6 +44,25 @@ namespace ClassConsole.ViewModels.Filtering
             get => Get<IReadOnlyList<FilterSuggestionViewModel>>();
             private set => Set(value);
         }
+
+        /// <summary>
+        /// People whose name or email starts with what's typed, to filter by their classrooms.
+        /// </summary>
+        public PeopleSearchViewModel PeopleSearch { get; }
+
+        public IReadOnlyList<PersonFilterSuggestionViewModel> PersonSuggestions
+        {
+            get => Get<IReadOnlyList<PersonFilterSuggestionViewModel>>(new List<PersonFilterSuggestionViewModel>());
+            private set
+            {
+                if (Set(value))
+                {
+                    OnPropertyChanged(nameof(HasPersonSuggestions));
+                }
+            }
+        }
+
+        public bool HasPersonSuggestions => PersonSuggestions.Count > 0;
 
         public bool IsSuggestionsOpen
         {
@@ -93,9 +115,12 @@ namespace ClassConsole.ViewModels.Filtering
         public ICommand AddFirstSuggestionCommand { get; }
         public ICommand ClearFiltersCommand { get; }
 
-        public ClassroomFilterBarViewModel(ClassroomFilterManager filterManager)
+        public ClassroomFilterBarViewModel(ClassroomFilterManager filterManager, IClassroomInteraction classroomInteraction)
         {
             _filterManager = filterManager;
+
+            PeopleSearch = new PeopleSearchViewModel(classroomInteraction);
+            PeopleSearch.ResultsChanged += PeopleSearch_ResultsChanged;
 
             Suggestions = new List<FilterSuggestionViewModel>();
             Chips = new List<FilterChipViewModel>();
@@ -110,6 +135,8 @@ namespace ClassConsole.ViewModels.Filtering
         public override void Dispose()
         {
             _filterManager.FiltersChanged -= FilterManager_FiltersChanged;
+            PeopleSearch.ResultsChanged -= PeopleSearch_ResultsChanged;
+            PeopleSearch.Dispose();
             base.Dispose();
         }
 
@@ -124,6 +151,23 @@ namespace ClassConsole.ViewModels.Filtering
             _filterManager.Add(definition.CreateFilter(text));
             SearchText = string.Empty;
             IsSuggestionsOpen = false;
+        }
+
+        private void AddPersonFilter(IClassroomFilter filter)
+        {
+            _filterManager.Add(filter);
+            SearchText = string.Empty;
+            IsSuggestionsOpen = false;
+        }
+
+        private void PeopleSearch_ResultsChanged(object? sender, EventArgs e)
+        {
+            PersonSuggestions = PeopleSearch.Results
+                .Select(user => new PersonFilterSuggestionViewModel(
+                    user,
+                    new RelayCommand(() => AddPersonFilter(new TeacherFilter(user))),
+                    new RelayCommand(() => AddPersonFilter(new StudentFilter(user)))))
+                .ToList();
         }
 
         private void FilterManager_FiltersChanged(object? sender, FiltersChangedEventArgs e)

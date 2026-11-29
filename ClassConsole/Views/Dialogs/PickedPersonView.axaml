@@ -1,0 +1,30 @@
+<!-- The picker for a dialog that needs one person, which becomes a chip once they're picked -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:ClassConsole.Controls"
+             xmlns:people="using:ClassConsole.Views.People"
+             xmlns:resources="using:ClassConsole.Resources"
+             xmlns:vm="using:ClassConsole.ViewModels.Dialogs"
+             x:Class="ClassConsole.Views.Dialogs.PickedPersonView"
+             x:DataType="vm:PersonActionDialogViewModel">
+
+    <Panel>
+        <Panel IsVisible="{Binding !HasPerson}">
+            <people:PeoplePickerView DataContext="{Binding Picker}" />
+        </Panel>
+
+        <Border Classes="InputChip"
+                HorizontalAlignment="Left"
+                IsVisible="{Binding HasPerson}"
+                ToolTip.Tip="{Binding PersonEmail}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{Binding PersonName}" />
+                <Button Theme="{StaticResource ChipRemoveButton}"
+                        Command="{Binding ClearPersonCommand}"
+                        ToolTip.Tip="{x:Static resources:Strings.People_PickSomeoneElse}">
+                    <controls:MaterialIcon Data="{StaticResource CloseIcon}" Width="18" Height="18" />
+                </Button>
+            </StackPanel>
+        </Border>
+    </Panel>
+</UserControl>

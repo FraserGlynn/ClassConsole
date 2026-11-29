@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:ClassConsole.Controls"
+             xmlns:resources="using:ClassConsole.Resources"
+             xmlns:vm="using:ClassConsole.ViewModels.Dialogs"
+             x:Class="ClassConsole.Views.Dialogs.ConfirmDialogView"
+             x:DataType="vm:ConfirmDialogViewModel">
+
+    <controls:Dialog Title="{Binding Title}"
+                     CancelText="{x:Static resources:Strings.Dialog_Cancel}"
+                     CancelCommand="{Binding CancelCommand}"
+                     ConfirmText="{Binding ConfirmText}"
+                     ConfirmCommand="{Binding ConfirmCommand}">
+
+        <TextBlock Classes="BodyMedium"
+                   Width="400"
+                   TextWrapping="Wrap"
+                   Text="{Binding Message}" />
+
+    </controls:Dialog>
+</UserControl>

@@ -249,6 +249,69 @@
             </Border>
 
             <Border Classes="Card">
+                <StackPanel Spacing="16">
+                    <TextBlock Classes="TitleMedium SectionTitle" Text="People" />
+                    <WrapPanel ItemSpacing="12" LineSpacing="12">
+                        <TextBox Theme="{StaticResource OutlinedTextField}" Classes="LeadingIcon" Width="360" PlaceholderText="Add a teacher">
+                            <TextBox.InnerLeftContent>
+                                <controls:MaterialIcon Data="{StaticResource PersonSearchIcon}" Margin="12,0,0,0" />
+                            </TextBox.InnerLeftContent>
+                        </TextBox>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <RadioButton Theme="{StaticResource SegmentedButton}" Classes="First" GroupName="GalleryRole" Content="As teachers" IsChecked="True" />
+                            <RadioButton Theme="{StaticResource SegmentedButton}" Classes="Last" GroupName="GalleryRole" Content="As students" />
+                        </StackPanel>
+                    </WrapPanel>
+                    <!-- Drawn in place here rather than in a popup -->
+                    <Border Classes="MenuSurface" HorizontalAlignment="Left" Width="360" Margin="0">
+                        <StackPanel>
+                            <Button Theme="{StaticResource MenuItemButton}" Padding="12,6">
+                                <StackPanel>
+                                    <TextBlock Classes="BodyLarge" Text="Amelia Ahmed" />
+                                    <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariantBrush}" Text="amelia.ahmed@example.school" />
+                                </StackPanel>
+                            </Button>
+                            <Border Height="1" Margin="0,4" Background="{DynamicResource OutlineVariantBrush}" />
+                            <Grid ColumnDefinitions="*,Auto,Auto" Margin="12,4,4,4">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Classes="BodyLarge" Text="Ben Baker" />
+                                    <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariantBrush}" Text="ben.baker@example.school" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Theme="{StaticResource TextButton}" Content="Teacher" />
+                                <Button Grid.Column="2" Theme="{StaticResource TextButton}" Content="Student" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Width="400" HorizontalAlignment="Left" Spacing="4">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Classes="BodyLarge MemberName" Text="J Smith" />
+                                <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariantBrush}" Text="j.smith@example.school" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Classes="LabelMedium MemberStatus" VerticalAlignment="Center" Margin="8,0" Text="Owner" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto,Auto">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Classes="BodyLarge MemberName" Text="A Lee" />
+                                <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariantBrush}" Text="a.lee@example.school" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Classes="LabelMedium MemberStatus Pending" VerticalAlignment="Center" Margin="8,0" Text="Will be added" />
+                            <Button Grid.Column="2" Theme="{StaticResource IconButton}"><controls:MaterialIcon Data="{StaticResource PersonRemoveIcon}" /></Button>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto,Auto">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Classes="BodyLarge MemberName Removed" Text="R Patel" />
+                                <TextBlock Classes="BodySmall" Foreground="{DynamicResource OnSurfaceVariantBrush}" Text="r.patel@example.school" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Classes="LabelMedium MemberStatus Pending" VerticalAlignment="Center" Margin="8,0" Text="Will be removed" />
+                            <Button Grid.Column="2" Theme="{StaticResource IconButton}"><controls:MaterialIcon Data="{StaticResource UndoIcon}" /></Button>
+                        </Grid>
+                        <TextBlock Classes="BodySmall" Foreground="{DynamicResource ErrorBrush}" Text="The owner can't be removed from their own classroom." />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="Card">
                 <StackPanel>
                     <TextBlock Classes="TitleMedium SectionTitle" Text="Icons" />
                     <WrapPanel ItemSpacing="16" LineSpacing="16">
@@ -264,6 +327,12 @@
                         <controls:MaterialIcon Data="{StaticResource RefreshIcon}" ToolTip.Tip="Refresh" />
                         <controls:MaterialIcon Data="{StaticResource SearchIcon}" ToolTip.Tip="Search" />
                         <controls:MaterialIcon Data="{StaticResource SettingsIcon}" ToolTip.Tip="Settings" />
+                        <controls:MaterialIcon Data="{StaticResource OwnerIcon}" ToolTip.Tip="Owner" />
+                        <controls:MaterialIcon Data="{StaticResource PersonAddIcon}" ToolTip.Tip="Person add" />
+                        <controls:MaterialIcon Data="{StaticResource PersonRemoveIcon}" ToolTip.Tip="Person remove" />
+                        <controls:MaterialIcon Data="{StaticResource PersonSearchIcon}" ToolTip.Tip="Person search" />
+                        <controls:MaterialIcon Data="{StaticResource TransferOwnershipIcon}" ToolTip.Tip="Transfer ownership" />
+                        <controls:MaterialIcon Data="{StaticResource UndoIcon}" ToolTip.Tip="Undo" />
                     </WrapPanel>
                 </StackPanel>
             </Border>

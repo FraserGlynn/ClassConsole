@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:ClassConsole.Controls"
+             xmlns:dialogs="using:ClassConsole.Views.Dialogs"
+             xmlns:resources="using:ClassConsole.Resources"
+             xmlns:vm="using:ClassConsole.ViewModels.Dialogs"
+             x:Class="ClassConsole.Views.Dialogs.TransferOwnershipDialogView"
+             x:DataType="vm:TransferOwnershipDialogViewModel">
+
+    <controls:Dialog Title="{Binding Title}"
+                     CancelText="{Binding CancelButtonText}"
+                     CancelCommand="{Binding CancelButtonCommand}"
+                     ConfirmText="{Binding ConfirmButtonText}"
+                     ConfirmCommand="{Binding ConfirmButtonCommand}">
+
+        <StackPanel Width="480">
+            <StackPanel IsVisible="{Binding IsConfirming}" Spacing="16">
+                <TextBlock Classes="BodyMedium"
+                           TextWrapping="Wrap"
+                           Text="{Binding Message}" />
+                <dialogs:PickedPersonView />
+                <CheckBox Theme="{StaticResource M3CheckBox}"
+                          Content="{x:Static resources:Strings.TransferOwnershipDialog_RemovePreviousOwner}"
+                          IsChecked="{Binding IsRemovingPreviousOwner}" />
+            </StackPanel>
+
+            <dialogs:ClassroomActionStatusView />
+        </StackPanel>
+
+    </controls:Dialog>
+</UserControl>

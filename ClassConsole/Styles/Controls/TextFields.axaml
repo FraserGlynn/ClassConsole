@@ -145,6 +145,17 @@
             <Setter Property="Background" Value="{DynamicResource TextFieldLabelBackgroundBrush}" />
         </Style>
 
+        <!--
+            With a leading icon (class LeadingIcon, the icon in InnerLeftContent with a left margin of 12) the label
+            rests after the icon, then floats back to the usual place on the outline.
+        -->
+        <Style Selector="^.LeadingIcon /template/ Border#PART_LabelBackground">
+            <Setter Property="Margin" Value="48,0,0,0" />
+        </Style>
+        <Style Selector="^.LeadingIcon:focus-within /template/ Border#PART_LabelBackground, ^.LeadingIcon:not(:empty) /template/ Border#PART_LabelBackground">
+            <Setter Property="RenderTransform" Value="translateX(-36px) scale(0.75) translateY(-28px)" />
+        </Style>
+
         <!-- Multi-line fields start at the top, with the label where the first line would be -->
         <Style Selector="^[AcceptsReturn=True]">
             <Setter Property="Padding" Value="16,16" />

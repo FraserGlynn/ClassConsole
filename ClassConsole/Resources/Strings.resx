@@ -73,6 +73,33 @@
   <data name="ActivateDialog_Title" xml:space="preserve">
     <value>Make classrooms active</value>
   </data>
+  <data name="AddPeopleDialog_Action" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="AddPeopleDialog_AsStudents" xml:space="preserve">
+    <value>As students</value>
+  </data>
+  <data name="AddPeopleDialog_AsTeachers" xml:space="preserve">
+    <value>As teachers</value>
+  </data>
+  <data name="AddPeopleDialog_Failures" xml:space="preserve">
+    <value>Not everyone could be added to {0}</value>
+  </data>
+  <data name="AddPeopleDialog_MessageStudents" xml:space="preserve">
+    <value>Add these people as students to {0}. Anyone already in a classroom is left as they are.</value>
+  </data>
+  <data name="AddPeopleDialog_MessageTeachers" xml:space="preserve">
+    <value>Add these people as teachers to {0}. Anyone already in a classroom is left as they are.</value>
+  </data>
+  <data name="AddPeopleDialog_Result" xml:space="preserve">
+    <value>Added everyone to {0}.</value>
+  </data>
+  <data name="AddPeopleDialog_Search" xml:space="preserve">
+    <value>Find people to add</value>
+  </data>
+  <data name="AddPeopleDialog_Title" xml:space="preserve">
+    <value>Add people</value>
+  </data>
   <data name="App_Title" xml:space="preserve">
     <value>ClassConsole</value>
   </data>
@@ -232,6 +259,9 @@
   <data name="Details_Created" xml:space="preserve">
     <value>Created</value>
   </data>
+  <data name="Details_DetailsTab" xml:space="preserve">
+    <value>Details</value>
+  </data>
   <data name="Details_Discard" xml:space="preserve">
     <value>Discard</value>
   </data>
@@ -298,8 +328,29 @@
   <data name="Filter_State" xml:space="preserve">
     <value>State</value>
   </data>
+  <data name="Filter_Student" xml:space="preserve">
+    <value>Student is</value>
+  </data>
+  <data name="Filter_Teacher" xml:space="preserve">
+    <value>Teacher is</value>
+  </data>
+  <data name="FilterBar_AsStudent" xml:space="preserve">
+    <value>Student</value>
+  </data>
+  <data name="FilterBar_AsStudentTip" xml:space="preserve">
+    <value>Only show classrooms they're a student in</value>
+  </data>
+  <data name="FilterBar_AsTeacher" xml:space="preserve">
+    <value>Teacher</value>
+  </data>
+  <data name="FilterBar_AsTeacherTip" xml:space="preserve">
+    <value>Only show classrooms they teach</value>
+  </data>
   <data name="FilterBar_ClearFilters" xml:space="preserve">
     <value>Clear filters</value>
+  </data>
+  <data name="FilterBar_PeopleHeading" xml:space="preserve">
+    <value>People</value>
   </data>
   <data name="FilterBar_RemoveFilter" xml:space="preserve">
     <value>Remove filter</value>
@@ -316,8 +367,14 @@
   <data name="GoogleError_ClassroomNotFound" xml:space="preserve">
     <value>This classroom no longer exists. Someone may have deleted it.</value>
   </data>
+  <data name="GoogleError_CourseMemberLimitReached" xml:space="preserve">
+    <value>This classroom is full. Google limits how many people can be in one classroom.</value>
+  </data>
   <data name="GoogleError_CourseNotModifiable" xml:space="preserve">
     <value>Google won't let this classroom be changed in its current state.</value>
+  </data>
+  <data name="GoogleError_CourseTeacherLimitReached" xml:space="preserve">
+    <value>This classroom already has as many teachers as Google allows (20).</value>
   </data>
   <data name="GoogleError_CourseTitleCannotContainUrl" xml:space="preserve">
     <value>Classroom names can't contain a web address.</value>
@@ -354,6 +411,9 @@
 {0}
 In the Google Admin console, add them to the service account's domain-wide delegation (the setup guide explains how). Changes can take a few minutes to start working.</value>
   </data>
+  <data name="GoogleError_UserGroupsMembershipLimitReached" xml:space="preserve">
+    <value>This person is already in as many classrooms as Google allows.</value>
+  </data>
   <data name="MainWindow_ConnectBody" xml:space="preserve">
     <value>ClassConsole uses a Google service account to see every classroom in your organisation. Set one up using the setup guide, then add its key file in settings.</value>
   </data>
@@ -371,6 +431,21 @@ In the Google Admin console, add them to the service account's domain-wide deleg
   </data>
   <data name="MainWindow_Settings" xml:space="preserve">
     <value>Settings</value>
+  </data>
+  <data name="MemberError_AlreadyStudent" xml:space="preserve">
+    <value>{0} is already a student in this classroom, so they can't be added as a teacher. Remove them as a student first.</value>
+  </data>
+  <data name="MemberError_AlreadyTeacher" xml:space="preserve">
+    <value>{0} is already a teacher in this classroom, so they can't be added as a student. Remove them as a teacher first.</value>
+  </data>
+  <data name="MemberError_CannotRemoveOwner" xml:space="preserve">
+    <value>The owner can't be removed from their own classroom. Transfer ownership to someone else first.</value>
+  </data>
+  <data name="MemberError_OwnershipTransferInProgress" xml:space="preserve">
+    <value>Google is still finishing the ownership transfer. Try removing them again in a few minutes.</value>
+  </data>
+  <data name="MemberError_UserNotFound" xml:space="preserve">
+    <value>Couldn't find {0}. Check they're in your organisation and their account hasn't been deleted.</value>
   </data>
   <data name="Paging_FirstPage" xml:space="preserve">
     <value>First page</value>
@@ -390,6 +465,87 @@ In the Google Admin console, add them to the service account's domain-wide deleg
   <data name="Paging_Summary" xml:space="preserve">
     <value>{0:N0}–{1:N0} of {2:N0}</value>
   </data>
+  <data name="People_AddStudent" xml:space="preserve">
+    <value>Add a student</value>
+  </data>
+  <data name="People_AddTeacher" xml:space="preserve">
+    <value>Add a teacher</value>
+  </data>
+  <data name="People_ConfirmRemoveAction" xml:space="preserve">
+    <value>Remove and save</value>
+  </data>
+  <data name="People_ConfirmRemoveMany" xml:space="preserve">
+    <value>{0} people will be removed from this classroom. They'll lose access to it, but their work is kept and they can be added back later.</value>
+  </data>
+  <data name="People_ConfirmRemoveOne" xml:space="preserve">
+    <value>1 person will be removed from this classroom. They'll lose access to it, but their work is kept and they can be added back later.</value>
+  </data>
+  <data name="People_ConfirmRemoveTitle" xml:space="preserve">
+    <value>Remove people?</value>
+  </data>
+  <data name="People_Heading" xml:space="preserve">
+    <value>People</value>
+  </data>
+  <data name="People_MakeOwner" xml:space="preserve">
+    <value>Make owner</value>
+  </data>
+  <data name="People_Owner" xml:space="preserve">
+    <value>Owner</value>
+  </data>
+  <data name="People_PickSomeoneElse" xml:space="preserve">
+    <value>Pick someone else</value>
+  </data>
+  <data name="People_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="People_StudentsHeading" xml:space="preserve">
+    <value>Students ({0:N0})</value>
+  </data>
+  <data name="People_TabWithCount" xml:space="preserve">
+    <value>People ({0:N0})</value>
+  </data>
+  <data name="People_TeachersHeading" xml:space="preserve">
+    <value>Teachers ({0:N0})</value>
+  </data>
+  <data name="People_Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="People_WillBeAdded" xml:space="preserve">
+    <value>Will be added</value>
+  </data>
+  <data name="People_WillBeAddedAsOwner" xml:space="preserve">
+    <value>Will be added as owner</value>
+  </data>
+  <data name="People_WillBeOwner" xml:space="preserve">
+    <value>Will be owner</value>
+  </data>
+  <data name="People_WillBeRemoved" xml:space="preserve">
+    <value>Will be removed</value>
+  </data>
+  <data name="PeoplePicker_KeepTyping" xml:space="preserve">
+    <value>Keep typing to search</value>
+  </data>
+  <data name="PeoplePicker_NoResults" xml:space="preserve">
+    <value>No one found</value>
+  </data>
+  <data name="RemovePersonDialog_Action" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="RemovePersonDialog_Failures" xml:space="preserve">
+    <value>They couldn't be removed from {0}</value>
+  </data>
+  <data name="RemovePersonDialog_Message" xml:space="preserve">
+    <value>Remove someone from {0}, whether they're a teacher or a student. Classrooms they own are skipped, so transfer those first.</value>
+  </data>
+  <data name="RemovePersonDialog_Result" xml:space="preserve">
+    <value>Removed {0} from {1}.</value>
+  </data>
+  <data name="RemovePersonDialog_Search" xml:space="preserve">
+    <value>Find the person to remove</value>
+  </data>
+  <data name="RemovePersonDialog_Title" xml:space="preserve">
+    <value>Remove a person</value>
+  </data>
   <data name="SecretStore_Exception_PlatformNotSupported" xml:space="preserve">
     <value>Saving credentials securely isn't supported on this operating system yet.</value>
   </data>
@@ -398,6 +554,9 @@ In the Google Admin console, add them to the service account's domain-wide deleg
   </data>
   <data name="SelectionBar_Activate" xml:space="preserve">
     <value>Make active</value>
+  </data>
+  <data name="SelectionBar_AddPeople" xml:space="preserve">
+    <value>Add people</value>
   </data>
   <data name="SelectionBar_Archive" xml:space="preserve">
     <value>Archive</value>
@@ -411,8 +570,14 @@ In the Google Admin console, add them to the service account's domain-wide deleg
   <data name="SelectionBar_Edit" xml:space="preserve">
     <value>Edit</value>
   </data>
+  <data name="SelectionBar_RemovePerson" xml:space="preserve">
+    <value>Remove a person</value>
+  </data>
   <data name="SelectionBar_Selected" xml:space="preserve">
     <value>{0:N0} selected</value>
+  </data>
+  <data name="SelectionBar_TransferOwnership" xml:space="preserve">
+    <value>Transfer ownership</value>
   </data>
   <data name="Settings_AdminEmail" xml:space="preserve">
     <value>Admin email</value>
@@ -488,5 +653,29 @@ In the Google Admin console, add them to the service account's domain-wide deleg
   </data>
   <data name="Settings_Title" xml:space="preserve">
     <value>Settings</value>
+  </data>
+  <data name="TransferOwnershipDialog_Action" xml:space="preserve">
+    <value>Transfer</value>
+  </data>
+  <data name="TransferOwnershipDialog_Failures" xml:space="preserve">
+    <value>Not everything worked for {0}</value>
+  </data>
+  <data name="TransferOwnershipDialog_Message" xml:space="preserve">
+    <value>Make someone the owner of {0}. They're added as a teacher first if they aren't one, and the previous owner stays on as a teacher.</value>
+  </data>
+  <data name="TransferOwnershipDialog_PreviousOwnerNotRemoved" xml:space="preserve">
+    <value>Ownership was transferred, but the previous owner couldn't be removed. {0}</value>
+  </data>
+  <data name="TransferOwnershipDialog_RemovePreviousOwner" xml:space="preserve">
+    <value>Also remove the previous owner</value>
+  </data>
+  <data name="TransferOwnershipDialog_Result" xml:space="preserve">
+    <value>{0} now owns {1}.</value>
+  </data>
+  <data name="TransferOwnershipDialog_Search" xml:space="preserve">
+    <value>Find the new owner</value>
+  </data>
+  <data name="TransferOwnershipDialog_Title" xml:space="preserve">
+    <value>Transfer ownership</value>
   </data>
 </root>
