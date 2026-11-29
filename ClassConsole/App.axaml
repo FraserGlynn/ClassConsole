@@ -16,6 +16,7 @@
                 <ResourceInclude Source="/Styles/Tokens/Shapes.axaml" />
                 <ResourceInclude Source="/Styles/Tokens/Motion.axaml" />
                 <ResourceInclude Source="/Styles/Icons.axaml" />
+                <ResourceInclude Source="/Styles/Logo.axaml" />
                 <ResourceInclude Source="/Styles/Controls/Buttons.axaml" />
                 <ResourceInclude Source="/Styles/Controls/TextFields.axaml" />
                 <ResourceInclude Source="/Styles/Controls/Dialog.axaml" />
