@@ -1233,6 +1233,42 @@ namespace ClassConsole.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Close.
+        /// </summary>
+        public static string MainWindow_Close {
+            get {
+                return ResourceManager.GetString("MainWindow_Close", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Maximise.
+        /// </summary>
+        public static string MainWindow_Maximise {
+            get {
+                return ResourceManager.GetString("MainWindow_Maximise", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Minimise.
+        /// </summary>
+        public static string MainWindow_Minimise {
+            get {
+                return ResourceManager.GetString("MainWindow_Minimise", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restore.
+        /// </summary>
+        public static string MainWindow_Restore {
+            get {
+                return ResourceManager.GetString("MainWindow_Restore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Settings.
         /// </summary>
         public static string MainWindow_Settings {

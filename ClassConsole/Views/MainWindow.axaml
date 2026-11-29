@@ -1,4 +1,4 @@
-﻿<Window xmlns="https://github.com/avaloniaui"
+<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:ClassConsole.ViewModels"
         xmlns:views="using:ClassConsole.Views"
@@ -6,6 +6,7 @@
         xmlns:resources="using:ClassConsole.Resources"
         xmlns:controls="using:ClassConsole.Controls"
         xmlns:styles="using:ClassConsole.Styles"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
@@ -15,6 +16,8 @@
         Title="{x:Static resources:Strings.App_Title}"
         Width="1200" Height="800"
         MinWidth="800" MinHeight="500"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="64"
         Background="{DynamicResource SurfaceBrush}"
         Foreground="{DynamicResource OnSurfaceBrush}">
 
@@ -24,34 +27,52 @@
 
     <Panel>
         <DockPanel>
-            <!-- Top app bar -->
-            <Grid DockPanel.Dock="Top"
-                  Height="64"
-                  Margin="16,0,8,0"
-                  ColumnDefinitions="*,Auto">
-                <TextBlock Classes="TitleLarge"
-                           Text="{x:Static resources:Strings.App_Title}"
-                           VerticalAlignment="Center" />
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
-                    <Button Theme="{StaticResource IconButton}"
-                            IsVisible="{Binding ShowClassroomList}"
-                            Command="{Binding ClassroomList.LoadCommand}"
-                            ToolTip.Tip="{x:Static resources:Strings.MainWindow_Refresh}">
-                        <controls:MaterialIcon Data="{StaticResource RefreshIcon}" />
-                    </Button>
-                    <Button Theme="{StaticResource IconButton}"
-                            Command="{Binding OpenSettingsCommand}"
-                            ToolTip.Tip="{x:Static resources:Strings.MainWindow_Settings}">
-                        <controls:MaterialIcon Data="{StaticResource SettingsIcon}" />
-                    </Button>
-                    <Button Theme="{StaticResource IconButton}"
-                            IsVisible="{Binding IsDebugBuild}"
-                            Command="{Binding ToggleStyleGalleryCommand}"
-                            ToolTip.Tip="{x:Static resources:Strings.MainWindow_OpenStyleGallery}">
-                        <controls:MaterialIcon Data="{StaticResource PaletteIcon}" />
-                    </Button>
-                </StackPanel>
-            </Grid>
+            <!--
+                Top app bar, drawn into the title bar (see WindowDecorations.axaml). The empty space drags
+                the window. The window buttons are further down so they sit above the dialog scrim.
+            -->
+            <Border DockPanel.Dock="Top"
+                    Height="64"
+                    Padding="16,0,8,0"
+                    Background="Transparent"
+                    chrome:WindowDecorationProperties.ElementRole="TitleBar">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                    <TextBlock Classes="TitleLarge"
+                               Text="{x:Static resources:Strings.App_Title}"
+                               VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1"
+                                Orientation="Horizontal"
+                                Spacing="4"
+                                VerticalAlignment="Center"
+                                chrome:WindowDecorationProperties.ElementRole="User">
+                        <Button Theme="{StaticResource IconButton}"
+                                IsVisible="{Binding ShowClassroomList}"
+                                Command="{Binding ClassroomList.LoadCommand}"
+                                ToolTip.Tip="{x:Static resources:Strings.MainWindow_Refresh}">
+                            <controls:MaterialIcon Data="{StaticResource RefreshIcon}" />
+                        </Button>
+                        <Button Theme="{StaticResource IconButton}"
+                                Command="{Binding OpenSettingsCommand}"
+                                ToolTip.Tip="{x:Static resources:Strings.MainWindow_Settings}">
+                            <controls:MaterialIcon Data="{StaticResource SettingsIcon}" />
+                        </Button>
+                        <Button Theme="{StaticResource IconButton}"
+                                IsVisible="{Binding IsDebugBuild}"
+                                Command="{Binding ToggleStyleGalleryCommand}"
+                                ToolTip.Tip="{x:Static resources:Strings.MainWindow_OpenStyleGallery}">
+                            <controls:MaterialIcon Data="{StaticResource PaletteIcon}" />
+                        </Button>
+                    </StackPanel>
+                    <!-- Kept in the app bar, rather than with the window buttons, so it dims with it under a dialog -->
+                    <Border Grid.Column="2"
+                            Width="1"
+                            Height="24"
+                            Margin="8,0"
+                            Background="{DynamicResource OutlineVariantBrush}" />
+                    <!-- Leaves room for the window buttons -->
+                    <Border Grid.Column="3" Width="{Binding #WindowButtons.Bounds.Width}" />
+                </Grid>
+            </Border>
 
             <Panel>
                 <!-- First run: no credentials saved yet -->
@@ -173,6 +194,35 @@
                 <ScaleTransform />
             </controls:MotionPresenter.RenderTransform>
         </controls:MotionPresenter>
+
+        <!-- Window buttons, which Windows still treats as its own, so snapping and the like keep working -->
+        <StackPanel Name="WindowButtons"
+                    Orientation="Horizontal"
+                    Spacing="4"
+                    Height="64"
+                    Margin="0,0,8,0"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top">
+            <Button Theme="{StaticResource IconButton}"
+                    Click="MinimiseClicked"
+                    ToolTip.Tip="{x:Static resources:Strings.MainWindow_Minimise}"
+                    chrome:WindowDecorationProperties.ElementRole="MinimizeButton">
+                <controls:MaterialIcon Data="{StaticResource MinimiseIcon}" />
+            </Button>
+            <Button Name="MaximiseButton"
+                    Theme="{StaticResource IconButton}"
+                    Click="MaximiseClicked"
+                    ToolTip.Tip="{x:Static resources:Strings.MainWindow_Maximise}"
+                    chrome:WindowDecorationProperties.ElementRole="MaximizeButton">
+                <controls:MaterialIcon Name="MaximiseIcon" Data="{StaticResource MaximiseIcon}" />
+            </Button>
+            <Button Theme="{StaticResource IconButton}"
+                    Click="CloseClicked"
+                    ToolTip.Tip="{x:Static resources:Strings.MainWindow_Close}"
+                    chrome:WindowDecorationProperties.ElementRole="CloseButton">
+                <controls:MaterialIcon Data="{StaticResource CloseIcon}" />
+            </Button>
+        </StackPanel>
     </Panel>
 
 </Window>

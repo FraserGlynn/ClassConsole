@@ -1,0 +1,20 @@
+<!--
+    With the app bar drawn into the title bar, Avalonia draws its own title and window buttons on top (Fluent's
+    WindowDrawnDecorations). The app bar has its own of both, so these are hidden.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Styles.Resources>
+        <SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="Transparent" />
+    </Styles.Resources>
+
+    <!-- The panels' own visibility is bound in the template, which a style can't override, so hide what's in them -->
+    <Style Selector="WindowDrawnDecorations /template/ Panel#PART_TitleTextPanel > TextBlock">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="WindowDrawnDecorations /template/ StackPanel#PART_OverlayPanel > Button">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+
+</Styles>

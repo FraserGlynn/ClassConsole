@@ -47,5 +47,6 @@
         <StyleInclude Source="/Styles/Controls/DataGrid.axaml" />
         <StyleInclude Source="/Styles/Controls/Containers.axaml" />
         <StyleInclude Source="/Styles/Controls/Motion.axaml" />
+        <StyleInclude Source="/Styles/Controls/WindowDecorations.axaml" />
     </Application.Styles>
 </Application>
