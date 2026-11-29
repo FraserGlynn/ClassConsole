@@ -21,7 +21,8 @@
                 <ItemsControl ItemsSource="{Binding Fields}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <StackPanel Spacing="12" />
+                            <!-- Room at the top for the first field's label, which sits on its outline -->
+                            <StackPanel Spacing="12" Margin="0,8,0,0" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
@@ -42,12 +43,6 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-
-                <TextBlock Classes="BodyMedium"
-                           TextWrapping="Wrap"
-                           Foreground="{DynamicResource ErrorBrush}"
-                           Text="{Binding ErrorMessage}"
-                           IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
 
             <dialogs:ClassroomActionStatusView />

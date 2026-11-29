@@ -24,12 +24,6 @@ namespace ClassConsole.ViewModels.Dialogs
 
         public IReadOnlyList<BulkEditFieldViewModel> Fields { get; }
 
-        public string? ErrorMessage
-        {
-            get => Get<string?>();
-            private set => Set(value);
-        }
-
         public BulkEditDialogViewModel(DialogNavigationStore dialogNavigationStore, ClassroomsStore classroomsStore, IReadOnlyList<ClassroomModel> classrooms)
             : base(dialogNavigationStore, classrooms)
         {
@@ -56,16 +50,7 @@ namespace ClassConsole.ViewModels.Dialogs
             base.Dispose();
         }
 
-        protected override bool CanRun()
-        {
-            if (Fields.Any(field => field.IsIncluded) == false)
-            {
-                return false;
-            }
-
-            // Every classroom needs a name, so it can't be set to nothing
-            return NameField.IsIncluded == false || string.IsNullOrWhiteSpace(NameField.Value) == false;
-        }
+        protected override bool CanRun() => Fields.Any(field => field.IsIncluded);
 
         protected override async Task ActionAsync(ClassroomModel classroom, CancellationToken cancellationToken)
         {
@@ -85,18 +70,6 @@ namespace ClassConsole.ViewModels.Dialogs
 
         protected override string GetFailuresHeading(int failedCount) => string.Format(Strings.BulkEditDialog_Failures, DisplayText.Classrooms(failedCount));
 
-        private void Field_Changed(object? sender, EventArgs e)
-        {
-            if (NameField.IsIncluded && string.IsNullOrWhiteSpace(NameField.Value))
-            {
-                ErrorMessage = Strings.Edit_Error_NameRequired;
-            }
-            else
-            {
-                ErrorMessage = null;
-            }
-
-            RaiseCanRunChanged();
-        }
+        private void Field_Changed(object? sender, EventArgs e) => RaiseCanRunChanged();
     }
 }

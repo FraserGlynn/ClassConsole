@@ -135,10 +135,10 @@
                         <Button Theme="{StaticResource OutlinedButton}" Content="Outlined" />
                         <Button Theme="{StaticResource TextButton}" Content="Text" />
                         <Button Theme="{StaticResource IconButton}" ToolTip.Tip="Refresh">
-                            <PathIcon Data="{StaticResource RefreshIcon}" />
+                            <controls:MaterialIcon Data="{StaticResource RefreshIcon}" />
                         </Button>
                         <Button Theme="{StaticResource IconButton}" ToolTip.Tip="Settings">
-                            <PathIcon Data="{StaticResource SettingsIcon}" />
+                            <controls:MaterialIcon Data="{StaticResource SettingsIcon}" />
                         </Button>
                     </WrapPanel>
                     <WrapPanel ItemSpacing="12" LineSpacing="12">
@@ -147,7 +147,7 @@
                         <Button Theme="{StaticResource OutlinedButton}" Content="Outlined" IsEnabled="False" />
                         <Button Theme="{StaticResource TextButton}" Content="Text" IsEnabled="False" />
                         <Button Theme="{StaticResource IconButton}" IsEnabled="False">
-                            <PathIcon Data="{StaticResource RefreshIcon}" />
+                            <controls:MaterialIcon Data="{StaticResource RefreshIcon}" />
                         </Button>
                     </WrapPanel>
                 </StackPanel>
@@ -164,6 +164,8 @@
                         <TextBox Theme="{StaticResource OutlinedTextField}" Width="280" PlaceholderText="Classroom name" />
                         <TextBox Theme="{StaticResource OutlinedTextField}" Width="280" PlaceholderText="Section" Text="9X1" />
                         <TextBox Theme="{StaticResource OutlinedTextField}" Width="280" PlaceholderText="Disabled" Text="Can't edit this" IsEnabled="False" />
+                        <TextBox Theme="{StaticResource OutlinedTextField}" Width="280" PlaceholderText="With help" controls:TextField.SupportingText="Help text goes here" />
+                        <TextBox Theme="{StaticResource OutlinedTextField}" Width="280" PlaceholderText="Admin email" Text="not-an-email" controls:TextField.ErrorText="Enter the admin's full email address." />
                     </WrapPanel>
                 </StackPanel>
             </Border>
@@ -174,7 +176,7 @@
                     <WrapPanel ItemSpacing="12" LineSpacing="12">
                         <TextBox Theme="{StaticResource SearchField}" Width="400" PlaceholderText="Search names and sections">
                             <TextBox.InnerLeftContent>
-                                <PathIcon Data="{StaticResource SearchIcon}" />
+                                <controls:MaterialIcon Data="{StaticResource SearchIcon}" />
                             </TextBox.InnerLeftContent>
                         </TextBox>
                         <controls:DropdownField Width="280" Label="States" Content="Active, Archived" />
@@ -185,7 +187,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <TextBlock Text="Name contains &quot;maths&quot;" />
                                 <Button Theme="{StaticResource ChipRemoveButton}">
-                                    <PathIcon Data="{StaticResource CloseIcon}" Width="18" Height="18" />
+                                    <controls:MaterialIcon Data="{StaticResource CloseIcon}" Width="18" Height="18" />
                                 </Button>
                             </StackPanel>
                         </Border>
@@ -196,7 +198,7 @@
                             <Button Theme="{StaticResource MenuItemButton}" Content="Name contains &quot;maths&quot;" />
                             <ToggleButton Theme="{StaticResource MenuSelectableItem}" IsChecked="True">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <PathIcon Data="{StaticResource CheckIcon}" Width="18" Height="18" />
+                                    <controls:MaterialIcon Data="{StaticResource CheckIcon}" Width="18" Height="18" />
                                     <TextBlock Text="Active" VerticalAlignment="Center" />
                                 </StackPanel>
                             </ToggleButton>
@@ -224,16 +226,16 @@
                     <Border Classes="FloatingToolbar" HorizontalAlignment="Left">
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <Button Theme="{StaticResource IconButton}">
-                                <PathIcon Data="{StaticResource CloseIcon}" />
+                                <controls:MaterialIcon Data="{StaticResource CloseIcon}" />
                             </Button>
                             <TextBlock Classes="TitleMedium" VerticalAlignment="Center" Margin="4,0,16,0" Text="12 selected" />
-                            <Button Theme="{StaticResource IconButton}"><PathIcon Data="{StaticResource EditIcon}" /></Button>
-                            <Button Theme="{StaticResource IconButton}"><PathIcon Data="{StaticResource ArchiveIcon}" /></Button>
-                            <Button Theme="{StaticResource IconButton}" IsEnabled="False"><PathIcon Data="{StaticResource UnarchiveIcon}" /></Button>
-                            <Button Theme="{StaticResource IconButton}"><PathIcon Data="{StaticResource DeleteIcon}" /></Button>
+                            <Button Theme="{StaticResource IconButton}"><controls:MaterialIcon Data="{StaticResource EditIcon}" /></Button>
+                            <Button Theme="{StaticResource IconButton}"><controls:MaterialIcon Data="{StaticResource ArchiveIcon}" /></Button>
+                            <Button Theme="{StaticResource IconButton}" IsEnabled="False"><controls:MaterialIcon Data="{StaticResource UnarchiveIcon}" /></Button>
+                            <Button Theme="{StaticResource IconButton}"><controls:MaterialIcon Data="{StaticResource DeleteIcon}" /></Button>
                         </StackPanel>
                     </Border>
-                    <Border Classes="SideSheet" HorizontalAlignment="Left" Height="160" Margin="0" Padding="24">
+                    <ContentControl Classes="SideSheet" HorizontalAlignment="Left" Height="160" Margin="0" Padding="24">
                         <StackPanel Spacing="16">
                             <TextBlock Classes="TitleLarge" Text="Side sheet" />
                             <TextBox Theme="{StaticResource OutlinedTextField}" PlaceholderText="Name" Text="Year 9 Maths">
@@ -242,7 +244,7 @@
                                 </TextBox.Resources>
                             </TextBox>
                         </StackPanel>
-                    </Border>
+                    </ContentControl>
                 </StackPanel>
             </Border>
 
@@ -250,18 +252,18 @@
                 <StackPanel>
                     <TextBlock Classes="TitleMedium SectionTitle" Text="Icons" />
                     <WrapPanel ItemSpacing="16" LineSpacing="16">
-                        <PathIcon Data="{StaticResource AddIcon}" ToolTip.Tip="Add" />
-                        <PathIcon Data="{StaticResource ArrowDropDownIcon}" ToolTip.Tip="Arrow drop down" />
-                        <PathIcon Data="{StaticResource CheckIcon}" ToolTip.Tip="Check" />
-                        <PathIcon Data="{StaticResource EditIcon}" ToolTip.Tip="Edit" />
-                        <PathIcon Data="{StaticResource UnarchiveIcon}" ToolTip.Tip="Unarchive" />
-                        <PathIcon Data="{StaticResource ArchiveIcon}" ToolTip.Tip="Archive" />
-                        <PathIcon Data="{StaticResource CloseIcon}" ToolTip.Tip="Close" />
-                        <PathIcon Data="{StaticResource DeleteIcon}" ToolTip.Tip="Delete" />
-                        <PathIcon Data="{StaticResource PaletteIcon}" ToolTip.Tip="Palette" />
-                        <PathIcon Data="{StaticResource RefreshIcon}" ToolTip.Tip="Refresh" />
-                        <PathIcon Data="{StaticResource SearchIcon}" ToolTip.Tip="Search" />
-                        <PathIcon Data="{StaticResource SettingsIcon}" ToolTip.Tip="Settings" />
+                        <controls:MaterialIcon Data="{StaticResource AddIcon}" ToolTip.Tip="Add" />
+                        <controls:MaterialIcon Data="{StaticResource ArrowDropDownIcon}" ToolTip.Tip="Arrow drop down" />
+                        <controls:MaterialIcon Data="{StaticResource CheckIcon}" ToolTip.Tip="Check" />
+                        <controls:MaterialIcon Data="{StaticResource EditIcon}" ToolTip.Tip="Edit" />
+                        <controls:MaterialIcon Data="{StaticResource UnarchiveIcon}" ToolTip.Tip="Unarchive" />
+                        <controls:MaterialIcon Data="{StaticResource ArchiveIcon}" ToolTip.Tip="Archive" />
+                        <controls:MaterialIcon Data="{StaticResource CloseIcon}" ToolTip.Tip="Close" />
+                        <controls:MaterialIcon Data="{StaticResource DeleteIcon}" ToolTip.Tip="Delete" />
+                        <controls:MaterialIcon Data="{StaticResource PaletteIcon}" ToolTip.Tip="Palette" />
+                        <controls:MaterialIcon Data="{StaticResource RefreshIcon}" ToolTip.Tip="Refresh" />
+                        <controls:MaterialIcon Data="{StaticResource SearchIcon}" ToolTip.Tip="Search" />
+                        <controls:MaterialIcon Data="{StaticResource SettingsIcon}" ToolTip.Tip="Settings" />
                     </WrapPanel>
                 </StackPanel>
             </Border>

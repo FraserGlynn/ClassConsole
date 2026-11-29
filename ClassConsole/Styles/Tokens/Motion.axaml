@@ -1,0 +1,10 @@
+<!--
+    M3's easing curves: https://m3.material.io/styles/motion/easing-and-duration/tokens-specs
+    The durations are in Styles/Motion.cs, so they can be shortened when animations are turned off in Windows.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SplineEasing x:Key="EmphasizedDecelerate" X1="0.05" Y1="0.7" X2="0.1" Y2="1" />
+    <SplineEasing x:Key="EmphasizedAccelerate" X1="0.3" Y1="0" X2="0.8" Y2="0.15" />
+    <SplineEasing x:Key="Standard" X1="0.2" Y1="0" X2="0" Y2="1" />
+</ResourceDictionary>

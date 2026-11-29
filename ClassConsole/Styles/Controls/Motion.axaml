@@ -1,0 +1,138 @@
+<!--
+    Opening and closing animations, using M3's easing and durations:
+    https://m3.material.io/styles/motion/easing-and-duration/tokens-specs
+    Things arriving slow down as they land (decelerate). Things leaving are quicker and speed up as they go (accelerate).
+
+    Closing animations run a little longer than the close itself and are fully faded before the end. That way they never
+    have to hold their final value, which would stick and leave things invisible the next time they open.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:styles="using:ClassConsole.Styles"
+        xmlns:controls="using:ClassConsole.Controls">
+
+    <!-- The dimmed background behind dialogs -->
+    <Style Selector="Border.Scrim">
+        <Setter Property="Background" Value="{DynamicResource ScrimBrush}" />
+        <Setter Property="Opacity" Value="0" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="{x:Static styles:Motion.Short4}" Easing="{StaticResource Standard}" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.Scrim.Shown">
+        <Setter Property="Opacity" Value="0.32" />
+        <Setter Property="IsHitTestVisible" Value="True" />
+    </Style>
+
+    <!--
+        Dialogs fade in while growing from a little smaller, and fade quickly away.
+        MotionPresenter styles select ContentControl, and its CloseDuration is set where it's used to match these.
+        Anything animated here needs a ScaleTransform or TranslateTransform as its RenderTransform, set where it's used.
+    -->
+    <Style Selector="ContentControl.DialogMotion:open">
+        <Style.Animations>
+            <Animation Duration="{x:Static styles:Motion.Medium4}" Easing="{StaticResource EmphasizedDecelerate}">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="0" />
+                    <Setter Property="ScaleTransform.ScaleX" Value="0.9" />
+                    <Setter Property="ScaleTransform.ScaleY" Value="0.9" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="ScaleTransform.ScaleX" Value="1" />
+                    <Setter Property="ScaleTransform.ScaleY" Value="1" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector="ContentControl.DialogMotion:closing">
+        <Style.Animations>
+            <Animation Duration="{x:Static styles:Motion.Short4}" Easing="{StaticResource EmphasizedAccelerate}">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="1" />
+                </KeyFrame>
+                <KeyFrame Cue="75%">
+                    <Setter Property="Opacity" Value="0" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="0" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+
+    <!-- The side sheet slides in from the right edge, and back out again -->
+    <Style Selector="ContentControl.SideSheetMotion:open">
+        <Style.Animations>
+            <Animation Duration="{x:Static styles:Motion.Medium4}" Easing="{StaticResource EmphasizedDecelerate}">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="0" />
+                    <Setter Property="TranslateTransform.X" Value="120" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="TranslateTransform.X" Value="0" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector="ContentControl.SideSheetMotion:closing">
+        <Style.Animations>
+            <Animation Duration="{x:Static styles:Motion.Medium1}" Easing="{StaticResource EmphasizedAccelerate}">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="TranslateTransform.X" Value="0" />
+                </KeyFrame>
+                <KeyFrame Cue="80%">
+                    <Setter Property="Opacity" Value="0" />
+                    <Setter Property="TranslateTransform.X" Value="120" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="0" />
+                    <Setter Property="TranslateTransform.X" Value="120" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+
+    <!-- Menus unfold downwards from the field that opened them, and fade away -->
+    <Style Selector="controls|MenuPopup">
+        <Setter Property="CloseDuration" Value="{x:Static styles:Motion.Short3}" />
+    </Style>
+    <Style Selector="Border.MenuSurface">
+        <Setter Property="RenderTransformOrigin" Value="50%,0%" />
+    </Style>
+    <Style Selector="Border.MenuSurface.Open">
+        <Style.Animations>
+            <Animation Duration="{x:Static styles:Motion.Medium2}" Easing="{StaticResource EmphasizedDecelerate}">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="0" />
+                    <Setter Property="ScaleTransform.ScaleY" Value="0.6" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="ScaleTransform.ScaleY" Value="1" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector="Border.MenuSurface.Closing">
+        <Style.Animations>
+            <Animation Duration="{x:Static styles:Motion.Short4}" Easing="{StaticResource EmphasizedAccelerate}">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="1" />
+                </KeyFrame>
+                <KeyFrame Cue="75%">
+                    <Setter Property="Opacity" Value="0" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="0" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+
+</Styles>

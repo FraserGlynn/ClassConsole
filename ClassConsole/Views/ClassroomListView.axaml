@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:ClassConsole.Controls"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:resources="using:ClassConsole.Resources"
@@ -43,22 +44,22 @@
                         <Button Theme="{StaticResource IconButton}"
                                 Command="{Binding FirstPageCommand}"
                                 ToolTip.Tip="{x:Static resources:Strings.Paging_FirstPage}">
-                            <PathIcon Data="{StaticResource FirstPageIcon}" />
+                            <controls:MaterialIcon Data="{StaticResource FirstPageIcon}" />
                         </Button>
                         <Button Theme="{StaticResource IconButton}"
                                 Command="{Binding PreviousPageCommand}"
                                 ToolTip.Tip="{x:Static resources:Strings.Paging_PreviousPage}">
-                            <PathIcon Data="{StaticResource ChevronLeftIcon}" />
+                            <controls:MaterialIcon Data="{StaticResource ChevronLeftIcon}" />
                         </Button>
                         <Button Theme="{StaticResource IconButton}"
                                 Command="{Binding NextPageCommand}"
                                 ToolTip.Tip="{x:Static resources:Strings.Paging_NextPage}">
-                            <PathIcon Data="{StaticResource ChevronRightIcon}" />
+                            <controls:MaterialIcon Data="{StaticResource ChevronRightIcon}" />
                         </Button>
                         <Button Theme="{StaticResource IconButton}"
                                 Command="{Binding LastPageCommand}"
                                 ToolTip.Tip="{x:Static resources:Strings.Paging_LastPage}">
-                            <PathIcon Data="{StaticResource LastPageIcon}" />
+                            <controls:MaterialIcon Data="{StaticResource LastPageIcon}" />
                         </Button>
                     </StackPanel>
                 </Border>
@@ -173,7 +174,7 @@
                     VerticalAlignment="Center"
                     Spacing="12"
                     MaxWidth="520">
-            <PathIcon Data="{StaticResource ErrorIcon}"
+            <controls:MaterialIcon Data="{StaticResource ErrorIcon}"
                       Width="40" Height="40"
                       Foreground="{DynamicResource ErrorBrush}" />
             <TextBlock Classes="HeadlineSmall"

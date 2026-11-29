@@ -18,13 +18,23 @@ namespace ClassConsole.Services
             _semaphore = new SemaphoreSlim(maxConcurrent);
         }
 
+        /// <summary>
+        /// Throws OperationCanceledException once at the end if it was cancelled. Items still waiting for their turn are skipped.
+        /// </summary>
         public async Task RunAsync<TItem>(IEnumerable<TItem> items, Func<TItem, Task> processItem, CancellationToken cancellationToken = default)
         {
             IEnumerable<Task> tasks = items.Select(async item =>
             {
-                await _semaphore.WaitAsync(cancellationToken);
+                // Not cancelled here, as with thousands of items waiting that's thousands of exceptions at once,
+                // which freezes the app. Each one checks when its turn comes instead.
+                await _semaphore.WaitAsync();
                 try
                 {
+                    if (cancellationToken.IsCancellationRequested)
+                    {
+                        return;
+                    }
+
                     await processItem(item);
                 }
                 finally
@@ -34,6 +44,7 @@ namespace ClassConsole.Services
             });
 
             await Task.WhenAll(tasks);
+            cancellationToken.ThrowIfCancellationRequested();
         }
 
         public void Dispose()

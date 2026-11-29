@@ -1,4 +1,5 @@
 ﻿using Avalonia;
+using ClassConsole.Styles;
 using Serilog;
 using System;
 using System.IO;
@@ -13,6 +14,12 @@ namespace ClassConsole
         {
             ConfigureLogging();
             Log.Information("ClassConsole starting");
+
+            Motion.ReadSystemSetting();
+            if (Motion.IsReduced)
+            {
+                Log.Information("Animation effects are turned off in Windows, so ClassConsole won't animate either");
+            }
 
             try
             {

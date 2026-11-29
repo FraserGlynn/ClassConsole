@@ -40,9 +40,16 @@ namespace ClassConsole.ViewModels
             {
                 if (Set(value))
                 {
+                    NameError = string.IsNullOrWhiteSpace(value) ? Strings.Edit_Error_NameRequired : null;
                     FieldChanged();
                 }
             }
+        }
+
+        public string? NameError
+        {
+            get => Get<string?>();
+            private set => Set(value);
         }
 
         public string Section

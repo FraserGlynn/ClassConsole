@@ -4,6 +4,8 @@
         xmlns:views="using:ClassConsole.Views"
         xmlns:filtering="using:ClassConsole.Views.Filtering"
         xmlns:resources="using:ClassConsole.Resources"
+        xmlns:controls="using:ClassConsole.Controls"
+        xmlns:styles="using:ClassConsole.Styles"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
@@ -35,18 +37,18 @@
                             IsVisible="{Binding ShowClassroomList}"
                             Command="{Binding ClassroomList.LoadCommand}"
                             ToolTip.Tip="{x:Static resources:Strings.MainWindow_Refresh}">
-                        <PathIcon Data="{StaticResource RefreshIcon}" />
+                        <controls:MaterialIcon Data="{StaticResource RefreshIcon}" />
                     </Button>
                     <Button Theme="{StaticResource IconButton}"
                             Command="{Binding OpenSettingsCommand}"
                             ToolTip.Tip="{x:Static resources:Strings.MainWindow_Settings}">
-                        <PathIcon Data="{StaticResource SettingsIcon}" />
+                        <controls:MaterialIcon Data="{StaticResource SettingsIcon}" />
                     </Button>
                     <Button Theme="{StaticResource IconButton}"
                             IsVisible="{Binding IsDebugBuild}"
                             Command="{Binding ToggleStyleGalleryCommand}"
                             ToolTip.Tip="{x:Static resources:Strings.MainWindow_OpenStyleGallery}">
-                        <PathIcon Data="{StaticResource PaletteIcon}" />
+                        <controls:MaterialIcon Data="{StaticResource PaletteIcon}" />
                     </Button>
                 </StackPanel>
             </Grid>
@@ -58,7 +60,7 @@
                             VerticalAlignment="Center"
                             MaxWidth="480"
                             Spacing="12">
-                    <PathIcon Data="{StaticResource SchoolIcon}"
+                    <controls:MaterialIcon Data="{StaticResource SchoolIcon}"
                               Width="48" Height="48"
                               Foreground="{DynamicResource PrimaryBrush}" />
                     <TextBlock Classes="HeadlineSmall"
@@ -78,11 +80,14 @@
 
                 <DockPanel IsVisible="{Binding ShowClassroomList}">
                     <filtering:ClassroomFilterBarView DockPanel.Dock="Top" DataContext="{Binding FilterBar}" />
-                    <Border DockPanel.Dock="Right"
-                            Classes="SideSheet"
-                            IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}">
-                        <ContentControl Content="{Binding Details}" />
-                    </Border>
+                    <controls:MotionPresenter DockPanel.Dock="Right"
+                                              Classes="SideSheet SideSheetMotion"
+                                              Item="{Binding Details}"
+                                              CloseDuration="{x:Static styles:Motion.Short4}">
+                        <controls:MotionPresenter.RenderTransform>
+                            <TranslateTransform />
+                        </controls:MotionPresenter.RenderTransform>
+                    </controls:MotionPresenter>
                     <Panel>
                         <views:ClassroomListView DataContext="{Binding ClassroomList}" />
 
@@ -97,7 +102,7 @@
                                 <Button Theme="{StaticResource IconButton}"
                                         Command="{Binding SelectionBar.ClearSelectionCommand}"
                                         ToolTip.Tip="{x:Static resources:Strings.SelectionBar_ClearSelection}">
-                                    <PathIcon Data="{StaticResource CloseIcon}" />
+                                    <controls:MaterialIcon Data="{StaticResource CloseIcon}" />
                                 </Button>
                                 <TextBlock Classes="TitleMedium"
                                            VerticalAlignment="Center"
@@ -106,22 +111,22 @@
                                 <Button Theme="{StaticResource IconButton}"
                                         Command="{Binding SelectionBar.EditCommand}"
                                         ToolTip.Tip="{x:Static resources:Strings.SelectionBar_Edit}">
-                                    <PathIcon Data="{StaticResource EditIcon}" />
+                                    <controls:MaterialIcon Data="{StaticResource EditIcon}" />
                                 </Button>
                                 <Button Theme="{StaticResource IconButton}"
                                         Command="{Binding SelectionBar.ArchiveCommand}"
                                         ToolTip.Tip="{x:Static resources:Strings.SelectionBar_Archive}">
-                                    <PathIcon Data="{StaticResource ArchiveIcon}" />
+                                    <controls:MaterialIcon Data="{StaticResource ArchiveIcon}" />
                                 </Button>
                                 <Button Theme="{StaticResource IconButton}"
                                         Command="{Binding SelectionBar.ActivateCommand}"
                                         ToolTip.Tip="{x:Static resources:Strings.SelectionBar_Activate}">
-                                    <PathIcon Data="{StaticResource UnarchiveIcon}" />
+                                    <controls:MaterialIcon Data="{StaticResource UnarchiveIcon}" />
                                 </Button>
                                 <Button Theme="{StaticResource IconButton}"
                                         Command="{Binding SelectionBar.DeleteCommand}"
                                         ToolTip.Tip="{x:Static resources:Strings.SelectionBar_Delete}">
-                                    <PathIcon Data="{StaticResource DeleteIcon}" />
+                                    <controls:MaterialIcon Data="{StaticResource DeleteIcon}" />
                                 </Button>
                             </StackPanel>
                         </Border>
@@ -133,12 +138,16 @@
         </DockPanel>
 
         <!-- Dialogs -->
-        <Panel IsVisible="{Binding IsDialogOpen}">
-            <Border Background="{DynamicResource ScrimBrush}" Opacity="0.32" />
-            <ContentControl Content="{Binding CurrentDialog}"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center" />
-        </Panel>
+        <Border Classes="Scrim" Classes.Shown="{Binding IsDialogOpen}" />
+        <controls:MotionPresenter Classes="DialogMotion"
+                                  Item="{Binding CurrentDialog}"
+                                  CloseDuration="{x:Static styles:Motion.Short3}"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center">
+            <controls:MotionPresenter.RenderTransform>
+                <ScaleTransform />
+            </controls:MotionPresenter.RenderTransform>
+        </controls:MotionPresenter>
     </Panel>
 
 </Window>
