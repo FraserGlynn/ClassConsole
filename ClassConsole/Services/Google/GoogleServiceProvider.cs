@@ -213,6 +213,10 @@ namespace ClassConsole.Services.Google
             _directoryService = null;
         }
 
-        private record ConnectionDetails(string AdminEmail, string ServiceAccountEmail, string PrivateKey);
+        private record ConnectionDetails(string AdminEmail, string ServiceAccountEmail, string PrivateKey)
+        {
+            // Records print every property by default, which would put the private key in any log or message this ends up in
+            public override string ToString() => ServiceAccountEmail + " acting as " + AdminEmail;
+        }
     }
 }
