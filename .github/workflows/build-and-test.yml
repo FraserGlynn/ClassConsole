@@ -1,5 +1,5 @@
 # Builds and tests every pull request, so a broken build is caught before it's merged.
-name: CI
+name: Build and Test
 
 on:
   pull_request:
