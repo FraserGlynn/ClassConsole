@@ -1,0 +1,24 @@
+# Builds and tests every pull request, so a broken build is caught before it's merged.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build
+        run: dotnet build ClassConsole.slnx --configuration Release -warnaserror
+
+      - name: Test
+        run: dotnet test --solution ClassConsole.slnx --configuration Release --no-build
