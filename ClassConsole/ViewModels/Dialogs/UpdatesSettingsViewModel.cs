@@ -1,18 +1,19 @@
-using ClassConsole.Commands;
 using ClassConsole.Resources;
 using ClassConsole.Services.Settings;
 using ClassConsole.Services.Updates;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Serilog;
 using System;
 using System.IO;
-using System.Windows.Input;
+using System.Threading.Tasks;
 
 namespace ClassConsole.ViewModels.Dialogs
 {
     /// <summary>
     /// The Updates tab in Settings. Everything here applies straight away, so there's nothing to save.
     /// </summary>
-    public class UpdatesSettingsViewModel : BaseViewModel
+    public partial class UpdatesSettingsViewModel : BaseViewModel
     {
         private static readonly ILogger _logger = Log.ForContext<UpdatesSettingsViewModel>();
 
@@ -80,39 +81,19 @@ namespace ClassConsole.ViewModels.Dialogs
 
         public Uri ReleaseNotesUri => new(_updateService.ReleaseNotesUrl);
 
-        public bool CheckAutomatically
-        {
-            get => Get<bool>();
-            set
-            {
-                if (Set(value))
-                {
-                    SaveCheckAutomatically();
-                }
-            }
-        }
+        [ObservableProperty]
+        public partial bool CheckAutomatically { get; set; }
 
-        public string? SettingErrorMessage
-        {
-            get => Get<string?>();
-            private set => Set(value);
-        }
-
-        public ICommand CheckForUpdatesCommand { get; }
-        public ICommand DownloadCommand { get; }
-        public ICommand RestartCommand { get; }
+        [ObservableProperty]
+        public partial string? SettingErrorMessage { get; private set; }
 
         public UpdatesSettingsViewModel(ISettingsService settingsService, IUpdateService updateService)
         {
             _settingsService = settingsService;
             _updateService = updateService;
 
-            CheckForUpdatesCommand = new AsyncRelayCommand(_updateService.CheckForUpdatesAsync);
-            DownloadCommand = new AsyncRelayCommand(_updateService.DownloadUpdateAsync);
-            RestartCommand = new RelayCommand(_updateService.RestartToUpdate);
-
-            // Set directly so opening Settings doesn't save it again
-            Set(_settingsService.Current.CheckForUpdatesAutomatically, nameof(CheckAutomatically));
+            // Doesn't save it again, as the settings service skips values that haven't changed
+            CheckAutomatically = _settingsService.Current.CheckForUpdatesAutomatically;
 
             _updateService.StatusChanged += UpdateService_StatusChanged;
         }
@@ -123,7 +104,16 @@ namespace ClassConsole.ViewModels.Dialogs
             base.Dispose();
         }
 
-        private void SaveCheckAutomatically()
+        [RelayCommand]
+        private Task CheckForUpdatesAsync() => _updateService.CheckForUpdatesAsync();
+
+        [RelayCommand]
+        private Task DownloadAsync() => _updateService.DownloadUpdateAsync();
+
+        [RelayCommand]
+        private void Restart() => _updateService.RestartToUpdate();
+
+        partial void OnCheckAutomaticallyChanged(bool value)
         {
             SettingErrorMessage = null;
 

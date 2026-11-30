@@ -1,5 +1,6 @@
 using ClassConsole.Commands;
 using ClassConsole.Models;
+using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -9,7 +10,7 @@ namespace ClassConsole.ViewModels.People
     /// <summary>
     /// One teacher or student in the side sheet.
     /// </summary>
-    public class ClassroomMemberViewModel : BaseViewModel
+    public partial class ClassroomMemberViewModel : BaseViewModel
     {
         private readonly AsyncRelayCommand _removeCommand;
         private readonly AsyncRelayCommand _makeOwnerCommand;
@@ -95,11 +96,8 @@ namespace ClassConsole.ViewModels.People
         /// <summary>
         /// Why Google refused the last change to this person.
         /// </summary>
-        public string? ErrorMessage
-        {
-            get => Get<string?>();
-            set => Set(value);
-        }
+        [ObservableProperty]
+        public partial string? ErrorMessage { get; set; }
 
         // The owner can't be removed, ownership has to move to someone else first
         public bool CanRemove => IsOwner == false && IsBusy == false;

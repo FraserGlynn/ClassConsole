@@ -1,8 +1,9 @@
-using ClassConsole.Commands;
 using ClassConsole.Models;
 using ClassConsole.Resources;
 using ClassConsole.Services;
 using ClassConsole.Stores;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Serilog;
 using System;
 using System.Collections.Generic;
@@ -17,7 +18,7 @@ namespace ClassConsole.ViewModels.Dialogs
     /// Asks to confirm, runs the action on every classroom with progress, then shows any that failed.
     /// If they all worked it just closes. Classrooms that were done before stopping stay done.
     /// </summary>
-    public abstract class ClassroomActionDialogViewModel : DialogViewModel
+    public abstract partial class ClassroomActionDialogViewModel : DialogViewModel
     {
         private static readonly ILogger _logger = Log.ForContext<ClassroomActionDialogViewModel>();
 
@@ -31,10 +32,6 @@ namespace ClassConsole.ViewModels.Dialogs
             Finished
         }
 
-        private readonly AsyncRelayCommand _runCommand;
-        private readonly RelayCommand _stopCommand;
-        private readonly ICommand _doneCommand;
-
         private CancellationTokenSource? _runCancellation;
         private bool _wasStopped;
         private int _succeededCount;
@@ -46,26 +43,15 @@ namespace ClassConsole.ViewModels.Dialogs
         /// <summary>
         /// What's shown on the confirm page.
         /// </summary>
-        public string Message
-        {
-            get => Get(string.Empty);
-            protected set => Set(value);
-        }
+        [ObservableProperty]
+        public partial string Message { get; protected set; } = string.Empty;
 
         /// <summary>
         /// The confirm button's text, e.g. "Archive".
         /// </summary>
-        public string ActionText
-        {
-            get => Get(string.Empty);
-            protected set
-            {
-                if (Set(value))
-                {
-                    OnPropertyChanged(nameof(ConfirmButtonText));
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(ConfirmButtonText))]
+        public partial string ActionText { get; protected set; } = string.Empty;
 
         public bool IsConfirming => CurrentStage == Stage.Confirming;
         public bool IsRunning => CurrentStage == Stage.Running;
@@ -73,17 +59,9 @@ namespace ClassConsole.ViewModels.Dialogs
 
         public int TotalCount => Classrooms.Count;
 
-        public int CompletedCount
-        {
-            get => Get<int>();
-            private set
-            {
-                if (Set(value))
-                {
-                    OnPropertyChanged(nameof(ProgressText));
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(ProgressText))]
+        public partial int CompletedCount { get; private set; }
 
         public string ProgressText => string.Format(Strings.ClassroomAction_Progress, CompletedCount, TotalCount);
 
@@ -108,36 +86,19 @@ namespace ClassConsole.ViewModels.Dialogs
 
         // The dialog's two buttons do different things on each page
         public string? CancelButtonText => IsRunning ? Strings.ClassroomAction_Stop : Strings.Dialog_Cancel;
-        public ICommand? CancelButtonCommand => IsFinished ? null : (IsRunning ? _stopCommand : CancelCommand);
+        public ICommand? CancelButtonCommand => IsFinished ? null : (IsRunning ? StopCommand : CancelCommand);
         public string ConfirmButtonText => IsFinished ? Strings.ClassroomAction_Done : ActionText;
-        public ICommand? ConfirmButtonCommand => IsRunning ? null : (IsFinished ? _doneCommand : _runCommand);
+        public ICommand? ConfirmButtonCommand => IsRunning ? null : (IsFinished ? DoneCommand : RunCommand);
 
-        private Stage CurrentStage
-        {
-            get => Get(Stage.Confirming);
-            set
-            {
-                if (Set(value))
-                {
-                    OnPropertyChanged(nameof(IsConfirming));
-                    OnPropertyChanged(nameof(IsRunning));
-                    OnPropertyChanged(nameof(IsFinished));
-                    OnPropertyChanged(nameof(CancelButtonText));
-                    OnPropertyChanged(nameof(CancelButtonCommand));
-                    OnPropertyChanged(nameof(ConfirmButtonText));
-                    OnPropertyChanged(nameof(ConfirmButtonCommand));
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsConfirming), nameof(IsRunning), nameof(IsFinished))]
+        [NotifyPropertyChangedFor(nameof(CancelButtonText), nameof(CancelButtonCommand), nameof(ConfirmButtonText), nameof(ConfirmButtonCommand))]
+        private partial Stage CurrentStage { get; set; } = Stage.Confirming;
 
         protected ClassroomActionDialogViewModel(DialogNavigationStore dialogNavigationStore, IReadOnlyList<ClassroomModel> classrooms)
             : base(dialogNavigationStore)
         {
             Classrooms = classrooms;
-
-            _runCommand = new AsyncRelayCommand(RunAsync, CanRun);
-            _stopCommand = new RelayCommand(() => _runCancellation?.Cancel());
-            _doneCommand = new RelayCommand(Close);
         }
 
         public override void Dispose()
@@ -164,8 +125,9 @@ namespace ClassConsole.ViewModels.Dialogs
 
         protected virtual bool CanRun() => true;
 
-        protected void RaiseCanRunChanged() => _runCommand.RaiseCanExecuteChanged();
+        protected void RaiseCanRunChanged() => RunCommand.NotifyCanExecuteChanged();
 
+        [RelayCommand(CanExecute = nameof(CanRun))]
         private async Task RunAsync()
         {
             _runCancellation = new CancellationTokenSource();
@@ -203,6 +165,12 @@ namespace ClassConsole.ViewModels.Dialogs
             OnPropertyChanged(nameof(FailuresHeading));
             CurrentStage = Stage.Finished;
         }
+
+        [RelayCommand]
+        private void Stop() => _runCancellation?.Cancel();
+
+        [RelayCommand]
+        private void Done() => Close();
 
         private async Task RunOneAsync(ClassroomModel classroom)
         {

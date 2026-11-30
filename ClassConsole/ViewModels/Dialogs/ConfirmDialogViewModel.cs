@@ -1,21 +1,18 @@
-using ClassConsole.Commands;
 using ClassConsole.Stores;
+using CommunityToolkit.Mvvm.Input;
 using System.Threading.Tasks;
-using System.Windows.Input;
 
 namespace ClassConsole.ViewModels.Dialogs
 {
     /// <summary>
     /// Asks a yes or no question. Await Result to find out the answer, closing the dialog any other way counts as no.
     /// </summary>
-    public class ConfirmDialogViewModel : DialogViewModel
+    public partial class ConfirmDialogViewModel : DialogViewModel
     {
         private readonly TaskCompletionSource<bool> _result = new();
 
         public string Message { get; }
         public string ConfirmText { get; }
-
-        public ICommand ConfirmCommand { get; }
 
         public Task<bool> Result => _result.Task;
 
@@ -25,8 +22,6 @@ namespace ClassConsole.ViewModels.Dialogs
             Title = title;
             Message = message;
             ConfirmText = confirmText;
-
-            ConfirmCommand = new RelayCommand(Confirm);
         }
 
         public override void Dispose()
@@ -35,6 +30,7 @@ namespace ClassConsole.ViewModels.Dialogs
             base.Dispose();
         }
 
+        [RelayCommand]
         private void Confirm()
         {
             _result.TrySetResult(true);

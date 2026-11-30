@@ -1,5 +1,4 @@
 using Avalonia.Threading;
-using ClassConsole.Commands;
 using ClassConsole.Models;
 using ClassConsole.Resources;
 using ClassConsole.Services;
@@ -7,6 +6,8 @@ using ClassConsole.Services.Google;
 using ClassConsole.Services.Settings;
 using ClassConsole.Services.Updates;
 using ClassConsole.Stores;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Serilog;
 using System;
 using System.IO;
@@ -17,7 +18,7 @@ using System.Windows.Input;
 
 namespace ClassConsole.ViewModels.Dialogs
 {
-    public class SettingsDialogViewModel : DialogViewModel
+    public partial class SettingsDialogViewModel : DialogViewModel
     {
         private static readonly ILogger _logger = Log.ForContext<SettingsDialogViewModel>();
 
@@ -25,77 +26,34 @@ namespace ClassConsole.ViewModels.Dialogs
         private readonly GoogleServiceProvider _googleServiceProvider;
         private readonly IFileDialogService _fileDialogService;
 
-        private readonly AsyncRelayCommand _testConnectionCommand;
-        private readonly RelayCommand _saveCommand;
-
         private CancellationTokenSource? _testCancellation;
 
         // The saved key, or one read from a key file. Never shown.
         private string _privateKey;
 
-        public string AdminEmail
-        {
-            get => Get(string.Empty);
-            set
-            {
-                if (Set(value))
-                {
-                    AdminEmailError = null;
-                    DetailsChanged();
-                }
-            }
-        }
+        [ObservableProperty]
+        public partial string AdminEmail { get; set; } = string.Empty;
 
         // Shown on the fields themselves. Each one clears as soon as its field is changed.
-        public string? AdminEmailError
-        {
-            get => Get<string?>();
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial string? AdminEmailError { get; private set; }
 
-        public string? ServiceAccountEmailError
-        {
-            get => Get<string?>();
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial string? ServiceAccountEmailError { get; private set; }
 
-        public string? PrivateKeyError
-        {
-            get => Get<string?>();
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial string? PrivateKeyError { get; private set; }
 
-        public string ServiceAccountEmail
-        {
-            get => Get(string.Empty);
-            set
-            {
-                if (Set(value))
-                {
-                    ServiceAccountEmailError = null;
-                    OnPropertyChanged(nameof(KeyFileSummary));
-                    DetailsChanged();
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(KeyFileSummary))]
+        public partial string ServiceAccountEmail { get; set; } = string.Empty;
 
         /// <summary>
         /// Which half of the segmented button is picked: a key file, or typing the details in.
         /// </summary>
-        public bool IsManualEntry
-        {
-            get => Get<bool>();
-            set
-            {
-                if (Set(value))
-                {
-                    ServiceAccountEmailError = null;
-                    PrivateKeyError = null;
-                    OnPropertyChanged(nameof(IsKeyFileEntry));
-                    DetailsChanged();
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsKeyFileEntry))]
+        public partial bool IsManualEntry { get; set; }
 
         // Only acts on being ticked, the other button being unticked is handled by IsManualEntry
         public bool IsKeyFileEntry
@@ -116,20 +74,9 @@ namespace ClassConsole.ViewModels.Dialogs
         /// <summary>
         /// What's been pasted into the private key box. Left empty, the saved key is kept.
         /// </summary>
-        public string PrivateKeyText
-        {
-            get => Get(string.Empty);
-            set
-            {
-                if (Set(value))
-                {
-                    PrivateKeyError = null;
-                    ReadPastedKeyFile();
-                    OnPropertyChanged(nameof(PrivateKeyHelp));
-                    DetailsChanged();
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(PrivateKeyHelp))]
+        public partial string PrivateKeyText { get; set; } = string.Empty;
 
         public string PrivateKeyHelp
         {
@@ -157,36 +104,19 @@ namespace ClassConsole.ViewModels.Dialogs
             }
         }
 
-        public string? InfoMessage
-        {
-            get => Get<string?>();
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial string? InfoMessage { get; private set; }
 
-        public string? ErrorMessage
-        {
-            get => Get<string?>();
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial string? ErrorMessage { get; private set; }
 
         /// <summary>
         /// 0 is the Google connection tab, 1 is the Appearance tab and 2 is the Updates tab.
         /// </summary>
-        public int SelectedTabIndex
-        {
-            get => Get<int>();
-            set
-            {
-                if (Set(value))
-                {
-                    OnPropertyChanged(nameof(IsConnectionTabSelected));
-                    OnPropertyChanged(nameof(IsAppearanceTabSelected));
-                    OnPropertyChanged(nameof(IsUpdatesTabSelected));
-                    OnPropertyChanged(nameof(CancelText));
-                    OnPropertyChanged(nameof(ConfirmCommand));
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsConnectionTabSelected), nameof(IsAppearanceTabSelected), nameof(IsUpdatesTabSelected))]
+        [NotifyPropertyChangedFor(nameof(CancelText), nameof(ConfirmCommand))]
+        public partial int SelectedTabIndex { get; set; }
 
         public bool IsConnectionTabSelected => SelectedTabIndex == 0;
         public bool IsAppearanceTabSelected => SelectedTabIndex == 1;
@@ -199,20 +129,9 @@ namespace ClassConsole.ViewModels.Dialogs
 
         public UpdatesSettingsViewModel Updates { get; }
 
-        public AppTheme Theme
-        {
-            get => Get<AppTheme>();
-            set
-            {
-                if (Set(value))
-                {
-                    OnPropertyChanged(nameof(IsSystemTheme));
-                    OnPropertyChanged(nameof(IsLightTheme));
-                    OnPropertyChanged(nameof(IsDarkTheme));
-                    SaveTheme();
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsSystemTheme), nameof(IsLightTheme), nameof(IsDarkTheme))]
+        public partial AppTheme Theme { get; set; }
 
         // Each of these only acts on being ticked, the others being unticked is handled by Theme
         public bool IsLightTheme
@@ -261,15 +180,8 @@ namespace ClassConsole.ViewModels.Dialogs
         }
 
         // Kept apart from ErrorMessage, which is on the other tab
-        public string? ThemeErrorMessage
-        {
-            get => Get<string?>();
-            private set => Set(value);
-        }
-
-        public ICommand ChooseKeyFileCommand { get; }
-        public ICommand TestConnectionCommand => _testConnectionCommand;
-        public ICommand SaveCommand => _saveCommand;
+        [ObservableProperty]
+        public partial string? ThemeErrorMessage { get; private set; }
 
         public SettingsDialogViewModel(DialogNavigationStore dialogNavigationStore, ISettingsService settingsService, GoogleServiceProvider googleServiceProvider, IFileDialogService fileDialogService, IUpdateService updateService)
             : base(dialogNavigationStore)
@@ -281,11 +193,6 @@ namespace ClassConsole.ViewModels.Dialogs
             Title = Strings.Settings_Title;
             Updates = new UpdatesSettingsViewModel(settingsService, updateService);
 
-            ChooseKeyFileCommand = new AsyncRelayCommand(ChooseKeyFileAsync);
-            _testConnectionCommand = new AsyncRelayCommand(TestConnectionAsync, HasAllDetails);
-            _saveCommand = new RelayCommand(Save, () => HasAllDetails() && IsBusy == false);
-
-            // Has to be after the commands are created as these update them
             IUserSettings settings = _settingsService.Current;
             _privateKey = settings.PrivateKey;
             AdminEmail = settings.AdminEmail;
@@ -300,9 +207,49 @@ namespace ClassConsole.ViewModels.Dialogs
             base.Dispose();
         }
 
+        partial void OnAdminEmailChanged(string value)
+        {
+            AdminEmailError = null;
+            DetailsChanged();
+        }
+
+        partial void OnServiceAccountEmailChanged(string value)
+        {
+            ServiceAccountEmailError = null;
+            DetailsChanged();
+        }
+
+        partial void OnIsManualEntryChanged(bool value)
+        {
+            ServiceAccountEmailError = null;
+            PrivateKeyError = null;
+            DetailsChanged();
+        }
+
+        partial void OnPrivateKeyTextChanged(string value)
+        {
+            PrivateKeyError = null;
+            ReadPastedKeyFile();
+            DetailsChanged();
+        }
+
+        partial void OnThemeChanged(AppTheme value) => SaveTheme();
+
+        [RelayCommand]
         private async Task ChooseKeyFileAsync()
         {
-            string? json = await _fileDialogService.OpenTextFileAsync(Strings.Settings_KeyFileDialogTitle, Strings.Settings_KeyFileType, "*.json");
+            string? json;
+            try
+            {
+                json = await _fileDialogService.OpenTextFileAsync(Strings.Settings_KeyFileDialogTitle, Strings.Settings_KeyFileType, "*.json");
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                _logger.Warning(ex, "Couldn't read the key file");
+                ErrorMessage = Strings.Settings_Error_KeyFileUnreadable;
+                return;
+            }
+
             if (json == null)
             {
                 return;
@@ -341,6 +288,7 @@ namespace ClassConsole.ViewModels.Dialogs
             Dispatcher.UIThread.Post(() => PrivateKeyText = key.PrivateKey);
         }
 
+        [RelayCommand(CanExecute = nameof(HasAllDetails))]
         private async Task TestConnectionAsync()
         {
             string? privateKey = CheckDetails();
@@ -375,6 +323,7 @@ namespace ClassConsole.ViewModels.Dialogs
             }
         }
 
+        [RelayCommand(CanExecute = nameof(CanSave))]
         private void Save()
         {
             string? privateKey = CheckDetails();
@@ -471,6 +420,8 @@ namespace ClassConsole.ViewModels.Dialogs
                 && hasPrivateKey;
         }
 
+        private bool CanSave() => HasAllDetails() && IsBusy == false;
+
         private bool UsesPastedKey() => IsManualEntry && string.IsNullOrWhiteSpace(PrivateKeyText) == false;
 
         private static bool IsEmailValid(string email) => MailAddress.TryCreate(email.Trim(), out MailAddress? _);
@@ -480,14 +431,14 @@ namespace ClassConsole.ViewModels.Dialogs
         {
             InfoMessage = null;
             ErrorMessage = null;
-            _testConnectionCommand.RaiseCanExecuteChanged();
-            _saveCommand.RaiseCanExecuteChanged();
+            TestConnectionCommand.NotifyCanExecuteChanged();
+            SaveCommand.NotifyCanExecuteChanged();
         }
 
         private void SetBusy(bool isBusy)
         {
             IsBusy = isBusy;
-            _saveCommand.RaiseCanExecuteChanged();
+            SaveCommand.NotifyCanExecuteChanged();
         }
     }
 }

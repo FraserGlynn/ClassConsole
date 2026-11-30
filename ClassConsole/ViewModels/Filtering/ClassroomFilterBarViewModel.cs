@@ -3,6 +3,7 @@ using ClassConsole.Filtering;
 using ClassConsole.Models;
 using ClassConsole.Services.Google;
 using ClassConsole.ViewModels.People;
+using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -16,7 +17,7 @@ namespace ClassConsole.ViewModels.Filtering
     /// What's typed only filters once it's been added as a chip. Up and Down move through the suggestions, Left and
     /// Right pick teacher or student on a person, Enter adds, and Backspace in an empty box highlights then removes the last chip.
     /// </summary>
-    public class ClassroomFilterBarViewModel : BaseViewModel
+    public partial class ClassroomFilterBarViewModel : BaseViewModel
     {
         // The order they're shown in the state menu
         private static readonly ClassroomState[] _states =
@@ -93,11 +94,8 @@ namespace ClassConsole.ViewModels.Filtering
 
         public bool HasPersonSuggestions => PersonSuggestions.Count > 0;
 
-        public bool IsSuggestionsOpen
-        {
-            get => Get<bool>();
-            set => Set(value);
-        }
+        [ObservableProperty]
+        public partial bool IsSuggestionsOpen { get; set; }
 
         /// <summary>
         /// What goes in the bar: the chips, then this view model, which the view shows as the text box.

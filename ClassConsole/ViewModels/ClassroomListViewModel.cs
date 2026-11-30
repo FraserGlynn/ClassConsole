@@ -8,6 +8,7 @@ using ClassConsole.Services;
 using ClassConsole.Services.Google;
 using ClassConsole.Services.Settings;
 using ClassConsole.Stores;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Serilog;
 using System;
 using System.Collections.Generic;
@@ -19,7 +20,7 @@ using System.Windows.Input;
 
 namespace ClassConsole.ViewModels
 {
-    public class ClassroomListViewModel : BaseViewModel
+    public partial class ClassroomListViewModel : BaseViewModel
     {
         private static readonly ILogger _logger = Log.ForContext<ClassroomListViewModel>();
 
@@ -127,11 +128,8 @@ namespace ClassConsole.ViewModels
         /// <summary>
         /// Pages, filters and sorts every classroom. Sorting from the grid's headers covers every page.
         /// </summary>
-        public DataGridCollectionView Rows
-        {
-            get => Get<DataGridCollectionView>();
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial DataGridCollectionView Rows { get; private set; }
 
         private int MatchingCount => Rows.TotalItemCount;
 

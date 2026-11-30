@@ -1,5 +1,6 @@
 using ClassConsole.Models;
 using ClassConsole.Services.Google;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Serilog;
 using System;
 using System.Collections.Generic;
@@ -14,7 +15,7 @@ namespace ClassConsole.ViewModels.People
     /// If it lists when empty, an empty search shows the first people in the directory rather than nobody.
     /// Results come a page at a time, and LoadMore adds the next page on the end.
     /// </summary>
-    public class PeopleSearchViewModel : BaseViewModel
+    public partial class PeopleSearchViewModel : BaseViewModel
     {
         private static readonly ILogger _logger = Log.ForContext<PeopleSearchViewModel>();
 
@@ -44,11 +45,8 @@ namespace ClassConsole.ViewModels.People
             }
         }
 
-        public bool IsLoadingMore
-        {
-            get => Get<bool>();
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial bool IsLoadingMore { get; private set; }
 
         /// <summary>
         /// There's another page that LoadMore would fetch.

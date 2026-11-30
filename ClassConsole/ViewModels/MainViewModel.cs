@@ -5,13 +5,14 @@ using ClassConsole.Services.Updates;
 using ClassConsole.Stores;
 using ClassConsole.ViewModels.Dialogs;
 using ClassConsole.ViewModels.Filtering;
+using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 using System.Threading.Tasks;
 using System.Windows.Input;
 
 namespace ClassConsole.ViewModels
 {
-    public class MainViewModel : BaseViewModel
+    public partial class MainViewModel : BaseViewModel
     {
         private readonly IClassroomInteraction _classroomInteraction;
         private readonly ClassroomsStore _classroomsStore;
@@ -30,11 +31,8 @@ namespace ClassConsole.ViewModels
         /// <summary>
         /// The side sheet, null when it's closed.
         /// </summary>
-        public ClassroomDetailsViewModel? Details
-        {
-            get => Get<ClassroomDetailsViewModel?>();
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial ClassroomDetailsViewModel? Details { get; private set; }
 
         public DialogViewModel? CurrentDialog => _dialogNavigationStore.CurrentDialog;
         public bool IsDialogOpen => _dialogNavigationStore.IsOpen;
