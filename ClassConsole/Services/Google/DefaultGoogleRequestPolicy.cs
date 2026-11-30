@@ -32,6 +32,11 @@ namespace ClassConsole.Services.Google
                     // Google sometimes uses a 403 instead of a 429 to say slow down
                     return await IsRateLimitResponseAsync(response, cancellationToken);
 
+                case HttpStatusCode.BadRequest:
+                    // Google finishes an ownership transfer in the background, and refuses to remove the previous owner until it has
+                    string body = await response.Content.ReadAsStringAsync(cancellationToken);
+                    return body.Contains("CannotRemoveCourseOwnerTransferIncomplete", StringComparison.Ordinal);
+
                 default:
                     return false;
             }

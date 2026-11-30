@@ -1,6 +1,5 @@
 using ClassConsole.Models;
 using ClassConsole.Services.Google;
-using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,19 +10,7 @@ namespace ClassConsole.Stores
 {
     public class ClassroomsStore
     {
-        private static readonly ILogger _logger = Log.ForContext<ClassroomsStore>();
-
-        // The waits between tries when removing a previous owner before Google has finished the transfer
-        private static readonly TimeSpan[] _defaultTransferRetryDelays =
-        {
-            TimeSpan.FromSeconds(5),
-            TimeSpan.FromSeconds(10),
-            TimeSpan.FromSeconds(15),
-            TimeSpan.FromSeconds(30)
-        };
-
         private readonly IClassroomInteraction _classroomInteraction;
-        private readonly IReadOnlyList<TimeSpan> _transferRetryDelays;
 
         private List<ClassroomModel> _classrooms = new();
         private ClassroomQuery _query = new();
@@ -44,15 +31,9 @@ namespace ClassConsole.Stores
         /// </summary>
         public event EventHandler<ClassroomEventArgs>? ClassroomRemoved;
 
-        public ClassroomsStore(IClassroomInteraction classroomInteraction) : this(classroomInteraction, _defaultTransferRetryDelays)
-        {
-        }
-
-        // So tests don't have to wait a minute for the retries
-        public ClassroomsStore(IClassroomInteraction classroomInteraction, IReadOnlyList<TimeSpan> transferRetryDelays)
+        public ClassroomsStore(IClassroomInteraction classroomInteraction)
         {
             _classroomInteraction = classroomInteraction;
-            _transferRetryDelays = transferRetryDelays;
         }
 
         /// <summary>
@@ -124,11 +105,11 @@ namespace ClassConsole.Stores
 
         /// <summary>
         /// Someone who isn't in the classroom counts as done. If the list only shows classrooms this person is in,
-        /// the classroom drops out of it. Removing a previous owner waits for Google to finish the transfer, for up to about a minute.
+        /// the classroom drops out of it.
         /// </summary>
         public async Task RemoveMemberAsync(ClassroomModel classroom, ClassroomMemberModel member, CancellationToken cancellationToken)
         {
-            bool wasRemoved = await RemoveWhenTransferFinishedAsync(classroom, member, cancellationToken);
+            bool wasRemoved = await _classroomInteraction.RemoveMemberAsync(classroom.Id, member.UserId, member.Role, cancellationToken);
             if (wasRemoved == false)
             {
                 return;
@@ -193,29 +174,6 @@ namespace ClassConsole.Stores
             classroom.StudentCount = studentCount;
             classroom.HasDetails = true;
             ClassroomUpdated?.Invoke(this, new ClassroomEventArgs(classroom));
-        }
-
-        // Google finishes an ownership transfer in the background, so removing the previous owner straight after
-        // is refused for a while. This tries again a few times, about a minute in all, before giving up.
-        private async Task<bool> RemoveWhenTransferFinishedAsync(ClassroomModel classroom, ClassroomMemberModel member, CancellationToken cancellationToken)
-        {
-            int attempt = 0;
-
-            while (true)
-            {
-                try
-                {
-                    return await _classroomInteraction.RemoveMemberAsync(classroom.Id, member.UserId, member.Role, cancellationToken);
-                }
-                catch (OwnershipTransferInProgressException) when (attempt < _transferRetryDelays.Count)
-                {
-                    TimeSpan delay = _transferRetryDelays[attempt];
-                    attempt++;
-
-                    _logger.Information("Ownership transfer of classroom {ClassroomId} isn't finished, trying to remove {Email} again in {Seconds} seconds", classroom.Id, member.Email, delay.TotalSeconds);
-                    await Task.Delay(delay, cancellationToken);
-                }
-            }
         }
 
         // Counts that haven't been loaded yet are left alone, they'll be right when they are
