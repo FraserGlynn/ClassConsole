@@ -1,5 +1,6 @@
 using ClassConsole.Models;
 using ClassConsole.Services.Google;
+using ClassConsole.Stores;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System;
@@ -26,6 +27,7 @@ namespace ClassConsole.ViewModels.People
         private const int LoadMoreWithin = 3;
 
         private readonly Func<DirectoryUserModel, bool>? _isLeftOut;
+        private readonly UserPhotoStore _userPhotoStore;
 
         public PeopleSearchViewModel Search { get; }
 
@@ -64,8 +66,9 @@ namespace ClassConsole.ViewModels.People
         public event EventHandler? SelectionChanged;
 
         /// <param name="isLeftOut">Leaves people out of the list, or null to show everyone.</param>
-        public PeopleMultiPickerViewModel(IDirectoryInteraction directoryInteraction, string placeholder, Func<DirectoryUserModel, bool>? isLeftOut = null)
+        public PeopleMultiPickerViewModel(IDirectoryInteraction directoryInteraction, UserPhotoStore userPhotoStore, string placeholder, Func<DirectoryUserModel, bool>? isLeftOut = null)
         {
+            _userPhotoStore = userPhotoStore;
             Placeholder = placeholder;
             _isLeftOut = isLeftOut;
             FieldItems.Add(this);
@@ -182,7 +185,7 @@ namespace ClassConsole.ViewModels.People
         {
             ClearChipHighlight();
 
-            PersonChipViewModel chip = new(user, Remove);
+            PersonChipViewModel chip = new(user, Remove, _userPhotoStore);
             SelectedPeople.Add(chip);
 
             // The text box stays last
@@ -245,7 +248,7 @@ namespace ClassConsole.ViewModels.People
                     continue;
                 }
 
-                PersonOptionViewModel option = new(user, new RelayCommand(() => ToggleUser(user)), matchText);
+                PersonOptionViewModel option = new(user, new RelayCommand(() => ToggleUser(user)), _userPhotoStore, matchText);
                 option.IsSelected = FindChip(user) != null;
                 Options.Add(option);
             }

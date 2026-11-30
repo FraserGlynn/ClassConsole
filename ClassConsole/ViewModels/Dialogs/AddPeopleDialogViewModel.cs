@@ -33,12 +33,12 @@ namespace ClassConsole.ViewModels.Dialogs
 
         private ClassroomRole Role => IsAddingTeachers ? ClassroomRole.Teacher : ClassroomRole.Student;
 
-        public AddPeopleDialogViewModel(DialogNavigationStore dialogNavigationStore, ClassroomsStore classroomsStore, IDirectoryInteraction directoryInteraction, IReadOnlyList<ClassroomModel> classrooms)
+        public AddPeopleDialogViewModel(DialogNavigationStore dialogNavigationStore, ClassroomsStore classroomsStore, IDirectoryInteraction directoryInteraction, UserPhotoStore userPhotoStore, IReadOnlyList<ClassroomModel> classrooms)
             : base(dialogNavigationStore, classrooms)
         {
             _classroomsStore = classroomsStore;
 
-            People = new PeopleMultiPickerViewModel(directoryInteraction, Strings.AddPeopleDialog_Search);
+            People = new PeopleMultiPickerViewModel(directoryInteraction, userPhotoStore, Strings.AddPeopleDialog_Search);
             People.SelectionChanged += People_SelectionChanged;
 
             Title = Strings.AddPeopleDialog_Title;

@@ -48,6 +48,21 @@ namespace ClassConsole.Services.Google
             return await request.ExecuteAsync(cancellationToken);
         }
 
+        public async Task<UserPhoto?> GetUserPhotoAsync(string userKey, CancellationToken cancellationToken)
+        {
+            UsersResource.PhotosResource.GetRequest request = _googleServiceProvider.GetDirectoryService().Users.Photos.Get(userKey);
+            request.Fields = "photoData";
+
+            try
+            {
+                return await request.ExecuteAsync(cancellationToken);
+            }
+            catch (GoogleApiException ex) when (ex.HttpStatusCode == HttpStatusCode.NotFound)
+            {
+                return null;
+            }
+        }
+
         // A single word with no field name is matched against the start of the first name, last name and email.
         // Anything with an @ is searched as an email so "jo@sch" still finds "jo@school.org", and more than one
         // word is searched as a full name, e.g. "Jo Sm". Quotes would break the query, so they're taken out.

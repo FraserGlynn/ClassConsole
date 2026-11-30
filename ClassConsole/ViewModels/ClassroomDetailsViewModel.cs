@@ -101,7 +101,7 @@ namespace ClassConsole.ViewModels
         public string Teachers => Classroom.TeacherCount?.ToString("N0") ?? Strings.Details_Loading;
         public string Students => Classroom.StudentCount?.ToString("N0") ?? Strings.Details_Loading;
 
-        public ClassroomDetailsViewModel(ClassroomModel classroom, ClassroomsStore classroomsStore, IClassroomInteraction classroomInteraction, DialogNavigationStore dialogNavigationStore, DialogFactory dialogFactory, Action close)
+        public ClassroomDetailsViewModel(ClassroomModel classroom, ClassroomsStore classroomsStore, IClassroomInteraction classroomInteraction, DialogNavigationStore dialogNavigationStore, DialogFactory dialogFactory, UserPhotoStore userPhotoStore, Action close)
         {
             Classroom = classroom;
             _classroomsStore = classroomsStore;
@@ -109,7 +109,7 @@ namespace ClassConsole.ViewModels
             _dialogFactory = dialogFactory;
             _close = close;
 
-            People = new ClassroomPeopleViewModel(classroom, classroomsStore, classroomInteraction, dialogNavigationStore, dialogFactory, _cancellation.Token);
+            People = new ClassroomPeopleViewModel(classroom, classroomsStore, classroomInteraction, dialogNavigationStore, dialogFactory, userPhotoStore, _cancellation.Token);
 
             ResetFields();
 

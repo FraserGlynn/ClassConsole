@@ -29,6 +29,7 @@
                         <controls:Avatar Grid.Column="1"
                                          NameText="{Binding Name}"
                                          ColourKey="{Binding Email}"
+                                         Photo="{Binding Photo}"
                                          Width="32" Height="32"
                                          FontSize="14"
                                          VerticalAlignment="Center" />
