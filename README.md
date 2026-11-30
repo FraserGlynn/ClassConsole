@@ -1,7 +1,7 @@
 <div align="center">
   <!-- The logo is inside the heading so there's less of a gap between them -->
   <h1><img src="docs/images/classconsole.gif" alt="" width="128"><br>ClassConsole</h1>
-  <p>An admin tool/utility for Google Classroom. Allows you to list every classroom in your Google Workspace tenant, so you can search them, edit, archive or delete them - one at a time or in bulk.</p>
+  <p>An admin tool/utility for Google Classroom. Lists every classroom in your Google Workspace tenant, allowing you to search, edit, archive or delete - one at a time or in bulk.</p>
   <p><a href="https://github.com/FraserGlynn/ClassConsole/actions/workflows/build-and-test.yml"><img src="https://github.com/FraserGlynn/ClassConsole/actions/workflows/build-and-test.yml/badge.svg?branch=main" alt="Build and Test"></a></p>
 </div>
 
@@ -69,3 +69,9 @@ ClassConsole checks for a new version at startup, if a new version is available,
 - **Later** downloads the update in the background and installs it when you close ClassConsole.
 
 **Settings → Updates** shows the version you have, lets you check for updates yourself, and has the option to stop checking when ClassConsole starts.
+
+## License
+
+ClassConsole is released under the [MIT License](LICENSE).
+
+ClassConsole isn't affiliated with or endorsed by Google. Google Classroom and Google Workspace are trademarks of Google LLC.
