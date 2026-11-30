@@ -1,6 +1,7 @@
 using ClassConsole.Commands;
 using ClassConsole.Models;
 using ClassConsole.Services.Google;
+using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,7 +13,7 @@ namespace ClassConsole.ViewModels.People
     /// A search field that finds people in the directory. Picking someone hands them to whoever made the picker
     /// and empties the field, ready for the next person.
     /// </summary>
-    public class PeoplePickerViewModel : BaseViewModel
+    public partial class PeoplePickerViewModel : BaseViewModel
     {
         // Enough to find someone while typing without a long list
         private const int MaxResults = 10;
@@ -46,20 +47,14 @@ namespace ClassConsole.ViewModels.People
             private set => Set(value);
         }
 
-        public bool IsMenuOpen
-        {
-            get => Get<bool>();
-            set => Set(value);
-        }
+        [ObservableProperty]
+        public partial bool IsMenuOpen { get; set; }
 
         /// <summary>
         /// Set by whoever made the picker when they can't take the person picked, e.g. they're already in the classroom.
         /// </summary>
-        public string? ErrorMessage
-        {
-            get => Get<string?>();
-            set => Set(value);
-        }
+        [ObservableProperty]
+        public partial string? ErrorMessage { get; set; }
 
         public ICommand PickFirstCommand { get; }
 

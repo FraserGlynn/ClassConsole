@@ -1,18 +1,16 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using System.Windows.Input;
 
 namespace ClassConsole.ViewModels.Filtering
 {
-    public class FilterSuggestionViewModel : BaseViewModel
+    public partial class FilterSuggestionViewModel : BaseViewModel
     {
         public string Text { get; }
         public ICommand AddCommand { get; }
 
         // The row Enter will add
-        public bool IsHighlighted
-        {
-            get => Get<bool>();
-            set => Set(value);
-        }
+        [ObservableProperty]
+        public partial bool IsHighlighted { get; set; }
 
         public FilterSuggestionViewModel(string text, ICommand addCommand)
         {

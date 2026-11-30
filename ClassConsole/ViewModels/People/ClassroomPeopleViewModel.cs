@@ -5,6 +5,7 @@ using ClassConsole.Services;
 using ClassConsole.Services.Google;
 using ClassConsole.Stores;
 using ClassConsole.ViewModels.Dialogs;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Serilog;
 using System;
 using System.Collections.Generic;
@@ -21,7 +22,7 @@ namespace ClassConsole.ViewModels.People
     /// Changes go to Google straight away: people are added through a dialog, and removing someone or making them
     /// the owner asks first. Anything Google refuses is shown against the person.
     /// </summary>
-    public class ClassroomPeopleViewModel : BaseViewModel
+    public partial class ClassroomPeopleViewModel : BaseViewModel
     {
         private static readonly ILogger _logger = Log.ForContext<ClassroomPeopleViewModel>();
 
@@ -41,17 +42,11 @@ namespace ClassConsole.ViewModels.People
         public ObservableCollection<ClassroomMemberViewModel> Teachers { get; } = new();
         public ObservableCollection<ClassroomMemberViewModel> Students { get; } = new();
 
-        public bool IsLoading
-        {
-            get => Get<bool>();
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial bool IsLoading { get; private set; }
 
-        public string? LoadErrorMessage
-        {
-            get => Get<string?>();
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial string? LoadErrorMessage { get; private set; }
 
         public bool HasLoaded
         {
@@ -100,11 +95,8 @@ namespace ClassConsole.ViewModels.People
             }
         }
 
-        public int RemovalTotal
-        {
-            get => Get<int>();
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial int RemovalTotal { get; private set; }
 
         public int RemovalCompleted
         {

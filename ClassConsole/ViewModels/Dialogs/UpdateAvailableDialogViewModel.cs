@@ -1,17 +1,17 @@
-using ClassConsole.Commands;
 using ClassConsole.Resources;
 using ClassConsole.Services.Updates;
 using ClassConsole.Stores;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Threading.Tasks;
-using System.Windows.Input;
 
 namespace ClassConsole.ViewModels.Dialogs
 {
     /// <summary>
     /// Shown at startup when there's a new version. Later downloads it quietly so it's installed when ClassConsole closes.
     /// </summary>
-    public class UpdateAvailableDialogViewModel : DialogViewModel
+    public partial class UpdateAvailableDialogViewModel : DialogViewModel
     {
         private readonly IUpdateService _updateService;
 
@@ -23,13 +23,8 @@ namespace ClassConsole.ViewModels.Dialogs
         public int DownloadProgress => _updateService.DownloadProgress;
 
         // Only set if downloading fails, as otherwise ClassConsole restarts
-        public string? ErrorMessage
-        {
-            get => Get<string?>();
-            private set => Set(value);
-        }
-
-        public ICommand UpdateNowCommand { get; }
+        [ObservableProperty]
+        public partial string? ErrorMessage { get; private set; }
 
         public UpdateAvailableDialogViewModel(DialogNavigationStore dialogNavigationStore, IUpdateService updateService)
             : base(dialogNavigationStore)
@@ -40,8 +35,6 @@ namespace ClassConsole.ViewModels.Dialogs
             Message = string.Format(Strings.UpdateDialog_Message, _updateService.AvailableVersion, AppVersion.Display);
             ReleaseNotes = _updateService.ReleaseNotes;
             ReleaseNotesUri = new Uri(_updateService.ReleaseNotesUrl);
-
-            UpdateNowCommand = new AsyncRelayCommand(UpdateNowAsync);
 
             _updateService.StatusChanged += UpdateService_StatusChanged;
         }
@@ -59,6 +52,7 @@ namespace ClassConsole.ViewModels.Dialogs
             base.Dispose();
         }
 
+        [RelayCommand]
         private async Task UpdateNowAsync()
         {
             // The dialog's own busy bar isn't used, as the download has a progress bar of its own

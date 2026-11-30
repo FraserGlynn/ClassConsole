@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 
 namespace ClassConsole.ViewModels.Dialogs
@@ -5,34 +6,16 @@ namespace ClassConsole.ViewModels.Dialogs
     /// <summary>
     /// One field in the bulk edit dialog. It's only changed if it's ticked.
     /// </summary>
-    public class BulkEditFieldViewModel : BaseViewModel
+    public partial class BulkEditFieldViewModel : BaseViewModel
     {
         public string Label { get; }
         public bool IsMultiline { get; }
 
-        public bool IsIncluded
-        {
-            get => Get<bool>();
-            set
-            {
-                if (Set(value))
-                {
-                    Changed?.Invoke(this, EventArgs.Empty);
-                }
-            }
-        }
+        [ObservableProperty]
+        public partial bool IsIncluded { get; set; }
 
-        public string Value
-        {
-            get => Get(string.Empty);
-            set
-            {
-                if (Set(value))
-                {
-                    Changed?.Invoke(this, EventArgs.Empty);
-                }
-            }
-        }
+        [ObservableProperty]
+        public partial string Value { get; set; } = string.Empty;
 
         public event EventHandler? Changed;
 
@@ -41,6 +24,10 @@ namespace ClassConsole.ViewModels.Dialogs
             Label = label;
             IsMultiline = isMultiline;
         }
+
+        partial void OnIsIncludedChanged(bool value) => Changed?.Invoke(this, EventArgs.Empty);
+
+        partial void OnValueChanged(string value) => Changed?.Invoke(this, EventArgs.Empty);
 
         /// <summary>
         /// Null if it isn't ticked, so it's left alone.

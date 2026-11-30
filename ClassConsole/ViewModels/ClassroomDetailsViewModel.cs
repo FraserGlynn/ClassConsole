@@ -5,6 +5,7 @@ using ClassConsole.Services.Google;
 using ClassConsole.Stores;
 using ClassConsole.ViewModels.Dialogs;
 using ClassConsole.ViewModels.People;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Serilog;
 using System;
 using System.Collections.Generic;
@@ -18,7 +19,7 @@ namespace ClassConsole.ViewModels
     /// The side sheet for one classroom. Edits are made to copies of the fields, so the classroom itself only changes
     /// once Google has saved them. Changes to the people go to Google straight away.
     /// </summary>
-    public class ClassroomDetailsViewModel : BaseViewModel
+    public partial class ClassroomDetailsViewModel : BaseViewModel
     {
         private static readonly ILogger _logger = Log.ForContext<ClassroomDetailsViewModel>();
 
@@ -49,11 +50,8 @@ namespace ClassConsole.ViewModels
             }
         }
 
-        public string? NameError
-        {
-            get => Get<string?>();
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial string? NameError { get; private set; }
 
         public string Section
         {
@@ -117,11 +115,8 @@ namespace ClassConsole.ViewModels
             }
         }
 
-        public string? ErrorMessage
-        {
-            get => Get<string?>();
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial string? ErrorMessage { get; private set; }
 
         public bool HasChanges => GetChanges().HasChanges;
 
