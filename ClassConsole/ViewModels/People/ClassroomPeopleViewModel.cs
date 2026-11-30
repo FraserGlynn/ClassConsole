@@ -137,8 +137,8 @@ namespace ClassConsole.ViewModels.People
                 Fill(Students, studentsTask.Result);
                 HasLoaded = true;
 
-                // Now the counts are known exactly, the list can show them too
-                _classroomsStore.SetMemberCounts(_classroom, Teachers.Count, Students.Count);
+                // The owner and counts come from here rather than separate calls, and the list shows them too
+                _classroomsStore.SetMembers(_classroom, teachersTask.Result, studentsTask.Result.Count);
             }
             catch (ClassConsoleException ex)
             {
