@@ -79,6 +79,16 @@ namespace ClassConsole.ViewModels.Dialogs
         public bool ShowDownloadButton => _updateService.Status == UpdateStatus.Available;
         public bool ShowRestartButton => _updateService.Status == UpdateStatus.ReadyToRestart;
 
+        // Hidden while downloading, like in the update dialog
+        public bool ShowGitHubButton
+        {
+            get
+            {
+                return _updateService.Status == UpdateStatus.Available
+                    || _updateService.Status == UpdateStatus.ReadyToRestart;
+            }
+        }
+
         public Uri ReleaseNotesUri => new(_updateService.ReleaseNotesUrl);
 
         [ObservableProperty]
@@ -136,6 +146,7 @@ namespace ClassConsole.ViewModels.Dialogs
             OnPropertyChanged(nameof(ShowCheckButton));
             OnPropertyChanged(nameof(ShowDownloadButton));
             OnPropertyChanged(nameof(ShowRestartButton));
+            OnPropertyChanged(nameof(ShowGitHubButton));
             OnPropertyChanged(nameof(ReleaseNotesUri));
         }
     }

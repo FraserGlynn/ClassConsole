@@ -32,7 +32,8 @@
             <HyperlinkButton Theme="{StaticResource TextButton}"
                              HorizontalAlignment="Left"
                              Content="{x:Static resources:Strings.Updates_ViewOnGitHub}"
-                             NavigateUri="{Binding ReleaseNotesUri}" />
+                             NavigateUri="{Binding ReleaseNotesUri}"
+                             IsVisible="{Binding !IsDownloading}" />
 
             <StackPanel Spacing="8" IsVisible="{Binding IsDownloading}">
                 <TextBlock Classes="BodyMedium"
