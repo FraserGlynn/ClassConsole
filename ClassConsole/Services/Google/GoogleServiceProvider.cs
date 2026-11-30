@@ -74,7 +74,7 @@ namespace ClassConsole.Services.Google
                     listRequest.PageSize = 1;
                     await listRequest.ExecuteAsync(cancellationToken);
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex) when (cancellationToken.IsCancellationRequested == false)
                 {
                     classroomProblem = GoogleErrors.ToClassConsoleException(ex, adminEmail, GoogleScopes.Classroom).Message;
                 }
@@ -88,7 +88,7 @@ namespace ClassConsole.Services.Google
                 {
                     await directoryService.Users.Get(adminEmail).ExecuteAsync(cancellationToken);
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex) when (cancellationToken.IsCancellationRequested == false)
                 {
                     directoryProblem = GoogleErrors.ToClassConsoleException(ex, adminEmail, GoogleScopes.Directory).Message;
                 }
