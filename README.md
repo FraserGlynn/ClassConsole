@@ -8,20 +8,19 @@
 
 ## Screenshots
 
-<table>
-  <tr>
-    <td><img src="docs/images/screenshots/search-suggestions.png" alt="Search suggestions"><br>Search by name or section</td>
-    <td><img src="docs/images/screenshots/filtered.png" alt="Filtered classroom list"><br>Filter the list</td>
-  </tr>
-  <tr>
-    <td><img src="docs/images/screenshots/bulk-selection.png" alt="Several classrooms selected"><br>Select classrooms to act on in bulk</td>
-    <td><img src="docs/images/screenshots/bulk-edit.png" alt="Editing several classrooms at once"><br>Edit many classrooms at once</td>
-  </tr>
-  <tr>
-    <td><img src="docs/images/screenshots/classroom-details.png" alt="Classroom details"><br>View and edit a classroom's details</td>
-    <td><img src="docs/images/screenshots/classroom-people.png" alt="Classroom teachers and students"><br>Manage teachers and students</td>
-  </tr>
-</table>
+<!-- Not a table: GitHub draws borders round table cells and shades every other row -->
+<p>
+  <img src="docs/images/screenshots/search-suggestions.png" alt="Search by name or section" title="Search by name or section" width="49%">
+  <img src="docs/images/screenshots/filtered.png" alt="Filter the list" title="Filter the list" width="49%">
+</p>
+<p>
+  <img src="docs/images/screenshots/bulk-selection.png" alt="Select classrooms to act on in bulk" title="Select classrooms to act on in bulk" width="49%">
+  <img src="docs/images/screenshots/bulk-edit.png" alt="Edit many classrooms at once" title="Edit many classrooms at once" width="49%">
+</p>
+<p>
+  <img src="docs/images/screenshots/classroom-details.png" alt="View and edit a classroom's details" title="View and edit a classroom's details" width="49%">
+  <img src="docs/images/screenshots/classroom-people.png" alt="Manage teachers and students" title="Manage teachers and students" width="49%">
+</p>
 
 ## Installing
 
