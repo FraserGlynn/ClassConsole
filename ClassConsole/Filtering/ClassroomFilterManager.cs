@@ -15,6 +15,9 @@ namespace ClassConsole.Filtering
         private readonly ISettingsService _settingsService;
         private readonly List<IClassroomFilter> _filters = new();
 
+        // Matches runs for every classroom, so the local filters are picked out once rather than on every call
+        private List<LocalClassroomFilter> _localFilters = new();
+
         public IReadOnlyList<IClassroomFilter> Filters => _filters;
 
         // Kept apart from the chips as it has its own chip that can't be removed
@@ -94,7 +97,7 @@ namespace ClassConsole.Filtering
 
         public bool Matches(ClassroomModel classroom)
         {
-            foreach (LocalClassroomFilter filter in _filters.OfType<LocalClassroomFilter>())
+            foreach (LocalClassroomFilter filter in _localFilters)
             {
                 if (filter.Filter(classroom) == false)
                 {
@@ -107,6 +110,7 @@ namespace ClassConsole.Filtering
 
         private void RaiseFiltersChanged(bool isQueryChanged)
         {
+            _localFilters = _filters.OfType<LocalClassroomFilter>().ToList();
             FiltersChanged?.Invoke(this, new FiltersChangedEventArgs(isQueryChanged));
         }
     }
