@@ -19,7 +19,7 @@ using System.Threading.Tasks;
 
 namespace ClassConsole.ViewModels
 {
-    public partial class ClassroomListViewModel : BaseViewModel
+    public partial class ClassroomListViewModel : ObservableObject, IDisposable
     {
         private static readonly ILogger _logger = Log.ForContext<ClassroomListViewModel>();
 
@@ -207,7 +207,7 @@ namespace ClassConsole.ViewModels
             _filterManager.FiltersChanged += FilterManager_FiltersChanged;
         }
 
-        public override void Dispose()
+        public void Dispose()
         {
             _classroomsStore.ClassroomsChanged -= ClassroomsStore_ClassroomsChanged;
             _classroomsStore.ClassroomUpdated -= ClassroomsStore_ClassroomUpdated;
@@ -218,7 +218,6 @@ namespace ClassConsole.ViewModels
             UnsubscribeFromRows(Rows);
             _loadCancellation?.Cancel();
             _detailsCancellation?.Cancel();
-            base.Dispose();
         }
 
         partial void OnOpenClassroomChanged(ClassroomModel? value) => SyncOpenRow();

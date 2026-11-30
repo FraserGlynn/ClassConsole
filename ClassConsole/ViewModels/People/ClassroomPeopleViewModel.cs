@@ -21,7 +21,7 @@ namespace ClassConsole.ViewModels.People
     /// Changes go to Google straight away: people are added through a dialog, and removing someone or making them
     /// the owner asks first. Anything Google refuses is shown against the person.
     /// </summary>
-    public partial class ClassroomPeopleViewModel : BaseViewModel
+    public partial class ClassroomPeopleViewModel : ObservableObject
     {
         private static readonly ILogger _logger = Log.ForContext<ClassroomPeopleViewModel>();
 

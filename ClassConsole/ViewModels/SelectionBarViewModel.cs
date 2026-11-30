@@ -3,6 +3,7 @@ using ClassConsole.Models;
 using ClassConsole.Resources;
 using ClassConsole.Stores;
 using ClassConsole.ViewModels.Dialogs;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Collections.Generic;
@@ -14,7 +15,7 @@ namespace ClassConsole.ViewModels
     /// Takes over the top app bar while classrooms are selected. Only selected classrooms that match the filters
     /// are counted or acted on, so nothing happens to a classroom you can't see.
     /// </summary>
-    public partial class SelectionBarViewModel : BaseViewModel
+    public partial class SelectionBarViewModel : ObservableObject, IDisposable
     {
         private readonly ClassroomsStore _classroomsStore;
         private readonly SelectedClassroomsStore _selectedClassroomsStore;
@@ -43,14 +44,13 @@ namespace ClassConsole.ViewModels
             _classroomsStore.ClassroomRemoved += Selection_Changed;
         }
 
-        public override void Dispose()
+        public void Dispose()
         {
             _selectedClassroomsStore.SelectionChanged -= Selection_Changed;
             _filterManager.FiltersChanged -= Selection_Changed;
             _classroomsStore.ClassroomsChanged -= Selection_Changed;
             _classroomsStore.ClassroomUpdated -= Selection_Changed;
             _classroomsStore.ClassroomRemoved -= Selection_Changed;
-            base.Dispose();
         }
 
         [RelayCommand(CanExecute = nameof(HasSelection))]

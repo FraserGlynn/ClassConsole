@@ -9,7 +9,7 @@ namespace ClassConsole.ViewModels.People
     /// <summary>
     /// One teacher or student in the side sheet.
     /// </summary>
-    public partial class ClassroomMemberViewModel : BaseViewModel
+    public partial class ClassroomMemberViewModel : ObservableObject
     {
         private readonly Func<ClassroomMemberViewModel, Task> _removeAsync;
         private readonly Func<ClassroomMemberViewModel, Task> _makeOwnerAsync;

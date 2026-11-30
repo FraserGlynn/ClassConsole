@@ -1,11 +1,12 @@
 using ClassConsole.Models;
 using ClassConsole.Resources;
 using ClassConsole.Stores;
+using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 
 namespace ClassConsole.ViewModels
 {
-    public class ClassroomListItemViewModel : BaseViewModel
+    public class ClassroomListItemViewModel : ObservableObject
     {
         private readonly SelectedClassroomsStore _selectedClassroomsStore;
 

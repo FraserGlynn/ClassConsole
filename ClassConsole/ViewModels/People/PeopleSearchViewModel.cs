@@ -15,7 +15,7 @@ namespace ClassConsole.ViewModels.People
     /// If it lists when empty, an empty search shows the first people in the directory rather than nobody.
     /// Results come a page at a time, and LoadMore adds the next page on the end.
     /// </summary>
-    public partial class PeopleSearchViewModel : BaseViewModel
+    public partial class PeopleSearchViewModel : ObservableObject, IDisposable
     {
         private static readonly ILogger _logger = Log.ForContext<PeopleSearchViewModel>();
 
@@ -75,10 +75,9 @@ namespace ClassConsole.ViewModels.People
             _isListingWhenEmpty = isListingWhenEmpty;
         }
 
-        public override void Dispose()
+        public void Dispose()
         {
             _searchCancellation?.Cancel();
-            base.Dispose();
         }
 
         /// <summary>

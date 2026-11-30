@@ -8,7 +8,7 @@ namespace ClassConsole.ViewModels.People
     /// <summary>
     /// Someone picked in a dialog, shown as an input chip that can be removed.
     /// </summary>
-    public partial class PersonChipViewModel : BaseViewModel
+    public partial class PersonChipViewModel : ObservableObject
     {
         private readonly Action<PersonChipViewModel> _remove;
 

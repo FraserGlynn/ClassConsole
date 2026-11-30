@@ -17,7 +17,7 @@ namespace ClassConsole.ViewModels.Filtering
     /// What's typed only filters once it's been added as a chip. Up and Down move through the suggestions, Left and
     /// Right pick teacher or student on a person, Enter adds, and Backspace in an empty box highlights then removes the last chip.
     /// </summary>
-    public partial class ClassroomFilterBarViewModel : BaseViewModel
+    public partial class ClassroomFilterBarViewModel : ObservableObject, IDisposable
     {
         // The order they're shown in the state menu
         private static readonly ClassroomState[] _states =
@@ -93,12 +93,11 @@ namespace ClassConsole.ViewModels.Filtering
             UpdateChips();
         }
 
-        public override void Dispose()
+        public void Dispose()
         {
             _filterManager.FiltersChanged -= FilterManager_FiltersChanged;
             PeopleSearch.ResultsChanged -= PeopleSearch_ResultsChanged;
             PeopleSearch.Dispose();
-            base.Dispose();
         }
 
         partial void OnSearchTextChanged(string value)

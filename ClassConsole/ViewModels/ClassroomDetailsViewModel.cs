@@ -18,7 +18,7 @@ namespace ClassConsole.ViewModels
     /// The side sheet for one classroom. Edits are made to copies of the fields, so the classroom itself only changes
     /// once Google has saved them. Changes to the people go to Google straight away.
     /// </summary>
-    public partial class ClassroomDetailsViewModel : BaseViewModel
+    public partial class ClassroomDetailsViewModel : ObservableObject, IDisposable
     {
         private static readonly ILogger _logger = Log.ForContext<ClassroomDetailsViewModel>();
 
@@ -129,14 +129,13 @@ namespace ClassConsole.ViewModels
             _ = LoadPeopleAsync();
         }
 
-        public override void Dispose()
+        public void Dispose()
         {
+            // Also stops anything People is still doing, as it was given this token
             _cancellation.Cancel();
             _classroomsStore.ClassroomUpdated -= ClassroomsStore_ClassroomUpdated;
             _classroomsStore.ClassroomRemoved -= ClassroomsStore_ClassroomRemoved;
             _classroomsStore.ClassroomsChanged -= ClassroomsStore_ClassroomsChanged;
-            People.Dispose();
-            base.Dispose();
         }
 
         partial void OnNameChanged(string value)

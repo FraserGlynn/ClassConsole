@@ -6,7 +6,7 @@ namespace ClassConsole.ViewModels.Dialogs
     /// <summary>
     /// One field in the bulk edit dialog. It's only changed if it's ticked.
     /// </summary>
-    public partial class BulkEditFieldViewModel : BaseViewModel
+    public partial class BulkEditFieldViewModel : ObservableObject
     {
         public string Label { get; }
         public bool IsMultiline { get; }

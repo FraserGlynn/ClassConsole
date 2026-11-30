@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace ClassConsole.ViewModels.Filtering
 {
-    public partial class StateOptionViewModel : BaseViewModel
+    public partial class StateOptionViewModel : ObservableObject
     {
         public ClassroomState State { get; }
         public string Name => ClassroomStateNames.GetName(State);

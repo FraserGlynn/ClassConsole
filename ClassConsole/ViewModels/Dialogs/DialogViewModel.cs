@@ -1,10 +1,11 @@
 using ClassConsole.Stores;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using System;
 
 namespace ClassConsole.ViewModels.Dialogs
 {
-    public abstract partial class DialogViewModel : BaseViewModel
+    public abstract partial class DialogViewModel : ObservableObject, IDisposable
     {
         private readonly DialogNavigationStore _dialogNavigationStore;
 
@@ -17,6 +18,11 @@ namespace ClassConsole.ViewModels.Dialogs
         protected DialogViewModel(DialogNavigationStore dialogNavigationStore)
         {
             _dialogNavigationStore = dialogNavigationStore;
+        }
+
+        // Called when the dialog closes, however it closes
+        public virtual void Dispose()
+        {
         }
 
         protected void Close() => _dialogNavigationStore.Close();
