@@ -1,6 +1,7 @@
 using Google;
 using Google.Apis.Admin.Directory.directory_v1;
 using Google.Apis.Admin.Directory.directory_v1.Data;
+using System;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
@@ -49,9 +50,11 @@ namespace ClassConsole.Services.Google
         }
 
         // A single word with no field name is matched against the start of the first name, last name and email.
-        // Anything with an @ is searched as an email so "jo@sch" still finds "jo@school.org", and more than one
-        // word is searched as a full name, e.g. "Jo Sm". Quotes would break the query, so they're taken out.
-        private static string BuildQuery(string text)
+        // Anything with an @ is searched as an email so "jo@sch" still finds "jo@school.org". Google can't match the
+        // start of a full name, so "Jo Sm" searches the first word against first names and the last word against
+        // last names. Middle words are left out, so "Mary Ann Sm" still finds Mary Ann Smith. Quotes would break
+        // the query, so they're taken out.
+        public static string BuildQuery(string text)
         {
             string cleanText = text.Replace("'", string.Empty).Replace("\"", string.Empty).Trim();
 
@@ -60,9 +63,10 @@ namespace ClassConsole.Services.Google
                 return "email:" + cleanText + "*";
             }
 
-            if (cleanText.Contains(' '))
+            string[] words = cleanText.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (words.Length > 1)
             {
-                return "name:'" + cleanText + "'*";
+                return "givenName:" + words[0] + "* familyName:" + words[words.Length - 1] + "*";
             }
 
             return cleanText;
