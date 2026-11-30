@@ -216,14 +216,7 @@ namespace ClassConsole.Services.Google
             }
             catch (GoogleApiException ex) when (ex.HttpStatusCode == HttpStatusCode.BadRequest && role == ClassroomRole.Teacher)
             {
-                // Google says this while it's still moving the class to its new owner
-                string message = ex.Error?.Message ?? string.Empty;
-                if (message.Contains("CannotRemoveCourseOwnerTransferIncomplete", StringComparison.Ordinal))
-                {
-                    throw new OwnershipTransferInProgressException(ex);
-                }
-
-                // Otherwise Google's only documented reason for refusing to remove a teacher is that they own the classroom
+                // They own the classroom, or still do as far as Google is concerned if an ownership transfer hasn't finished
                 throw new ClassConsoleException(Strings.MemberError_CannotRemoveOwner, ex);
             }
             catch (Exception ex) when (cancellationToken.IsCancellationRequested == false)

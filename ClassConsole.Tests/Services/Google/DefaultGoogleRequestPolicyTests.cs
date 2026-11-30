@@ -46,6 +46,19 @@ namespace ClassConsole.Tests.Services.Google
             }
         }
 
+        [Theory]
+        [InlineData("""{ "error": { "message": "@CannotRemoveCourseOwnerTransferIncomplete" } }""", true)]
+        [InlineData("""{ "error": { "message": "Precondition check failed." } }""", false)]
+        public async Task ShouldRetryResponseAsync_BadRequest_RetriesOnlyUnfinishedOwnershipTransfers(string body, bool expected)
+        {
+            using (HttpResponseMessage response = new(HttpStatusCode.BadRequest) { Content = new StringContent(body) })
+            {
+                bool shouldRetry = await _policy.ShouldRetryResponseAsync(response, TestContext.Current.CancellationToken);
+
+                Assert.Equal(expected, shouldRetry);
+            }
+        }
+
         [Fact]
         public void ShouldRetryException_NetworkError_Retries()
         {

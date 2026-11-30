@@ -1305,15 +1305,6 @@ namespace ClassConsole.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Google is still finishing the ownership transfer. Try removing them again in a few minutes..
-        /// </summary>
-        public static string MemberError_OwnershipTransferInProgress {
-            get {
-                return ResourceManager.GetString("MemberError_OwnershipTransferInProgress", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Couldn&apos;t find {0}. Check they&apos;re in your organisation and their account hasn&apos;t been deleted..
         /// </summary>
         public static string MemberError_UserNotFound {
