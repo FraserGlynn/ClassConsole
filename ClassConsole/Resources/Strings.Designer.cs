@@ -2232,15 +2232,6 @@ namespace ClassConsole.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Release notes.
-        /// </summary>
-        public static string Updates_ReleaseNotes {
-            get {
-                return ResourceManager.GetString("Updates_ReleaseNotes", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Restart now.
         /// </summary>
         public static string Updates_RestartNow {
