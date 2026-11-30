@@ -66,9 +66,9 @@ You'll need to be a super admin to set this up.
    | Scope | Used for |
    |---|---|
    | `classroom.courses` | Listing, editing, archiving and deleting classrooms |
-   | `classroom.rosters` | Counting and (in a later version) managing teachers and students |
+   | `classroom.rosters` | Counting, adding and removing teachers and students |
    | `classroom.profile.emails` | Teachers' and students' email addresses |
-   | `admin.directory.user.readonly` | Looking up each classroom owner's email address |
+   | `admin.directory.user.readonly` | Looking up classroom owners' email addresses, searching for people, and showing their photos |
 
 ### 4. Connect ClassConsole
 
