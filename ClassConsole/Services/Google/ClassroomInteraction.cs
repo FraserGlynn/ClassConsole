@@ -51,7 +51,7 @@ namespace ClassConsole.Services.Google
                 List<Course> courses = await _classroomClient.ListCoursesAsync(courseStates, query.TeacherEmail, query.StudentEmail, progress, cancellationToken);
                 return courses.Select(ToClassroomModel).ToList();
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (cancellationToken.IsCancellationRequested == false)
             {
                 throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail, GoogleScopes.Classroom);
             }
@@ -72,7 +72,7 @@ namespace ClassConsole.Services.Google
                 classroom.StudentCount = studentCountTask.Result;
                 classroom.HasDetails = true;
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (cancellationToken.IsCancellationRequested == false)
             {
                 throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail, GoogleScopes.Classroom);
             }
@@ -124,7 +124,7 @@ namespace ClassConsole.Services.Google
                 Course updatedCourse = await _classroomClient.PatchCourseAsync(classroomId, course, string.Join(",", fields), cancellationToken);
                 return ToClassroomModel(updatedCourse);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (cancellationToken.IsCancellationRequested == false)
             {
                 throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail, GoogleScopes.Classroom);
             }
@@ -140,7 +140,7 @@ namespace ClassConsole.Services.Google
             {
                 // Already gone, which is what we wanted. This can happen if a retry follows a delete that worked.
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (cancellationToken.IsCancellationRequested == false)
             {
                 throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail, GoogleScopes.Classroom);
             }
@@ -159,7 +159,7 @@ namespace ClassConsole.Services.Google
                 List<Student> students = await _classroomClient.ListStudentsAsync(classroomId, cancellationToken);
                 return students.Select(ToClassroomMember).ToList();
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (cancellationToken.IsCancellationRequested == false)
             {
                 throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail, GoogleScopes.Classroom);
             }
@@ -188,7 +188,7 @@ namespace ClassConsole.Services.Google
             {
                 throw new ClassConsoleException(string.Format(Strings.MemberError_UserNotFound, email), ex);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (cancellationToken.IsCancellationRequested == false)
             {
                 throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail, GoogleScopes.Classroom);
             }
@@ -226,7 +226,7 @@ namespace ClassConsole.Services.Google
                 // Otherwise Google's only documented reason for refusing to remove a teacher is that they own the classroom
                 throw new ClassConsoleException(Strings.MemberError_CannotRemoveOwner, ex);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (cancellationToken.IsCancellationRequested == false)
             {
                 throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail, GoogleScopes.Classroom);
             }
@@ -242,7 +242,7 @@ namespace ClassConsole.Services.Google
                 _ownerEmails[newOwner.UserId] = newOwner.Email;
                 return ToClassroomModel(updatedCourse);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (cancellationToken.IsCancellationRequested == false)
             {
                 throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail, GoogleScopes.Classroom);
             }
@@ -279,7 +279,7 @@ namespace ClassConsole.Services.Google
             {
                 ownerEmail = await _directoryClient.GetUserEmailAsync(ownerId, cancellationToken);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (cancellationToken.IsCancellationRequested == false)
             {
                 // The teacher and student counts still work without the owner, e.g. if the Directory scope hasn't been granted.
                 // It's remembered as unknown so we don't keep asking for every classroom they own.
