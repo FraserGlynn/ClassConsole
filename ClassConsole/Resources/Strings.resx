@@ -353,10 +353,10 @@
     <value>State</value>
   </data>
   <data name="Filter_Student" xml:space="preserve">
-    <value>Student is</value>
+    <value>With student</value>
   </data>
   <data name="Filter_Teacher" xml:space="preserve">
-    <value>Teacher is</value>
+    <value>With teacher</value>
   </data>
   <data name="FilterBar_AsStudent" xml:space="preserve">
     <value>Student</value>
