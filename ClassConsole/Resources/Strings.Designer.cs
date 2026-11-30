@@ -2259,20 +2259,20 @@ namespace ClassConsole.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to View on GitHub.
+        /// </summary>
+        public static string Updates_ViewOnGitHub {
+            get {
+                return ResourceManager.GetString("Updates_ViewOnGitHub", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to ClassConsole {0}.
         /// </summary>
         public static string Updates_Version {
             get {
                 return ResourceManager.GetString("Updates_Version", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to What&apos;s new.
-        /// </summary>
-        public static string Updates_WhatsNew {
-            get {
-                return ResourceManager.GetString("Updates_WhatsNew", resourceCulture);
             }
         }
     }

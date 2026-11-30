@@ -28,6 +28,7 @@ namespace ClassConsole.Services.Updates
 
         public UpdateStatus Status { get; private set; } = UpdateStatus.NotChecked;
         public string? AvailableVersion { get; private set; }
+        public string? ReleaseNotes { get; private set; }
         public int DownloadProgress { get; private set; }
         public DateTimeOffset? LastChecked { get; private set; }
         public string? Message { get; private set; }
@@ -96,11 +97,13 @@ namespace ClassConsole.Services.Updates
                 {
                     _logger.Information("ClassConsole {Version} is up to date", AppVersion.Display);
                     AvailableVersion = null;
+                    ReleaseNotes = null;
                     SetStatus(UpdateStatus.UpToDate, null);
                     return;
                 }
 
                 AvailableVersion = _update.TargetFullRelease.Version.ToString();
+                ReleaseNotes = ReleaseNotesText.FromMarkdown(_update.TargetFullRelease.NotesMarkdown);
                 _logger.Information("ClassConsole {NewVersion} is available, this is {Version}", AvailableVersion, AppVersion.Display);
                 SetStatus(UpdateStatus.Available, null);
             }
