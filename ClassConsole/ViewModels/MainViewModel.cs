@@ -1,14 +1,13 @@
-﻿using ClassConsole.Commands;
-using ClassConsole.Services.Google;
+﻿using ClassConsole.Services.Google;
 using ClassConsole.Services.Settings;
 using ClassConsole.Services.Updates;
 using ClassConsole.Stores;
 using ClassConsole.ViewModels.Dialogs;
 using ClassConsole.ViewModels.Filtering;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Threading.Tasks;
-using System.Windows.Input;
 
 namespace ClassConsole.ViewModels
 {
@@ -41,9 +40,6 @@ namespace ClassConsole.ViewModels
         public bool ShowConnectPrompt => CanConnect == false;
         public bool ShowClassroomList => CanConnect;
 
-        public ICommand OpenSettingsCommand { get; }
-        public ICommand CloseDialogCommand { get; }
-
         public MainViewModel(IClassroomInteraction classroomInteraction, ClassroomsStore classroomsStore, ClassroomListViewModel classroomList, ClassroomFilterBarViewModel filterBar, SelectionBarViewModel selectionBar, DialogNavigationStore dialogNavigationStore, DialogFactory dialogFactory, ISettingsService settingsService, IUpdateService updateService)
         {
             _classroomInteraction = classroomInteraction;
@@ -55,9 +51,6 @@ namespace ClassConsole.ViewModels
             ClassroomList = classroomList;
             FilterBar = filterBar;
             SelectionBar = selectionBar;
-
-            OpenSettingsCommand = new RelayCommand(OpenSettings);
-            CloseDialogCommand = new RelayCommand(_dialogNavigationStore.Close);
 
             _dialogNavigationStore.CurrentDialogChanged += DialogNavigationStore_CurrentDialogChanged;
             _classroomInteraction.ConnectionChanged += ClassroomInteraction_ConnectionChanged;
@@ -71,7 +64,7 @@ namespace ClassConsole.ViewModels
         {
             if (CanConnect)
             {
-                await ClassroomList.LoadCommand.ExecuteAsync();
+                await ClassroomList.LoadCommand.ExecuteAsync(null);
             }
 
             // After the classrooms so it never slows them down
@@ -112,7 +105,11 @@ namespace ClassConsole.ViewModels
             }
         }
 
+        [RelayCommand]
         private void OpenSettings() => _dialogNavigationStore.Open(_dialogFactory.CreateSettingsDialog());
+
+        [RelayCommand]
+        private void CloseDialog() => _dialogNavigationStore.Close();
 
         private void ClassroomList_ClassroomOpened(object? sender, ClassroomEventArgs e)
         {

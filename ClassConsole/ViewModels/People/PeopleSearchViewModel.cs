@@ -33,17 +33,9 @@ namespace ClassConsole.ViewModels.People
 
         public IReadOnlyList<DirectoryUserModel> Results => _results;
 
-        public bool IsSearching
-        {
-            get => Get<bool>();
-            private set
-            {
-                if (Set(value))
-                {
-                    OnPropertyChanged(nameof(HasNoResults));
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasNoResults))]
+        public partial bool IsSearching { get; private set; }
 
         [ObservableProperty]
         public partial bool IsLoadingMore { get; private set; }
@@ -53,34 +45,18 @@ namespace ClassConsole.ViewModels.People
         /// </summary>
         public bool HasMore => _nextPageToken != null;
 
-        public string? ErrorMessage
-        {
-            get => Get<string?>();
-            private set
-            {
-                if (Set(value))
-                {
-                    OnPropertyChanged(nameof(HasNoResults));
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasNoResults))]
+        public partial string? ErrorMessage { get; private set; }
 
         /// <summary>
         /// A search finished and found nobody.
         /// </summary>
         public bool HasNoResults => HasSearched && IsSearching == false && ErrorMessage == null && _results.Count == 0;
 
-        private bool HasSearched
-        {
-            get => Get<bool>();
-            set
-            {
-                if (Set(value))
-                {
-                    OnPropertyChanged(nameof(HasNoResults));
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasNoResults))]
+        private partial bool HasSearched { get; set; }
 
         /// <summary>
         /// Raised when the results are replaced by a new search.
@@ -166,6 +142,9 @@ namespace ClassConsole.ViewModels.People
 
                 IsSearching = true;
                 DirectoryUserPage page = await _directoryInteraction.ListUsersAsync(text, _pageSize, null, cancellationToken);
+
+                // A late answer to an older search mustn't replace a newer one's results
+                cancellationToken.ThrowIfCancellationRequested();
 
                 _searchText = text;
                 ReplaceResults(page);

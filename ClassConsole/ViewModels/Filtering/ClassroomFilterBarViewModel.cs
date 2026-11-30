@@ -1,9 +1,9 @@
-using ClassConsole.Commands;
 using ClassConsole.Filtering;
 using ClassConsole.Models;
 using ClassConsole.Services.Google;
 using ClassConsole.ViewModels.People;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -39,58 +39,21 @@ namespace ClassConsole.ViewModels.Filtering
         private int _highlightIndex;
         private bool _isStudentHighlighted;
 
-        public string SearchText
-        {
-            get => Get(string.Empty);
-            set
-            {
-                if (Set(value))
-                {
-                    ClearChipHighlight();
-                    PeopleSearch.Search(value);
-                    Suggestions = CreateSuggestions();
-                    IsSuggestionsOpen = string.IsNullOrWhiteSpace(value) == false;
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasContent))]
+        public partial string SearchText { get; set; } = string.Empty;
 
-                    // So Enter adds the first suggestion unless something else has been picked
-                    _highlightIndex = 0;
-                    _isStudentHighlighted = false;
-                    ApplyHighlight();
-
-                    OnPropertyChanged(nameof(HasContent));
-                }
-            }
-        }
-
-        public IReadOnlyList<FilterSuggestionViewModel> Suggestions
-        {
-            get => Get<IReadOnlyList<FilterSuggestionViewModel>>();
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial IReadOnlyList<FilterSuggestionViewModel> Suggestions { get; private set; } = new List<FilterSuggestionViewModel>();
 
         /// <summary>
         /// People whose name or email starts with what's typed, to filter by their classrooms.
         /// </summary>
         public PeopleSearchViewModel PeopleSearch { get; }
 
-        public IReadOnlyList<PersonFilterSuggestionViewModel> PersonSuggestions
-        {
-            get => Get<IReadOnlyList<PersonFilterSuggestionViewModel>>(new List<PersonFilterSuggestionViewModel>());
-            private set
-            {
-                if (Set(value))
-                {
-                    // The person that was highlighted may have gone
-                    if (_highlightIndex >= RowCount)
-                    {
-                        _highlightIndex = 0;
-                        _isStudentHighlighted = false;
-                    }
-
-                    ApplyHighlight();
-                    OnPropertyChanged(nameof(HasPersonSuggestions));
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasPersonSuggestions))]
+        public partial IReadOnlyList<PersonFilterSuggestionViewModel> PersonSuggestions { get; private set; } = new List<PersonFilterSuggestionViewModel>();
 
         public bool HasPersonSuggestions => PersonSuggestions.Count > 0;
 
@@ -108,33 +71,11 @@ namespace ClassConsole.ViewModels.Filtering
 
         public string StatesText => _filterManager.StateFilter.CriteriaString;
 
-        public IReadOnlyList<StateOptionViewModel> StateOptions
-        {
-            get => Get<IReadOnlyList<StateOptionViewModel>>();
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial IReadOnlyList<StateOptionViewModel> StateOptions { get; private set; }
 
-        public bool IsStateMenuOpen
-        {
-            get => Get<bool>();
-            set
-            {
-                if (Set(value))
-                {
-                    if (value)
-                    {
-                        StateOptions = CreateStateOptions();
-                    }
-                    else
-                    {
-                        // Applied when the menu closes, so ticking several states only reloads once
-                        _filterManager.SetStates(StateOptions.Where(option => option.IsSelected).Select(option => option.State));
-                    }
-                }
-            }
-        }
-
-        public ICommand ClearCommand { get; }
+        [ObservableProperty]
+        public partial bool IsStateMenuOpen { get; set; }
 
         private int RowCount => Suggestions.Count + PersonSuggestions.Count;
 
@@ -145,11 +86,8 @@ namespace ClassConsole.ViewModels.Filtering
             PeopleSearch = new PeopleSearchViewModel(directoryInteraction, MaxPeopleSuggestions, isListingWhenEmpty: false);
             PeopleSearch.ResultsChanged += PeopleSearch_ResultsChanged;
 
-            Suggestions = new List<FilterSuggestionViewModel>();
             StateOptions = CreateStateOptions();
             FieldItems.Add(this);
-
-            ClearCommand = new RelayCommand(Clear);
 
             _filterManager.FiltersChanged += FilterManager_FiltersChanged;
             UpdateChips();
@@ -161,6 +99,44 @@ namespace ClassConsole.ViewModels.Filtering
             PeopleSearch.ResultsChanged -= PeopleSearch_ResultsChanged;
             PeopleSearch.Dispose();
             base.Dispose();
+        }
+
+        partial void OnSearchTextChanged(string value)
+        {
+            ClearChipHighlight();
+            PeopleSearch.Search(value);
+            Suggestions = CreateSuggestions();
+            IsSuggestionsOpen = string.IsNullOrWhiteSpace(value) == false;
+
+            // So Enter adds the first suggestion unless something else has been picked
+            _highlightIndex = 0;
+            _isStudentHighlighted = false;
+            ApplyHighlight();
+        }
+
+        partial void OnPersonSuggestionsChanged(IReadOnlyList<PersonFilterSuggestionViewModel> value)
+        {
+            // The person that was highlighted may have gone
+            if (_highlightIndex >= RowCount)
+            {
+                _highlightIndex = 0;
+                _isStudentHighlighted = false;
+            }
+
+            ApplyHighlight();
+        }
+
+        partial void OnIsStateMenuOpenChanged(bool value)
+        {
+            if (value)
+            {
+                StateOptions = CreateStateOptions();
+            }
+            else
+            {
+                // Applied when the menu closes, so ticking several states only reloads once
+                _filterManager.SetStates(StateOptions.Where(option => option.IsSelected).Select(option => option.State));
+            }
         }
 
         /// <summary>
@@ -301,6 +277,7 @@ namespace ClassConsole.ViewModels.Filtering
             IsSuggestionsOpen = false;
         }
 
+        [RelayCommand]
         private void Clear()
         {
             _filterManager.Clear();
