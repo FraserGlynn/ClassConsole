@@ -54,6 +54,9 @@ namespace ClassConsole.Stores
         {
             List<ClassroomModel> classrooms = await _classroomInteraction.ListClassroomsAsync(query, progress, cancellationToken);
 
+            // A late answer to a cancelled load mustn't replace a newer load's classrooms
+            cancellationToken.ThrowIfCancellationRequested();
+
             _classrooms = classrooms;
             _query = query;
             HasLoaded = true;
