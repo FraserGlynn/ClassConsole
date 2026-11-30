@@ -3,7 +3,7 @@ using System.Windows.Input;
 
 namespace ClassConsole.ViewModels.Filtering
 {
-    public partial class FilterChipViewModel : BaseViewModel
+    public partial class FilterChipViewModel : ObservableObject
     {
         public string Text { get; }
         public ICommand RemoveCommand { get; }

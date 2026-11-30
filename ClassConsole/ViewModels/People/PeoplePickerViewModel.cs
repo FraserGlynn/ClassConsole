@@ -12,7 +12,7 @@ namespace ClassConsole.ViewModels.People
     /// A search field that finds people in the directory. Picking someone hands them to whoever made the picker
     /// and empties the field, ready for the next person.
     /// </summary>
-    public partial class PeoplePickerViewModel : BaseViewModel
+    public partial class PeoplePickerViewModel : ObservableObject, IDisposable
     {
         // Enough to find someone while typing without a long list
         private const int MaxResults = 10;
@@ -50,11 +50,10 @@ namespace ClassConsole.ViewModels.People
             Search.ResultsChanged += Search_ResultsChanged;
         }
 
-        public override void Dispose()
+        public void Dispose()
         {
             Search.ResultsChanged -= Search_ResultsChanged;
             Search.Dispose();
-            base.Dispose();
         }
 
         partial void OnSearchTextChanged(string value)

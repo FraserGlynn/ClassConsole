@@ -3,7 +3,7 @@ using System.Windows.Input;
 
 namespace ClassConsole.ViewModels.Filtering
 {
-    public partial class FilterSuggestionViewModel : BaseViewModel
+    public partial class FilterSuggestionViewModel : ObservableObject
     {
         public string Text { get; }
         public ICommand AddCommand { get; }

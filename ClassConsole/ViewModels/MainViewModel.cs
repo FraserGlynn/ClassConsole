@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace ClassConsole.ViewModels
 {
-    public partial class MainViewModel : BaseViewModel
+    public partial class MainViewModel : ObservableObject, IDisposable
     {
         private readonly IClassroomInteraction _classroomInteraction;
         private readonly ClassroomsStore _classroomsStore;
@@ -79,13 +79,12 @@ namespace ClassConsole.ViewModels
             }
         }
 
-        public override void Dispose()
+        public void Dispose()
         {
             _dialogNavigationStore.CurrentDialogChanged -= DialogNavigationStore_CurrentDialogChanged;
             _classroomInteraction.ConnectionChanged -= ClassroomInteraction_ConnectionChanged;
             ClassroomList.ClassroomOpened -= ClassroomList_ClassroomOpened;
             CloseDetails();
-            base.Dispose();
         }
 
         // Never interrupts another dialog, e.g. one that's part way through deleting classrooms

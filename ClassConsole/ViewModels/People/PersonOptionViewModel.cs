@@ -7,7 +7,7 @@ namespace ClassConsole.ViewModels.People
     /// <summary>
     /// Someone found by a search, shown in a people picker's list.
     /// </summary>
-    public partial class PersonOptionViewModel : BaseViewModel
+    public partial class PersonOptionViewModel : ObservableObject
     {
         public DirectoryUserModel User { get; }
 

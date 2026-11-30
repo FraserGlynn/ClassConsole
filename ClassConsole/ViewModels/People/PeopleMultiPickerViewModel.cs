@@ -17,7 +17,7 @@ namespace ClassConsole.ViewModels.People
     /// chip and then removes it. The list loads a page at a time, and more are loaded when you get near the end.
     /// People it's told to leave out (e.g. already in the classroom) don't appear in the list.
     /// </summary>
-    public partial class PeopleMultiPickerViewModel : BaseViewModel
+    public partial class PeopleMultiPickerViewModel : ObservableObject, IDisposable
     {
         // Enough to fill the list without it looking busy
         private const int PageSize = 20;
@@ -79,13 +79,12 @@ namespace ClassConsole.ViewModels.People
             Search.Search(string.Empty);
         }
 
-        public override void Dispose()
+        public void Dispose()
         {
             Search.ResultsChanged -= Search_ResultsChanged;
             Search.MoreResultsLoaded -= Search_MoreResultsLoaded;
             Search.PropertyChanged -= Search_PropertyChanged;
             Search.Dispose();
-            base.Dispose();
         }
 
         /// <summary>

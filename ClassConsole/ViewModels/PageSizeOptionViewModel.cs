@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System;
 
@@ -6,7 +7,7 @@ namespace ClassConsole.ViewModels
     /// <summary>
     /// One choice in the rows per page menu.
     /// </summary>
-    public partial class PageSizeOptionViewModel : BaseViewModel
+    public partial class PageSizeOptionViewModel : ObservableObject
     {
         public int Size { get; }
         public bool IsSelected { get; }

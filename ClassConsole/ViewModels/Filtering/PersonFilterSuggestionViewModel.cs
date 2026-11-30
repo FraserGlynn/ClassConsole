@@ -7,7 +7,7 @@ namespace ClassConsole.ViewModels.Filtering
     /// <summary>
     /// Someone found while typing in the search box, who can be turned into a teacher or student filter.
     /// </summary>
-    public partial class PersonFilterSuggestionViewModel : BaseViewModel
+    public partial class PersonFilterSuggestionViewModel : ObservableObject
     {
         public string Name { get; }
         public string Email { get; }

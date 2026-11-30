@@ -13,7 +13,7 @@ namespace ClassConsole.ViewModels.Dialogs
     /// <summary>
     /// The Updates tab in Settings. Everything here applies straight away, so there's nothing to save.
     /// </summary>
-    public partial class UpdatesSettingsViewModel : BaseViewModel
+    public partial class UpdatesSettingsViewModel : ObservableObject, IDisposable
     {
         private static readonly ILogger _logger = Log.ForContext<UpdatesSettingsViewModel>();
 
@@ -98,10 +98,9 @@ namespace ClassConsole.ViewModels.Dialogs
             _updateService.StatusChanged += UpdateService_StatusChanged;
         }
 
-        public override void Dispose()
+        public void Dispose()
         {
             _updateService.StatusChanged -= UpdateService_StatusChanged;
-            base.Dispose();
         }
 
         [RelayCommand]
