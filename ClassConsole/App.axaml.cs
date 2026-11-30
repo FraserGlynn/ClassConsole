@@ -88,6 +88,7 @@ namespace ClassConsole
             services.AddSingleton<SelectedClassroomsStore>();
             services.AddSingleton<ClassroomFilterManager>();
             services.AddSingleton<DialogNavigationStore>();
+            services.AddSingleton<UserPhotoStore>();
             services.AddSingleton<DialogFactory>();
 
             services.AddSingleton<ClassroomListViewModel>();

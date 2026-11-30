@@ -1,5 +1,6 @@
 using ClassConsole.Models;
 using ClassConsole.Services.Google;
+using ClassConsole.Stores;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System;
@@ -18,6 +19,7 @@ namespace ClassConsole.ViewModels.People
         private const int MaxResults = 10;
 
         private readonly Action<DirectoryUserModel> _picked;
+        private readonly UserPhotoStore _userPhotoStore;
 
         public PeopleSearchViewModel Search { get; }
 
@@ -41,9 +43,10 @@ namespace ClassConsole.ViewModels.People
         [ObservableProperty]
         public partial string? ErrorMessage { get; set; }
 
-        public PeoplePickerViewModel(IDirectoryInteraction directoryInteraction, string placeholder, Action<DirectoryUserModel> picked)
+        public PeoplePickerViewModel(IDirectoryInteraction directoryInteraction, UserPhotoStore userPhotoStore, string placeholder, Action<DirectoryUserModel> picked)
         {
             _picked = picked;
+            _userPhotoStore = userPhotoStore;
             Placeholder = placeholder;
 
             Search = new PeopleSearchViewModel(directoryInteraction, MaxResults, isListingWhenEmpty: false);
@@ -83,7 +86,7 @@ namespace ClassConsole.ViewModels.People
         private void Search_ResultsChanged(object? sender, EventArgs e)
         {
             Options = Search.Results
-                .Select(user => new PersonOptionViewModel(user, new RelayCommand(() => Pick(user))))
+                .Select(user => new PersonOptionViewModel(user, new RelayCommand(() => Pick(user)), _userPhotoStore))
                 .ToList();
         }
     }

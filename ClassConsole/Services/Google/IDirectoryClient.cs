@@ -19,5 +19,10 @@ namespace ClassConsole.Services.Google
         /// up to maxResults of them. With no searchText it's everyone. Pass the page token Google sent back for the next page.
         /// </summary>
         Task<Users> ListUsersAsync(string? searchText, int maxResults, string? pageToken, CancellationToken cancellationToken);
+
+        /// <summary>
+        /// Returns null if the user has no photo.
+        /// </summary>
+        Task<UserPhoto?> GetUserPhotoAsync(string userKey, CancellationToken cancellationToken);
     }
 }

@@ -37,6 +37,37 @@ namespace ClassConsole.Services.Google
             }
         }
 
+        public async Task<byte[]?> GetUserPhotoAsync(string email, CancellationToken cancellationToken)
+        {
+            try
+            {
+                UserPhoto? photo = await _directoryClient.GetUserPhotoAsync(email, cancellationToken);
+                if (string.IsNullOrEmpty(photo?.PhotoData))
+                {
+                    return null;
+                }
+
+                return DecodeWebSafeBase64(photo.PhotoData);
+            }
+            catch (Exception ex) when (cancellationToken.IsCancellationRequested == false)
+            {
+                throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail, GoogleScopes.Directory);
+            }
+        }
+
+        // Google sends the photo as URL-safe base64, which uses - and _ in place of + and /, and sometimes leaves off the = padding
+        private static byte[] DecodeWebSafeBase64(string text)
+        {
+            string base64 = text.Replace('-', '+').Replace('_', '/');
+            int remainder = base64.Length % 4;
+            if (remainder > 0)
+            {
+                base64 += new string('=', 4 - remainder);
+            }
+
+            return Convert.FromBase64String(base64);
+        }
+
         private static DirectoryUserModel ToDirectoryUser(User user)
         {
             return new DirectoryUserModel

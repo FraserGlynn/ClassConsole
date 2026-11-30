@@ -65,6 +65,7 @@
                                     <Grid ColumnDefinitions="Auto,*">
                                         <controls:Avatar NameText="{Binding Name}"
                                                          ColourKey="{Binding Email}"
+                                                         Photo="{Binding Photo}"
                                                          VerticalAlignment="Center" />
                                         <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
                                             <TextBlock Classes="BodyLarge" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />

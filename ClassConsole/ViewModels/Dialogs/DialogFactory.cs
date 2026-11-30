@@ -20,9 +20,10 @@ namespace ClassConsole.ViewModels.Dialogs
         private readonly IFileDialogService _fileDialogService;
         private readonly ClassroomsStore _classroomsStore;
         private readonly IDirectoryInteraction _directoryInteraction;
+        private readonly UserPhotoStore _userPhotoStore;
         private readonly IUpdateService _updateService;
 
-        public DialogFactory(DialogNavigationStore dialogNavigationStore, ISettingsService settingsService, GoogleServiceProvider googleServiceProvider, IFileDialogService fileDialogService, ClassroomsStore classroomsStore, IDirectoryInteraction directoryInteraction, IUpdateService updateService)
+        public DialogFactory(DialogNavigationStore dialogNavigationStore, ISettingsService settingsService, GoogleServiceProvider googleServiceProvider, IFileDialogService fileDialogService, ClassroomsStore classroomsStore, IDirectoryInteraction directoryInteraction, UserPhotoStore userPhotoStore, IUpdateService updateService)
         {
             _dialogNavigationStore = dialogNavigationStore;
             _settingsService = settingsService;
@@ -30,6 +31,7 @@ namespace ClassConsole.ViewModels.Dialogs
             _fileDialogService = fileDialogService;
             _classroomsStore = classroomsStore;
             _directoryInteraction = directoryInteraction;
+            _userPhotoStore = userPhotoStore;
             _updateService = updateService;
         }
 
@@ -65,17 +67,17 @@ namespace ClassConsole.ViewModels.Dialogs
 
         public AddPeopleDialogViewModel CreateAddPeopleDialog(IReadOnlyList<ClassroomModel> classrooms)
         {
-            return new AddPeopleDialogViewModel(_dialogNavigationStore, _classroomsStore, _directoryInteraction, classrooms);
+            return new AddPeopleDialogViewModel(_dialogNavigationStore, _classroomsStore, _directoryInteraction, _userPhotoStore, classrooms);
         }
 
         public RemovePeopleDialogViewModel CreateRemovePeopleDialog(IReadOnlyList<ClassroomModel> classrooms)
         {
-            return new RemovePeopleDialogViewModel(_dialogNavigationStore, _classroomsStore, _directoryInteraction, classrooms);
+            return new RemovePeopleDialogViewModel(_dialogNavigationStore, _classroomsStore, _directoryInteraction, _userPhotoStore, classrooms);
         }
 
         public TransferOwnershipDialogViewModel CreateTransferOwnershipDialog(IReadOnlyList<ClassroomModel> classrooms)
         {
-            return new TransferOwnershipDialogViewModel(_dialogNavigationStore, _classroomsStore, _directoryInteraction, classrooms);
+            return new TransferOwnershipDialogViewModel(_dialogNavigationStore, _classroomsStore, _directoryInteraction, _userPhotoStore, classrooms);
         }
 
         /// <summary>
@@ -83,7 +85,7 @@ namespace ClassConsole.ViewModels.Dialogs
         /// </summary>
         public AddClassroomMembersDialogViewModel CreateAddMembersDialog(ClassroomModel classroom, ClassroomRole role, IReadOnlyList<ClassroomMemberModel> currentMembers, Action<ClassroomMemberModel> added)
         {
-            return new AddClassroomMembersDialogViewModel(_dialogNavigationStore, _classroomsStore, _directoryInteraction, classroom, role, currentMembers, added);
+            return new AddClassroomMembersDialogViewModel(_dialogNavigationStore, _classroomsStore, _directoryInteraction, _userPhotoStore, classroom, role, currentMembers, added);
         }
 
         public ConfirmDialogViewModel CreateConfirmDialog(string title, string message, string confirmText)
