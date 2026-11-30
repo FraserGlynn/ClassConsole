@@ -1,6 +1,7 @@
 using ClassConsole.Filtering;
 using ClassConsole.Models;
 using ClassConsole.Services.Google;
+using ClassConsole.Stores;
 using ClassConsole.ViewModels.People;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -33,6 +34,7 @@ namespace ClassConsole.ViewModels.Filtering
         private const int MaxPeopleSuggestions = 5;
 
         private readonly ClassroomFilterManager _filterManager;
+        private readonly UserPhotoStore _userPhotoStore;
         private readonly List<FilterChipViewModel> _chips = new();
 
         // The highlighted row counts through the filter suggestions and then the people
@@ -79,9 +81,10 @@ namespace ClassConsole.ViewModels.Filtering
 
         private int RowCount => Suggestions.Count + PersonSuggestions.Count;
 
-        public ClassroomFilterBarViewModel(ClassroomFilterManager filterManager, IDirectoryInteraction directoryInteraction)
+        public ClassroomFilterBarViewModel(ClassroomFilterManager filterManager, IDirectoryInteraction directoryInteraction, UserPhotoStore userPhotoStore)
         {
             _filterManager = filterManager;
+            _userPhotoStore = userPhotoStore;
 
             PeopleSearch = new PeopleSearchViewModel(directoryInteraction, MaxPeopleSuggestions, isListingWhenEmpty: false);
             PeopleSearch.ResultsChanged += PeopleSearch_ResultsChanged;
@@ -290,7 +293,8 @@ namespace ClassConsole.ViewModels.Filtering
                 .Select(user => new PersonFilterSuggestionViewModel(
                     user,
                     new RelayCommand(() => AddFilter(new TeacherFilter(user))),
-                    new RelayCommand(() => AddFilter(new StudentFilter(user)))))
+                    new RelayCommand(() => AddFilter(new StudentFilter(user))),
+                    _userPhotoStore))
                 .ToList();
         }
 

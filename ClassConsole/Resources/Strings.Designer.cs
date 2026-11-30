@@ -1006,7 +1006,7 @@ namespace ClassConsole.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to People.
+        ///   Looks up a localized string similar to Classrooms with….
         /// </summary>
         public static string FilterBar_PeopleHeading {
             get {
