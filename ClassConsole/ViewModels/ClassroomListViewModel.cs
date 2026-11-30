@@ -34,6 +34,9 @@ namespace ClassConsole.ViewModels
 
         private List<ClassroomListItemViewModel> _allRows = new();
         private List<ClassroomListItemViewModel> _pageRows = new();
+
+        // Every row that matches the filters, on any page. Only worked out again when the rows or filters change.
+        private List<ClassroomListItemViewModel> _matchingRows = new();
         private CancellationTokenSource? _loadCancellation;
         private CancellationTokenSource? _detailsCancellation;
         private bool _isRefreshQueued;
@@ -125,15 +128,14 @@ namespace ClassConsole.ViewModels
         {
             get
             {
-                List<ClassroomListItemViewModel> matchingRows = GetMatchingRows();
-                int selectedCount = matchingRows.Count(row => row.IsSelected);
+                int selectedCount = _matchingRows.Count(row => row.IsSelected);
 
                 if (selectedCount == 0)
                 {
                     return false;
                 }
 
-                if (selectedCount == matchingRows.Count)
+                if (selectedCount == _matchingRows.Count)
                 {
                     return true;
                 }
@@ -142,7 +144,7 @@ namespace ClassConsole.ViewModels
             }
             set
             {
-                IEnumerable<string> matchingIds = GetMatchingRows().Select(row => row.Classroom.Id);
+                IEnumerable<string> matchingIds = _matchingRows.Select(row => row.Classroom.Id);
 
                 if (value == true)
                 {
@@ -341,6 +343,7 @@ namespace ClassConsole.ViewModels
             newRows.SortDescriptions.CollectionChanged += SortDescriptions_CollectionChanged;
 
             Rows = newRows;
+            RefreshMatchingRows();
             PageContentsChanged();
         }
 
@@ -356,6 +359,7 @@ namespace ClassConsole.ViewModels
         private void ClassroomsStore_ClassroomRemoved(object? sender, ClassroomEventArgs e)
         {
             _allRows.RemoveAll(row => row.Classroom == e.Classroom);
+            _matchingRows.RemoveAll(row => row.Classroom == e.Classroom);
             _selectedClassroomsStore.Deselect(new[] { e.Classroom.Id });
             QueueRefresh();
         }
@@ -383,6 +387,7 @@ namespace ClassConsole.ViewModels
             {
                 _isRefreshQueued = false;
                 Rows.Refresh();
+                RefreshMatchingRows();
                 PageContentsChanged();
             }, DispatcherPriority.Background);
         }
@@ -412,9 +417,9 @@ namespace ClassConsole.ViewModels
             }
         }
 
-        private List<ClassroomListItemViewModel> GetMatchingRows()
+        private void RefreshMatchingRows()
         {
-            return _allRows.Where(row => _filterManager.Matches(row.Classroom)).ToList();
+            _matchingRows = _allRows.Where(row => _filterManager.Matches(row.Classroom)).ToList();
         }
 
         private void ClassroomInteraction_ConnectionChanged(object? sender, EventArgs e)
@@ -441,6 +446,7 @@ namespace ClassConsole.ViewModels
             }
 
             Rows.Refresh();
+            RefreshMatchingRows();
             Rows.MoveToFirstPage();
             PageContentsChanged();
         }
