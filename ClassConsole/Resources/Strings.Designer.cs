@@ -943,7 +943,7 @@ namespace ClassConsole.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Student is.
+        ///   Looks up a localized string similar to With student.
         /// </summary>
         public static string Filter_Student {
             get {
@@ -952,7 +952,7 @@ namespace ClassConsole.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Teacher is.
+        ///   Looks up a localized string similar to With teacher.
         /// </summary>
         public static string Filter_Teacher {
             get {
