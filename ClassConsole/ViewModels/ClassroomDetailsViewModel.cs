@@ -23,7 +23,6 @@ namespace ClassConsole.ViewModels
         private static readonly ILogger _logger = Log.ForContext<ClassroomDetailsViewModel>();
 
         private readonly ClassroomsStore _classroomsStore;
-        private readonly IClassroomInteraction _classroomInteraction;
         private readonly DialogNavigationStore _dialogNavigationStore;
         private readonly DialogFactory _dialogFactory;
         private readonly Action _close;
@@ -106,7 +105,6 @@ namespace ClassConsole.ViewModels
         {
             Classroom = classroom;
             _classroomsStore = classroomsStore;
-            _classroomInteraction = classroomInteraction;
             _dialogNavigationStore = dialogNavigationStore;
             _dialogFactory = dialogFactory;
             _close = close;
@@ -119,13 +117,8 @@ namespace ClassConsole.ViewModels
             _classroomsStore.ClassroomRemoved += ClassroomsStore_ClassroomRemoved;
             _classroomsStore.ClassroomsChanged += ClassroomsStore_ClassroomsChanged;
 
-            if (Classroom.HasDetails == false)
-            {
-                // Not awaited so the sheet shows straight away, LoadDetailsAsync handles its own errors
-                _ = LoadDetailsAsync();
-            }
-
-            // Not awaited for the same reason, LoadPeopleAsync handles its own errors
+            // Not awaited so the sheet shows straight away, LoadPeopleAsync handles its own errors.
+            // It fills in the owner and counts too.
             _ = LoadPeopleAsync();
         }
 
@@ -206,23 +199,6 @@ namespace ClassConsole.ViewModels
             catch (OperationCanceledException)
             {
                 // The sheet was closed first
-            }
-        }
-
-        private async Task LoadDetailsAsync()
-        {
-            try
-            {
-                await _classroomInteraction.LoadDetailsAsync(Classroom, _cancellation.Token);
-                RefreshClassroom();
-            }
-            catch (OperationCanceledException)
-            {
-                // The sheet was closed first
-            }
-            catch (ClassConsoleException ex)
-            {
-                _logger.Warning(ex, "Couldn't load details for classroom {ClassroomId}", Classroom.Id);
             }
         }
 

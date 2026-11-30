@@ -31,7 +31,7 @@ namespace ClassConsole.Services.Google
                     NextPageToken = string.IsNullOrEmpty(response.NextPageToken) ? null : response.NextPageToken
                 };
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (cancellationToken.IsCancellationRequested == false)
             {
                 throw GoogleErrors.ToClassConsoleException(ex, _googleServiceProvider.AdminEmail, GoogleScopes.Directory);
             }

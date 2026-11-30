@@ -3,6 +3,7 @@ using ClassConsole.Services.Google;
 using Serilog;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -163,17 +164,27 @@ namespace ClassConsole.Stores
         }
 
         /// <summary>
-        /// For when the full lists of teachers and students have just been loaded, so the counts are known exactly.
+        /// For when the full lists of teachers and students have just been loaded, so the owner and counts are known exactly.
         /// </summary>
-        public void SetMemberCounts(ClassroomModel classroom, int teacherCount, int studentCount)
+        public void SetMembers(ClassroomModel classroom, IReadOnlyList<ClassroomMemberModel> teachers, int studentCount)
         {
-            if (classroom.TeacherCount == teacherCount && classroom.StudentCount == studentCount)
+            // The owner is always one of the teachers, so there's no need to look them up separately
+            string? ownerEmail = classroom.OwnerEmail;
+            ClassroomMemberModel? owner = teachers.FirstOrDefault(teacher => teacher.UserId == classroom.OwnerId);
+            if (owner != null && string.IsNullOrEmpty(owner.Email) == false)
+            {
+                ownerEmail = owner.Email;
+            }
+
+            if (classroom.HasDetails && classroom.OwnerEmail == ownerEmail && classroom.TeacherCount == teachers.Count && classroom.StudentCount == studentCount)
             {
                 return;
             }
 
-            classroom.TeacherCount = teacherCount;
+            classroom.OwnerEmail = ownerEmail;
+            classroom.TeacherCount = teachers.Count;
             classroom.StudentCount = studentCount;
+            classroom.HasDetails = true;
             ClassroomUpdated?.Invoke(this, new ClassroomEventArgs(classroom));
         }
 
