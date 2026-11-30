@@ -1,17 +1,15 @@
 using ClassConsole.Models;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace ClassConsole.ViewModels.Filtering
 {
-    public class StateOptionViewModel : BaseViewModel
+    public partial class StateOptionViewModel : ObservableObject
     {
         public ClassroomState State { get; }
         public string Name => ClassroomStateNames.GetName(State);
 
-        public bool IsSelected
-        {
-            get => Get<bool>();
-            set => Set(value);
-        }
+        [ObservableProperty]
+        public partial bool IsSelected { get; set; }
 
         public StateOptionViewModel(ClassroomState state, bool isSelected)
         {

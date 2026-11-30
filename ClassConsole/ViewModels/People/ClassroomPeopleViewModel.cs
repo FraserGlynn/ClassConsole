@@ -1,10 +1,11 @@
-using ClassConsole.Commands;
 using ClassConsole.Models;
 using ClassConsole.Resources;
 using ClassConsole.Services;
 using ClassConsole.Services.Google;
 using ClassConsole.Stores;
 using ClassConsole.ViewModels.Dialogs;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Serilog;
 using System;
 using System.Collections.Generic;
@@ -12,7 +13,6 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Input;
 
 namespace ClassConsole.ViewModels.People
 {
@@ -21,7 +21,7 @@ namespace ClassConsole.ViewModels.People
     /// Changes go to Google straight away: people are added through a dialog, and removing someone or making them
     /// the owner asks first. Anything Google refuses is shown against the person.
     /// </summary>
-    public class ClassroomPeopleViewModel : BaseViewModel
+    public partial class ClassroomPeopleViewModel : ObservableObject
     {
         private static readonly ILogger _logger = Log.ForContext<ClassroomPeopleViewModel>();
 
@@ -34,36 +34,19 @@ namespace ClassConsole.ViewModels.People
         private readonly DialogNavigationStore _dialogNavigationStore;
         private readonly DialogFactory _dialogFactory;
         private readonly CancellationToken _cancellationToken;
-        private readonly RelayCommand _addTeachersCommand;
-        private readonly RelayCommand _addStudentsCommand;
-        private readonly AsyncRelayCommand _removeSelectedStudentsCommand;
 
         public ObservableCollection<ClassroomMemberViewModel> Teachers { get; } = new();
         public ObservableCollection<ClassroomMemberViewModel> Students { get; } = new();
 
-        public bool IsLoading
-        {
-            get => Get<bool>();
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial bool IsLoading { get; private set; }
 
-        public string? LoadErrorMessage
-        {
-            get => Get<string?>();
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial string? LoadErrorMessage { get; private set; }
 
-        public bool HasLoaded
-        {
-            get => Get<bool>();
-            private set
-            {
-                if (Set(value))
-                {
-                    RefreshCounts();
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyCanExecuteChangedFor(nameof(AddTeachersCommand), nameof(AddStudentsCommand))]
+        public partial bool HasLoaded { get; private set; }
 
         /// <summary>
         /// e.g. "3 teachers", next to the Add button like Classroom.
@@ -76,10 +59,6 @@ namespace ClassConsole.ViewModels.People
         /// </summary>
         public string TabText => HasLoaded ? string.Format(Strings.People_TabWithCount, Teachers.Count + Students.Count) : Strings.People_Heading;
 
-        public ICommand AddTeachersCommand => _addTeachersCommand;
-        public ICommand AddStudentsCommand => _addStudentsCommand;
-        public ICommand RemoveSelectedStudentsCommand => _removeSelectedStudentsCommand;
-
         public int SelectedStudentCount => Students.Count(student => student.IsSelected);
 
         public bool HasSelectedStudents => SelectedStudentCount > 0;
@@ -88,35 +67,16 @@ namespace ClassConsole.ViewModels.People
 
         public bool HasStudents => Students.Count > 0;
 
-        public bool IsRemovingStudents
-        {
-            get => Get<bool>();
-            private set
-            {
-                if (Set(value))
-                {
-                    OnPropertyChanged(nameof(IsShowingSelectedCount));
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsShowingSelectedCount))]
+        public partial bool IsRemovingStudents { get; private set; }
 
-        public int RemovalTotal
-        {
-            get => Get<int>();
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial int RemovalTotal { get; private set; }
 
-        public int RemovalCompleted
-        {
-            get => Get<int>();
-            private set
-            {
-                if (Set(value))
-                {
-                    OnPropertyChanged(nameof(RemovalProgressText));
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(RemovalProgressText))]
+        public partial int RemovalCompleted { get; private set; }
 
         /// <summary>
         /// e.g. "2 of 5 removed", in place of how many are ticked while they're being removed.
@@ -159,10 +119,6 @@ namespace ClassConsole.ViewModels.People
             _dialogNavigationStore = dialogNavigationStore;
             _dialogFactory = dialogFactory;
             _cancellationToken = cancellationToken;
-
-            _addTeachersCommand = new RelayCommand(() => OpenAddDialog(ClassroomRole.Teacher), () => HasLoaded);
-            _addStudentsCommand = new RelayCommand(() => OpenAddDialog(ClassroomRole.Student), () => HasLoaded);
-            _removeSelectedStudentsCommand = new AsyncRelayCommand(RemoveSelectedStudentsAsync, () => HasSelectedStudents);
         }
 
         public async Task LoadAsync()
@@ -180,8 +136,6 @@ namespace ClassConsole.ViewModels.People
                 Fill(Teachers, teachersTask.Result);
                 Fill(Students, studentsTask.Result);
                 HasLoaded = true;
-                _addTeachersCommand.RaiseCanExecuteChanged();
-                _addStudentsCommand.RaiseCanExecuteChanged();
 
                 // Now the counts are known exactly, the list can show them too
                 _classroomsStore.SetMemberCounts(_classroom, Teachers.Count, Students.Count);
@@ -207,6 +161,14 @@ namespace ClassConsole.ViewModels.People
                 teacher.IsOwner = teacher.Member.UserId == _classroom.OwnerId;
             }
         }
+
+        partial void OnHasLoadedChanged(bool value) => RefreshCounts();
+
+        [RelayCommand(CanExecute = nameof(HasLoaded))]
+        private void AddTeachers() => OpenAddDialog(ClassroomRole.Teacher);
+
+        [RelayCommand(CanExecute = nameof(HasLoaded))]
+        private void AddStudents() => OpenAddDialog(ClassroomRole.Student);
 
         private void OpenAddDialog(ClassroomRole role)
         {
@@ -262,6 +224,7 @@ namespace ClassConsole.ViewModels.People
             }
         }
 
+        [RelayCommand(CanExecute = nameof(HasSelectedStudents))]
         private async Task RemoveSelectedStudentsAsync()
         {
             List<ClassroomMemberViewModel> students = Students.Where(student => student.IsSelected).ToList();
@@ -406,7 +369,7 @@ namespace ClassConsole.ViewModels.People
             OnPropertyChanged(nameof(SelectedStudentsText));
             OnPropertyChanged(nameof(IsShowingSelectedCount));
             OnPropertyChanged(nameof(AreAllStudentsSelected));
-            _removeSelectedStudentsCommand.RaiseCanExecuteChanged();
+            RemoveSelectedStudentsCommand.NotifyCanExecuteChanged();
         }
     }
 }

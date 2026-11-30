@@ -1,46 +1,32 @@
-using ClassConsole.Commands;
 using ClassConsole.Models;
 using ClassConsole.Services.Google;
 using ClassConsole.Stores;
 using ClassConsole.ViewModels.People;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using System.Collections.Generic;
-using System.Windows.Input;
 
 namespace ClassConsole.ViewModels.Dialogs
 {
     /// <summary>
     /// A bulk action that needs one person picking first, e.g. making them the owner.
     /// </summary>
-    public abstract class PersonActionDialogViewModel : ClassroomActionDialogViewModel
+    public abstract partial class PersonActionDialogViewModel : ClassroomActionDialogViewModel
     {
         public PeoplePickerViewModel Picker { get; }
 
-        public DirectoryUserModel? Person
-        {
-            get => Get<DirectoryUserModel?>();
-            private set
-            {
-                if (Set(value))
-                {
-                    OnPropertyChanged(nameof(HasPerson));
-                    OnPropertyChanged(nameof(PersonName));
-                    OnPropertyChanged(nameof(PersonEmail));
-                    RaiseCanRunChanged();
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasPerson), nameof(PersonName), nameof(PersonEmail))]
+        public partial DirectoryUserModel? Person { get; private set; }
 
         public bool HasPerson => Person != null;
         public string PersonName => string.IsNullOrEmpty(Person?.Name) ? Person?.Email ?? string.Empty : Person.Name;
         public string PersonEmail => Person?.Email ?? string.Empty;
 
-        public ICommand ClearPersonCommand { get; }
-
         protected PersonActionDialogViewModel(DialogNavigationStore dialogNavigationStore, IDirectoryInteraction directoryInteraction, IReadOnlyList<ClassroomModel> classrooms, string pickerPlaceholder)
             : base(dialogNavigationStore, classrooms)
         {
             Picker = new PeoplePickerViewModel(directoryInteraction, pickerPlaceholder, user => Person = user);
-            ClearPersonCommand = new RelayCommand(() => Person = null);
         }
 
         public override void Dispose()
@@ -50,5 +36,10 @@ namespace ClassConsole.ViewModels.Dialogs
         }
 
         protected override bool CanRun() => Person != null;
+
+        partial void OnPersonChanged(DirectoryUserModel? value) => RaiseCanRunChanged();
+
+        [RelayCommand]
+        private void ClearPerson() => Person = null;
     }
 }

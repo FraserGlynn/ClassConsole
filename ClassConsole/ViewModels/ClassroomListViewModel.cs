@@ -1,6 +1,5 @@
 using Avalonia.Collections;
 using Avalonia.Threading;
-using ClassConsole.Commands;
 using ClassConsole.Filtering;
 using ClassConsole.Models;
 using ClassConsole.Resources;
@@ -8,6 +7,8 @@ using ClassConsole.Services;
 using ClassConsole.Services.Google;
 using ClassConsole.Services.Settings;
 using ClassConsole.Stores;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Serilog;
 using System;
 using System.Collections.Generic;
@@ -15,11 +16,10 @@ using System.Collections.Specialized;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Input;
 
 namespace ClassConsole.ViewModels
 {
-    public class ClassroomListViewModel : BaseViewModel
+    public partial class ClassroomListViewModel : ObservableObject, IDisposable
     {
         private static readonly ILogger _logger = Log.ForContext<ClassroomListViewModel>();
 
@@ -32,40 +32,19 @@ namespace ClassConsole.ViewModels
         private readonly ISettingsService _settingsService;
         private readonly ClassroomFilterManager _filterManager;
 
-        private readonly RelayCommand _firstPageCommand;
-        private readonly RelayCommand _previousPageCommand;
-        private readonly RelayCommand _nextPageCommand;
-        private readonly RelayCommand _lastPageCommand;
-
         private List<ClassroomListItemViewModel> _allRows = new();
         private List<ClassroomListItemViewModel> _pageRows = new();
         private CancellationTokenSource? _loadCancellation;
         private CancellationTokenSource? _detailsCancellation;
         private bool _isRefreshQueued;
 
-        public bool IsLoading
-        {
-            get => Get<bool>();
-            private set
-            {
-                if (Set(value))
-                {
-                    RaiseDisplayChanged();
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(ShowError), nameof(ShowNoClassrooms), nameof(ShowNoMatches), nameof(ShowClassrooms))]
+        public partial bool IsLoading { get; private set; }
 
-        public int LoadedCount
-        {
-            get => Get<int>();
-            private set
-            {
-                if (Set(value))
-                {
-                    OnPropertyChanged(nameof(LoadingText));
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(LoadingText))]
+        public partial int LoadedCount { get; private set; }
 
         public string LoadingText
         {
@@ -80,32 +59,15 @@ namespace ClassConsole.ViewModels
             }
         }
 
-        public string? ErrorMessage
-        {
-            get => Get<string?>();
-            private set
-            {
-                if (Set(value))
-                {
-                    RaiseDisplayChanged();
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(ShowError), nameof(ShowNoClassrooms), nameof(ShowNoMatches), nameof(ShowClassrooms))]
+        public partial string? ErrorMessage { get; private set; }
 
         /// <summary>
         /// The classroom shown in the side sheet. Its row is the grid's selected row, and nothing else is.
         /// </summary>
-        public ClassroomModel? OpenClassroom
-        {
-            get => Get<ClassroomModel?>();
-            set
-            {
-                if (Set(value))
-                {
-                    SyncOpenRow();
-                }
-            }
-        }
+        [ObservableProperty]
+        public partial ClassroomModel? OpenClassroom { get; set; }
 
         /// <summary>
         /// The open classroom's row if it's on this page, which should be the only selected row.
@@ -127,11 +89,8 @@ namespace ClassConsole.ViewModels
         /// <summary>
         /// Pages, filters and sorts every classroom. Sorting from the grid's headers covers every page.
         /// </summary>
-        public DataGridCollectionView Rows
-        {
-            get => Get<DataGridCollectionView>();
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial DataGridCollectionView Rows { get; private set; }
 
         private int MatchingCount => Rows.TotalItemCount;
 
@@ -200,24 +159,11 @@ namespace ClassConsole.ViewModels
 
         private static readonly int[] _pageSizes = { 25, 50, 100 };
 
-        public IReadOnlyList<PageSizeOptionViewModel> PageSizeOptions
-        {
-            get => Get<IReadOnlyList<PageSizeOptionViewModel>>(Array.Empty<PageSizeOptionViewModel>());
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial IReadOnlyList<PageSizeOptionViewModel> PageSizeOptions { get; private set; } = Array.Empty<PageSizeOptionViewModel>();
 
-        public bool IsPageSizeMenuOpen
-        {
-            get => Get<bool>();
-            set
-            {
-                if (Set(value) && value)
-                {
-                    // Made afresh each time so the current size is the one shown selected
-                    PageSizeOptions = _pageSizes.Select(size => new PageSizeOptionViewModel(size, size == PageSize, PickPageSize)).ToList();
-                }
-            }
-        }
+        [ObservableProperty]
+        public partial bool IsPageSizeMenuOpen { get; set; }
 
         public int PageSize
         {
@@ -238,14 +184,6 @@ namespace ClassConsole.ViewModels
             }
         }
 
-        public AsyncRelayCommand LoadCommand { get; }
-        public ICommand CancelLoadCommand { get; }
-        public ICommand FirstPageCommand => _firstPageCommand;
-        public ICommand PreviousPageCommand => _previousPageCommand;
-        public ICommand NextPageCommand => _nextPageCommand;
-        public ICommand LastPageCommand => _lastPageCommand;
-        public ICommand OpenClassroomCommand { get; }
-
         /// <summary>
         /// Raised when a row is clicked, to show that classroom's details.
         /// </summary>
@@ -261,14 +199,6 @@ namespace ClassConsole.ViewModels
 
             Rows = new DataGridCollectionView(_allRows);
 
-            LoadCommand = new AsyncRelayCommand(LoadAsync, () => _classroomInteraction.CanConnect);
-            CancelLoadCommand = new RelayCommand(() => _loadCancellation?.Cancel());
-            _firstPageCommand = new RelayCommand(() => Rows.MoveToFirstPage(), () => CurrentPage > 1);
-            _previousPageCommand = new RelayCommand(() => Rows.MoveToPreviousPage(), () => CurrentPage > 1);
-            _nextPageCommand = new RelayCommand(() => Rows.MoveToNextPage(), () => CurrentPage < PageCount);
-            _lastPageCommand = new RelayCommand(() => Rows.MoveToLastPage(), () => CurrentPage < PageCount);
-            OpenClassroomCommand = new RelayCommand(RaiseClassroomOpened);
-
             _classroomsStore.ClassroomsChanged += ClassroomsStore_ClassroomsChanged;
             _classroomsStore.ClassroomUpdated += ClassroomsStore_ClassroomUpdated;
             _classroomsStore.ClassroomRemoved += ClassroomsStore_ClassroomRemoved;
@@ -277,7 +207,7 @@ namespace ClassConsole.ViewModels
             _filterManager.FiltersChanged += FilterManager_FiltersChanged;
         }
 
-        public override void Dispose()
+        public void Dispose()
         {
             _classroomsStore.ClassroomsChanged -= ClassroomsStore_ClassroomsChanged;
             _classroomsStore.ClassroomUpdated -= ClassroomsStore_ClassroomUpdated;
@@ -288,37 +218,103 @@ namespace ClassConsole.ViewModels
             UnsubscribeFromRows(Rows);
             _loadCancellation?.Cancel();
             _detailsCancellation?.Cancel();
-            base.Dispose();
         }
 
+        partial void OnOpenClassroomChanged(ClassroomModel? value) => SyncOpenRow();
+
+        partial void OnIsPageSizeMenuOpenChanged(bool value)
+        {
+            if (value)
+            {
+                // Made afresh each time so the current size is the one shown selected
+                PageSizeOptions = _pageSizes.Select(size => new PageSizeOptionViewModel(size, size == PageSize, PickPageSize)).ToList();
+            }
+        }
+
+        // A filter change can start a new load while the last one is still finishing, so only the newest load updates what's shown
+        [RelayCommand(CanExecute = nameof(CanLoad))]
         private async Task LoadAsync()
         {
-            _loadCancellation = new CancellationTokenSource();
+            // Stops any load still running. Its own finally block tidies up after it.
+            _loadCancellation?.Cancel();
+
+            CancellationTokenSource cancellation = new();
+            _loadCancellation = cancellation;
+
             ErrorMessage = null;
             LoadedCount = 0;
             IsLoading = true;
 
             // Progress reports back on the UI thread so this is safe
-            Progress<int> progress = new(count => LoadedCount = count);
+            Progress<int> progress = new(count =>
+            {
+                if (cancellation == _loadCancellation)
+                {
+                    LoadedCount = count;
+                }
+            });
 
             try
             {
-                await _classroomsStore.LoadAsync(_filterManager.BuildQuery(), progress, _loadCancellation.Token);
+                await _classroomsStore.LoadAsync(_filterManager.BuildQuery(), progress, cancellation.Token);
                 _logger.Information("Loaded {Count} classrooms", _classroomsStore.Classrooms.Count);
+            }
+            catch (OperationCanceledException) when (cancellation == _loadCancellation)
+            {
+                // Only Cancel being pressed gets here, not a newer load taking over
+                ErrorMessage = Strings.ClassroomList_LoadCancelled;
             }
             catch (OperationCanceledException)
             {
-                ErrorMessage = Strings.ClassroomList_LoadCancelled;
+                // A newer load has taken over, so everything's left to it
             }
-            catch (ClassConsoleException ex)
+            catch (ClassConsoleException ex) when (cancellation == _loadCancellation)
             {
                 _logger.Error(ex, "Couldn't load classrooms");
                 ErrorMessage = ex.Message;
             }
+            catch (ClassConsoleException ex)
+            {
+                _logger.Warning(ex, "A load that had been replaced failed");
+            }
             finally
             {
-                IsLoading = false;
+                if (cancellation == _loadCancellation)
+                {
+                    IsLoading = false;
+                    _loadCancellation = null;
+                }
+
+                cancellation.Dispose();
             }
+        }
+
+        private bool CanLoad() => _classroomInteraction.CanConnect;
+
+        [RelayCommand]
+        private void CancelLoad() => _loadCancellation?.Cancel();
+
+        [RelayCommand(CanExecute = nameof(CanMoveBack))]
+        private void FirstPage() => Rows.MoveToFirstPage();
+
+        [RelayCommand(CanExecute = nameof(CanMoveBack))]
+        private void PreviousPage() => Rows.MoveToPreviousPage();
+
+        [RelayCommand(CanExecute = nameof(CanMoveForward))]
+        private void NextPage() => Rows.MoveToNextPage();
+
+        [RelayCommand(CanExecute = nameof(CanMoveForward))]
+        private void LastPage() => Rows.MoveToLastPage();
+
+        private bool CanMoveBack() => CurrentPage > 1;
+
+        private bool CanMoveForward() => CurrentPage < PageCount;
+
+        // Named so it doesn't clash with OpenClassroom
+        [RelayCommand]
+        private void OpenClassroomRow(ClassroomListItemViewModel row)
+        {
+            ClassroomOpened?.Invoke(this, new ClassroomEventArgs(row.Classroom));
         }
 
         private void ClassroomsStore_ClassroomsChanged(object? sender, EventArgs e)
@@ -397,14 +393,6 @@ namespace ClassConsole.ViewModels
             IsPageSizeMenuOpen = false;
         }
 
-        private void RaiseClassroomOpened(object? parameter)
-        {
-            if (parameter is ClassroomListItemViewModel row)
-            {
-                ClassroomOpened?.Invoke(this, new ClassroomEventArgs(row.Classroom));
-            }
-        }
-
         // Selects the open classroom's row, or no row when the side sheet is closed or the row isn't on this page
         private void SyncOpenRow()
         {
@@ -435,7 +423,7 @@ namespace ClassConsole.ViewModels
             _selectedClassroomsStore.Clear();
             _classroomsStore.Clear();
             ErrorMessage = null;
-            LoadCommand.RaiseCanExecuteChanged();
+            LoadCommand.NotifyCanExecuteChanged();
 
             if (_classroomInteraction.CanConnect)
             {
@@ -447,7 +435,7 @@ namespace ClassConsole.ViewModels
         {
             if (e.IsQueryChanged)
             {
-                _loadCancellation?.Cancel();
+                // Runs even while a load is still going, as LoadAsync cancels the old one
                 LoadCommand.Execute(null);
                 return;
             }
@@ -479,10 +467,10 @@ namespace ClassConsole.ViewModels
             OnPropertyChanged(nameof(IsAllSelected));
             RaiseDisplayChanged();
 
-            _firstPageCommand.RaiseCanExecuteChanged();
-            _previousPageCommand.RaiseCanExecuteChanged();
-            _nextPageCommand.RaiseCanExecuteChanged();
-            _lastPageCommand.RaiseCanExecuteChanged();
+            FirstPageCommand.NotifyCanExecuteChanged();
+            PreviousPageCommand.NotifyCanExecuteChanged();
+            NextPageCommand.NotifyCanExecuteChanged();
+            LastPageCommand.NotifyCanExecuteChanged();
 
             // The view picks the first row as "current" on every change, which the grid shows as selected
             SyncOpenRow();

@@ -1,33 +1,33 @@
-using ClassConsole.Commands;
 using ClassConsole.Stores;
-using System.Windows.Input;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using System;
 
 namespace ClassConsole.ViewModels.Dialogs
 {
-    public abstract class DialogViewModel : BaseViewModel
+    public abstract partial class DialogViewModel : ObservableObject, IDisposable
     {
         private readonly DialogNavigationStore _dialogNavigationStore;
 
-        public string Title
-        {
-            get => Get(string.Empty);
-            protected set => Set(value);
-        }
+        [ObservableProperty]
+        public partial string Title { get; protected set; } = string.Empty;
 
-        public bool IsBusy
-        {
-            get => Get<bool>();
-            protected set => Set(value);
-        }
-
-        public ICommand CancelCommand { get; }
+        [ObservableProperty]
+        public partial bool IsBusy { get; protected set; }
 
         protected DialogViewModel(DialogNavigationStore dialogNavigationStore)
         {
             _dialogNavigationStore = dialogNavigationStore;
-            CancelCommand = new RelayCommand(Close);
+        }
+
+        // Called when the dialog closes, however it closes
+        public virtual void Dispose()
+        {
         }
 
         protected void Close() => _dialogNavigationStore.Close();
+
+        [RelayCommand]
+        private void Cancel() => Close();
     }
 }

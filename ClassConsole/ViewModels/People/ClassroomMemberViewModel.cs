@@ -1,32 +1,23 @@
-using ClassConsole.Commands;
 using ClassConsole.Models;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Threading.Tasks;
-using System.Windows.Input;
 
 namespace ClassConsole.ViewModels.People
 {
     /// <summary>
     /// One teacher or student in the side sheet.
     /// </summary>
-    public class ClassroomMemberViewModel : BaseViewModel
+    public partial class ClassroomMemberViewModel : ObservableObject
     {
-        private readonly AsyncRelayCommand _removeCommand;
-        private readonly AsyncRelayCommand _makeOwnerCommand;
+        private readonly Func<ClassroomMemberViewModel, Task> _removeAsync;
+        private readonly Func<ClassroomMemberViewModel, Task> _makeOwnerAsync;
         private readonly Action _selectionChanged;
 
-        public ClassroomMemberModel Member
-        {
-            get => Get<ClassroomMemberModel>();
-            set
-            {
-                if (Set(value))
-                {
-                    OnPropertyChanged(nameof(Name));
-                    OnPropertyChanged(nameof(Email));
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(Name), nameof(Email))]
+        public partial ClassroomMemberModel Member { get; set; }
 
         public string Name => string.IsNullOrEmpty(Member.Name) ? Member.Email : Member.Name;
         public string Email => Member.Email;
@@ -35,95 +26,56 @@ namespace ClassConsole.ViewModels.People
         /// <summary>
         /// Ticked to be removed with other students in one go. Teachers can't be ticked, as in Classroom.
         /// </summary>
-        public bool IsSelected
-        {
-            get => Get<bool>();
-            set
-            {
-                if (Set(value))
-                {
-                    _selectionChanged();
-                }
-            }
-        }
+        [ObservableProperty]
+        public partial bool IsSelected { get; set; }
 
-        public bool IsOwner
-        {
-            get => Get<bool>();
-            set
-            {
-                if (Set(value))
-                {
-                    Refresh();
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(CanRemove), nameof(CanMakeOwner))]
+        [NotifyCanExecuteChangedFor(nameof(RemoveCommand), nameof(MakeOwnerCommand))]
+        public partial bool IsOwner { get; set; }
 
         /// <summary>
         /// Waiting for Google to remove them or make them the owner.
         /// </summary>
-        public bool IsBusy
-        {
-            get => Get<bool>();
-            set
-            {
-                if (Set(value))
-                {
-                    Refresh();
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsShowingSpinner), nameof(CanRemove), nameof(CanMakeOwner))]
+        [NotifyCanExecuteChangedFor(nameof(RemoveCommand), nameof(MakeOwnerCommand))]
+        public partial bool IsBusy { get; set; }
 
         /// <summary>
         /// Being removed along with other ticked students. The actions row shows the progress then, so the row
         /// is only greyed out, without a spinner of its own.
         /// </summary>
-        public bool IsInBulkRemoval
-        {
-            get => Get<bool>();
-            set
-            {
-                if (Set(value))
-                {
-                    OnPropertyChanged(nameof(IsShowingSpinner));
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsShowingSpinner))]
+        public partial bool IsInBulkRemoval { get; set; }
 
         public bool IsShowingSpinner => IsBusy && IsInBulkRemoval == false;
 
         /// <summary>
         /// Why Google refused the last change to this person.
         /// </summary>
-        public string? ErrorMessage
-        {
-            get => Get<string?>();
-            set => Set(value);
-        }
+        [ObservableProperty]
+        public partial string? ErrorMessage { get; set; }
 
         // The owner can't be removed, ownership has to move to someone else first
         public bool CanRemove => IsOwner == false && IsBusy == false;
         public bool CanMakeOwner => IsTeacher && IsOwner == false && IsBusy == false;
 
-        public ICommand RemoveCommand => _removeCommand;
-        public ICommand MakeOwnerCommand => _makeOwnerCommand;
-
         public ClassroomMemberViewModel(ClassroomMemberModel member, Func<ClassroomMemberViewModel, Task> removeAsync, Func<ClassroomMemberViewModel, Task> makeOwnerAsync, Action selectionChanged)
         {
             Member = member;
+            _removeAsync = removeAsync;
+            _makeOwnerAsync = makeOwnerAsync;
             _selectionChanged = selectionChanged;
-
-            _removeCommand = new AsyncRelayCommand(() => removeAsync(this), () => CanRemove);
-            _makeOwnerCommand = new AsyncRelayCommand(() => makeOwnerAsync(this), () => CanMakeOwner);
         }
 
-        private void Refresh()
-        {
-            OnPropertyChanged(nameof(IsShowingSpinner));
-            OnPropertyChanged(nameof(CanRemove));
-            OnPropertyChanged(nameof(CanMakeOwner));
-            _removeCommand.RaiseCanExecuteChanged();
-            _makeOwnerCommand.RaiseCanExecuteChanged();
-        }
+        partial void OnIsSelectedChanged(bool value) => _selectionChanged();
+
+        [RelayCommand(CanExecute = nameof(CanRemove))]
+        private Task RemoveAsync() => _removeAsync(this);
+
+        [RelayCommand(CanExecute = nameof(CanMakeOwner))]
+        private Task MakeOwnerAsync() => _makeOwnerAsync(this);
     }
 }

@@ -1,13 +1,13 @@
-using ClassConsole.Commands;
 using ClassConsole.Filtering;
 using ClassConsole.Models;
 using ClassConsole.Resources;
 using ClassConsole.Stores;
 using ClassConsole.ViewModels.Dialogs;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Windows.Input;
 
 namespace ClassConsole.ViewModels
 {
@@ -15,7 +15,7 @@ namespace ClassConsole.ViewModels
     /// Takes over the top app bar while classrooms are selected. Only selected classrooms that match the filters
     /// are counted or acted on, so nothing happens to a classroom you can't see.
     /// </summary>
-    public class SelectionBarViewModel : BaseViewModel
+    public partial class SelectionBarViewModel : ObservableObject, IDisposable
     {
         private readonly ClassroomsStore _classroomsStore;
         private readonly SelectedClassroomsStore _selectedClassroomsStore;
@@ -23,28 +23,11 @@ namespace ClassConsole.ViewModels
         private readonly DialogNavigationStore _dialogNavigationStore;
         private readonly DialogFactory _dialogFactory;
 
-        private readonly RelayCommand _editCommand;
-        private readonly RelayCommand _archiveCommand;
-        private readonly RelayCommand _activateCommand;
-        private readonly RelayCommand _deleteCommand;
-        private readonly RelayCommand _addPeopleCommand;
-        private readonly RelayCommand _removePeopleCommand;
-        private readonly RelayCommand _transferOwnershipCommand;
-
         private List<ClassroomModel> _selectedClassrooms = new();
 
         public bool HasSelection => _selectedClassrooms.Count > 0;
 
         public string SelectedText => string.Format(Strings.SelectionBar_Selected, _selectedClassrooms.Count);
-
-        public ICommand EditCommand => _editCommand;
-        public ICommand ArchiveCommand => _archiveCommand;
-        public ICommand ActivateCommand => _activateCommand;
-        public ICommand DeleteCommand => _deleteCommand;
-        public ICommand AddPeopleCommand => _addPeopleCommand;
-        public ICommand RemovePeopleCommand => _removePeopleCommand;
-        public ICommand TransferOwnershipCommand => _transferOwnershipCommand;
-        public ICommand ClearSelectionCommand { get; }
 
         public SelectionBarViewModel(ClassroomsStore classroomsStore, SelectedClassroomsStore selectedClassroomsStore, ClassroomFilterManager filterManager, DialogNavigationStore dialogNavigationStore, DialogFactory dialogFactory)
         {
@@ -54,15 +37,6 @@ namespace ClassConsole.ViewModels
             _dialogNavigationStore = dialogNavigationStore;
             _dialogFactory = dialogFactory;
 
-            _editCommand = new RelayCommand(Edit, () => HasSelection);
-            _archiveCommand = new RelayCommand(Archive, () => GetToArchive().Count > 0);
-            _activateCommand = new RelayCommand(Activate, () => GetToActivate().Count > 0);
-            _deleteCommand = new RelayCommand(Delete, () => HasSelection);
-            _addPeopleCommand = new RelayCommand(AddPeople, () => HasSelection);
-            _removePeopleCommand = new RelayCommand(RemovePeople, () => HasSelection);
-            _transferOwnershipCommand = new RelayCommand(TransferOwnership, () => HasSelection);
-            ClearSelectionCommand = new RelayCommand(_selectedClassroomsStore.Clear);
-
             _selectedClassroomsStore.SelectionChanged += Selection_Changed;
             _filterManager.FiltersChanged += Selection_Changed;
             _classroomsStore.ClassroomsChanged += Selection_Changed;
@@ -70,29 +44,42 @@ namespace ClassConsole.ViewModels
             _classroomsStore.ClassroomRemoved += Selection_Changed;
         }
 
-        public override void Dispose()
+        public void Dispose()
         {
             _selectedClassroomsStore.SelectionChanged -= Selection_Changed;
             _filterManager.FiltersChanged -= Selection_Changed;
             _classroomsStore.ClassroomsChanged -= Selection_Changed;
             _classroomsStore.ClassroomUpdated -= Selection_Changed;
             _classroomsStore.ClassroomRemoved -= Selection_Changed;
-            base.Dispose();
         }
 
+        [RelayCommand(CanExecute = nameof(HasSelection))]
         private void Edit() => _dialogNavigationStore.Open(_dialogFactory.CreateBulkEditDialog(_selectedClassrooms));
 
+        [RelayCommand(CanExecute = nameof(CanArchive))]
         private void Archive() => _dialogNavigationStore.Open(_dialogFactory.CreateArchiveDialog(GetToArchive()));
 
+        [RelayCommand(CanExecute = nameof(CanActivate))]
         private void Activate() => _dialogNavigationStore.Open(_dialogFactory.CreateActivateDialog(GetToActivate()));
 
+        [RelayCommand(CanExecute = nameof(HasSelection))]
         private void Delete() => _dialogNavigationStore.Open(_dialogFactory.CreateDeleteDialog(_selectedClassrooms));
 
+        [RelayCommand(CanExecute = nameof(HasSelection))]
         private void AddPeople() => _dialogNavigationStore.Open(_dialogFactory.CreateAddPeopleDialog(_selectedClassrooms));
 
+        [RelayCommand(CanExecute = nameof(HasSelection))]
         private void RemovePeople() => _dialogNavigationStore.Open(_dialogFactory.CreateRemovePeopleDialog(_selectedClassrooms));
 
+        [RelayCommand(CanExecute = nameof(HasSelection))]
         private void TransferOwnership() => _dialogNavigationStore.Open(_dialogFactory.CreateTransferOwnershipDialog(_selectedClassrooms));
+
+        [RelayCommand]
+        private void ClearSelection() => _selectedClassroomsStore.Clear();
+
+        private bool CanArchive() => GetToArchive().Count > 0;
+
+        private bool CanActivate() => GetToActivate().Count > 0;
 
         // Classrooms already in the state are left out
         private List<ClassroomModel> GetToArchive() => _selectedClassrooms.Where(classroom => classroom.State != ClassroomState.Archived).ToList();
@@ -107,13 +94,13 @@ namespace ClassConsole.ViewModels
 
             OnPropertyChanged(nameof(HasSelection));
             OnPropertyChanged(nameof(SelectedText));
-            _editCommand.RaiseCanExecuteChanged();
-            _archiveCommand.RaiseCanExecuteChanged();
-            _activateCommand.RaiseCanExecuteChanged();
-            _deleteCommand.RaiseCanExecuteChanged();
-            _addPeopleCommand.RaiseCanExecuteChanged();
-            _removePeopleCommand.RaiseCanExecuteChanged();
-            _transferOwnershipCommand.RaiseCanExecuteChanged();
+            EditCommand.NotifyCanExecuteChanged();
+            ArchiveCommand.NotifyCanExecuteChanged();
+            ActivateCommand.NotifyCanExecuteChanged();
+            DeleteCommand.NotifyCanExecuteChanged();
+            AddPeopleCommand.NotifyCanExecuteChanged();
+            RemovePeopleCommand.NotifyCanExecuteChanged();
+            TransferOwnershipCommand.NotifyCanExecuteChanged();
         }
     }
 }
