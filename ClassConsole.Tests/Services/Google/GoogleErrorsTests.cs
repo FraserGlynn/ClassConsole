@@ -78,7 +78,7 @@ namespace ClassConsole.Tests.Services.Google
         [Fact]
         public void ToClassConsoleException_ApiNotEnabled_NamesTheApi()
         {
-            GoogleApiException exception = CreateApiException(HttpStatusCode.Forbidden, "Classroom API has not been used in project 123", "accessNotConfigured");
+            GoogleApiException exception = TestGoogleExceptions.Create(HttpStatusCode.Forbidden, "Classroom API has not been used in project 123", "accessNotConfigured");
 
             ClassConsoleException converted = GoogleErrors.ToClassConsoleException(exception, AdminEmail);
 
@@ -102,7 +102,7 @@ namespace ClassConsole.Tests.Services.Google
         [Fact]
         public void ToClassConsoleException_OtherForbidden_SaysPermissionDenied()
         {
-            GoogleApiException exception = CreateApiException(HttpStatusCode.Forbidden, "The caller does not have permission", "forbidden");
+            GoogleApiException exception = TestGoogleExceptions.Create(HttpStatusCode.Forbidden, "The caller does not have permission", "forbidden");
 
             ClassConsoleException converted = GoogleErrors.ToClassConsoleException(exception, AdminEmail);
 
@@ -112,7 +112,7 @@ namespace ClassConsole.Tests.Services.Google
         [Fact]
         public void ToClassConsoleException_Unauthorized_SaysInvalidGrant()
         {
-            GoogleApiException exception = CreateApiException(HttpStatusCode.Unauthorized, "Unauthorized");
+            GoogleApiException exception = TestGoogleExceptions.Create(HttpStatusCode.Unauthorized, "Unauthorized");
 
             ClassConsoleException converted = GoogleErrors.ToClassConsoleException(exception, AdminEmail);
 
@@ -122,7 +122,7 @@ namespace ClassConsole.Tests.Services.Google
         [Fact]
         public void ToClassConsoleException_NotFound_SaysTheClassroomIsGone()
         {
-            GoogleApiException exception = CreateApiException(HttpStatusCode.NotFound, "Requested entity was not found.");
+            GoogleApiException exception = TestGoogleExceptions.Create(HttpStatusCode.NotFound, "Requested entity was not found.");
 
             ClassConsoleException converted = GoogleErrors.ToClassConsoleException(exception, AdminEmail);
 
@@ -144,7 +144,7 @@ namespace ClassConsole.Tests.Services.Google
         [MemberData(nameof(ReasonMessages))]
         public void ToClassConsoleException_RefusedWithAReason_ExplainsTheReason(string googleMessage, string expected)
         {
-            GoogleApiException exception = CreateApiException(HttpStatusCode.BadRequest, googleMessage);
+            GoogleApiException exception = TestGoogleExceptions.Create(HttpStatusCode.BadRequest, googleMessage);
 
             ClassConsoleException converted = GoogleErrors.ToClassConsoleException(exception, AdminEmail);
 
@@ -154,7 +154,7 @@ namespace ClassConsole.Tests.Services.Google
         [Fact]
         public void ToClassConsoleException_UnknownApiError_UsesGooglesMessage()
         {
-            GoogleApiException exception = CreateApiException(HttpStatusCode.BadRequest, "Something unexpected");
+            GoogleApiException exception = TestGoogleExceptions.Create(HttpStatusCode.BadRequest, "Something unexpected");
 
             ClassConsoleException converted = GoogleErrors.ToClassConsoleException(exception, AdminEmail);
 
@@ -188,17 +188,6 @@ namespace ClassConsole.Tests.Services.Google
         private static TokenResponseException CreateTokenException(string error, string? description = null)
         {
             return new TokenResponseException(new TokenErrorResponse { Error = error, ErrorDescription = description }, HttpStatusCode.BadRequest);
-        }
-
-        private static GoogleApiException CreateApiException(HttpStatusCode statusCode, string message, string? reason = null)
-        {
-            RequestError error = new() { Code = (int)statusCode, Message = message };
-            if (reason != null)
-            {
-                error.Errors = new List<SingleError> { new SingleError { Reason = reason } };
-            }
-
-            return new GoogleApiException("classroom", message) { HttpStatusCode = statusCode, Error = error };
         }
     }
 }
