@@ -7,6 +7,7 @@ using ClassConsole.ViewModels.Filtering;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System;
+using System.ComponentModel;
 using System.Threading.Tasks;
 
 namespace ClassConsole.ViewModels
@@ -57,6 +58,7 @@ namespace ClassConsole.ViewModels
             _dialogNavigationStore.CurrentDialogChanged += DialogNavigationStore_CurrentDialogChanged;
             _classroomInteraction.ConnectionChanged += ClassroomInteraction_ConnectionChanged;
             ClassroomList.ClassroomOpened += ClassroomList_ClassroomOpened;
+            ClassroomList.PropertyChanged += ClassroomList_PropertyChanged;
         }
 
         /// <summary>
@@ -86,6 +88,7 @@ namespace ClassConsole.ViewModels
             _dialogNavigationStore.CurrentDialogChanged -= DialogNavigationStore_CurrentDialogChanged;
             _classroomInteraction.ConnectionChanged -= ClassroomInteraction_ConnectionChanged;
             ClassroomList.ClassroomOpened -= ClassroomList_ClassroomOpened;
+            ClassroomList.PropertyChanged -= ClassroomList_PropertyChanged;
             CloseDetails();
         }
 
@@ -122,6 +125,15 @@ namespace ClassConsole.ViewModels
             Details?.Dispose();
             Details = new ClassroomDetailsViewModel(e.Classroom, _classroomsStore, _classroomInteraction, _dialogNavigationStore, _dialogFactory, _userPhotoStore, CloseDetails);
             ClassroomList.OpenClassroom = e.Classroom;
+        }
+
+        // Closed as soon as a load starts, as the open classroom may not be in the new list
+        private void ClassroomList_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(ClassroomListViewModel.IsLoading) && ClassroomList.IsLoading)
+            {
+                CloseDetails();
+            }
         }
 
         private void CloseDetails()
