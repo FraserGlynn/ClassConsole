@@ -17,10 +17,22 @@
                        TextWrapping="Wrap"
                        Text="{Binding Message}" />
 
+            <!-- Long notes scroll rather than making the dialog taller than the window -->
+            <Border Background="{DynamicResource SurfaceContainerHighestBrush}"
+                    CornerRadius="{StaticResource CornerMedium}"
+                    IsVisible="{Binding ReleaseNotes, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <ScrollViewer MaxHeight="240" HorizontalScrollBarVisibility="Disabled">
+                    <SelectableTextBlock Classes="BodyMedium"
+                                         Margin="16,12"
+                                         TextWrapping="Wrap"
+                                         Text="{Binding ReleaseNotes}" />
+                </ScrollViewer>
+            </Border>
+
             <HyperlinkButton Theme="{StaticResource TextButton}"
                              HorizontalAlignment="Left"
                              Margin="-12,0,0,0"
-                             Content="{x:Static resources:Strings.Updates_WhatsNew}"
+                             Content="{x:Static resources:Strings.Updates_ViewOnGitHub}"
                              NavigateUri="{Binding ReleaseNotesUri}" />
 
             <StackPanel Spacing="8" IsVisible="{Binding IsDownloading}">

@@ -792,10 +792,10 @@ In the Google Admin console, add them to the service account's domain-wide deleg
   <data name="Updates_UpToDate" xml:space="preserve">
     <value>You're up to date. Last checked at {0}.</value>
   </data>
+  <data name="Updates_ViewOnGitHub" xml:space="preserve">
+    <value>View on GitHub</value>
+  </data>
   <data name="Updates_Version" xml:space="preserve">
     <value>ClassConsole {0}</value>
-  </data>
-  <data name="Updates_WhatsNew" xml:space="preserve">
-    <value>What's new</value>
   </data>
 </root>

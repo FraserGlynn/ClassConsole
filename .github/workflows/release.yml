@@ -1,12 +1,12 @@
-# Builds ClassConsole and publishes it as a GitHub release whenever a version tag is pushed, e.g.
-#   git tag v1.2.0
-#   git push origin v1.2.0
+# Builds ClassConsole and adds it to a GitHub release once the release is published.
+# Release Drafter keeps a draft of the next release up to date as pull requests are merged (see release-drafter.yml),
+# so releasing is: open the draft on GitHub, edit the notes if you want to, and click Publish.
 name: Release
 
 on:
-  push:
-    tags:
-      - "v*"
+  release:
+    types:
+      - published
 
 permissions:
   contents: write
@@ -14,20 +14,28 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ github.event.release.tag_name }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
 
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
 
-      # v1.2.0 becomes 1.2.0
-      - name: Read the version from the tag
+      # v1.2.0 becomes 1.2.0. The notes are saved to a file for vpk, which puts them in the update so ClassConsole can show them.
+      - name: Read the version and notes from the release
         id: version
         shell: pwsh
+        env:
+          NOTES: ${{ github.event.release.body }}
         run: |
-          $version = "${{ github.ref_name }}".TrimStart("v")
+          $version = $env:TAG.TrimStart("v")
           "version=$version" >> $env:GITHUB_OUTPUT
+          Set-Content -Path release-notes.md -Value "$env:NOTES" -Encoding utf8
 
       - name: Publish
         run: dotnet publish ClassConsole/ClassConsole.csproj -c Release -r win-x64 --self-contained -p:Version=${{ steps.version.outputs.version }} -o publish
@@ -38,24 +46,47 @@ jobs:
       # Velopack needs the last release to build a small delta update from it. The first release has none, so this can fail.
       - name: Download the previous release
         continue-on-error: true
-        run: vpk download github --repoUrl ${{ github.server_url }}/${{ github.repository }} --token ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $previous = gh release list --exclude-drafts --exclude-pre-releases --json tagName --jq '.[].tagName' | Where-Object { $_ -ne $env:TAG } | Select-Object -First 1
+          if ($previous) {
+            gh release download $previous --pattern "*-full.nupkg" --pattern "releases.win.json" --dir Releases
+          }
 
       - name: Package
-        run: >
-          vpk pack
-          --packId ClassConsole
-          --packVersion ${{ steps.version.outputs.version }}
-          --packDir publish
-          --mainExe ClassConsole.exe
-          --packTitle ClassConsole
-          --packAuthors "Fraser Glynn"
-          --icon ClassConsole/Assets/classconsole.ico
+        shell: pwsh
+        run: |
+          $arguments = @(
+            "pack",
+            "--packId", "ClassConsole",
+            "--packVersion", "${{ steps.version.outputs.version }}",
+            "--packDir", "publish",
+            "--mainExe", "ClassConsole.exe",
+            "--packTitle", "ClassConsole",
+            "--packAuthors", "Fraser Glynn",
+            "--icon", "ClassConsole/Assets/classconsole.ico",
+            "--outputDir", "Releases"
+          )
 
-      - name: Upload to GitHub
-        run: >
-          vpk upload github
-          --repoUrl ${{ github.server_url }}/${{ github.repository }}
-          --token ${{ secrets.GITHUB_TOKEN }}
-          --publish
-          --releaseName "ClassConsole ${{ steps.version.outputs.version }}"
-          --tag ${{ github.ref_name }}
+          # Left out if the release has no notes
+          if ((Get-Content release-notes.md -Raw).Trim().Length -gt 0) {
+            $arguments += @("--releaseNotes", "release-notes.md")
+          }
+
+          vpk @arguments
+
+      # Adds the files to the release that was just published, rather than making a new one.
+      # The name and --publish are passed so the release keeps its name and stays published.
+      - name: Upload to the release
+        shell: pwsh
+        env:
+          RELEASE_NAME: ${{ github.event.release.name }}
+        run: |
+          vpk upload github `
+            --repoUrl "${{ github.server_url }}/${{ github.repository }}" `
+            --token "$env:GH_TOKEN" `
+            --outputDir Releases `
+            --tag "$env:TAG" `
+            --releaseName "$env:RELEASE_NAME" `
+            --merge `
+            --publish

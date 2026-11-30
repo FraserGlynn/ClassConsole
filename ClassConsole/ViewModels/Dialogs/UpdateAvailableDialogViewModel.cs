@@ -16,6 +16,7 @@ namespace ClassConsole.ViewModels.Dialogs
         private readonly IUpdateService _updateService;
 
         public string Message { get; }
+        public string? ReleaseNotes { get; }
         public Uri ReleaseNotesUri { get; }
 
         public bool IsDownloading => _updateService.Status == UpdateStatus.Downloading;
@@ -37,6 +38,7 @@ namespace ClassConsole.ViewModels.Dialogs
 
             Title = Strings.UpdateDialog_Title;
             Message = string.Format(Strings.UpdateDialog_Message, _updateService.AvailableVersion, AppVersion.Display);
+            ReleaseNotes = _updateService.ReleaseNotes;
             ReleaseNotesUri = new Uri(_updateService.ReleaseNotesUrl);
 
             UpdateNowCommand = new AsyncRelayCommand(UpdateNowAsync);

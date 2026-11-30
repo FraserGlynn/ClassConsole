@@ -16,6 +16,11 @@ namespace ClassConsole.Services.Updates
         string? AvailableVersion { get; }
 
         /// <summary>
+        /// What's changed in AvailableVersion, as plain text. Null if the release has no notes.
+        /// </summary>
+        string? ReleaseNotes { get; }
+
+        /// <summary>
         /// 0 to 100 while Status is Downloading.
         /// </summary>
         int DownloadProgress { get; }
