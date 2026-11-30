@@ -17,7 +17,6 @@ using ClassConsole.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 using System;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace ClassConsole
@@ -40,11 +39,10 @@ namespace ClassConsole
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
                 string[] args = desktop.Args ?? Array.Empty<string>();
-                bool useDemoData = args.Contains("--demo");
                 string? localUpdateSource = ReadArgument(args, "--update-source");
 
                 ServiceCollection services = new();
-                ConfigureServices(services, useDemoData, localUpdateSource);
+                ConfigureServices(services, localUpdateSource);
                 _serviceProvider = services.BuildServiceProvider();
 
                 // Applied before the window opens so it doesn't flash the wrong theme
@@ -63,7 +61,7 @@ namespace ClassConsole
             base.OnFrameworkInitializationCompleted();
         }
 
-        private static void ConfigureServices(IServiceCollection services, bool useDemoData, string? localUpdateSource)
+        private static void ConfigureServices(IServiceCollection services, string? localUpdateSource)
         {
             if (OperatingSystem.IsWindows())
             {
@@ -82,7 +80,8 @@ namespace ClassConsole
             services.AddSingleton<GoogleServiceProvider>();
             services.AddSingleton<IClassroomClient, ClassroomClient>();
             services.AddSingleton<IDirectoryClient, DirectoryClient>();
-            AddGoogleInteractions(services, useDemoData);
+            services.AddSingleton<IClassroomInteraction, ClassroomInteraction>();
+            services.AddSingleton<IDirectoryInteraction, DirectoryInteraction>();
 
             services.AddSingleton<ClassroomsStore>();
             services.AddSingleton<SelectedClassroomsStore>();
@@ -95,21 +94,6 @@ namespace ClassConsole
             services.AddSingleton<ClassroomFilterBarViewModel>();
             services.AddSingleton<SelectionBarViewModel>();
             services.AddSingleton<MainViewModel>();
-        }
-
-        private static void AddGoogleInteractions(IServiceCollection services, bool useDemoData)
-        {
-#if DEBUG
-            if (useDemoData)
-            {
-                _logger.Information("Using demo classrooms instead of Google");
-                services.AddSingleton<IClassroomInteraction, Services.Demo.DemoClassroomInteraction>();
-                services.AddSingleton<IDirectoryInteraction, Services.Demo.DemoDirectoryInteraction>();
-                return;
-            }
-#endif
-            services.AddSingleton<IClassroomInteraction, ClassroomInteraction>();
-            services.AddSingleton<IDirectoryInteraction, DirectoryInteraction>();
         }
 
         // e.g. --update-source D:\Releases returns D:\Releases

@@ -149,7 +149,7 @@ namespace ClassConsole.Services.Updates
 
             _logger.Information("Restarting to install ClassConsole {NewVersion}", AvailableVersion);
 
-            // Opens again with the same arguments, so --demo and --update-source still apply when testing
+            // Opens again with the same arguments, so --update-source still applies when testing
             string[] args = Environment.GetCommandLineArgs().Skip(1).ToArray();
             _updateManager.ApplyUpdatesAndRestart(_update.TargetFullRelease, args);
         }
