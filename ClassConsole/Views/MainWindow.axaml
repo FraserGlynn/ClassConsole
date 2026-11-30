@@ -2,6 +2,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:ClassConsole.ViewModels"
         xmlns:views="using:ClassConsole.Views"
+        xmlns:dialogvm="using:ClassConsole.ViewModels.Dialogs"
+        xmlns:dialogs="using:ClassConsole.Views.Dialogs"
         xmlns:filtering="using:ClassConsole.Views.Filtering"
         xmlns:resources="using:ClassConsole.Resources"
         xmlns:controls="using:ClassConsole.Controls"
@@ -24,6 +26,43 @@
     <Window.KeyBindings>
         <KeyBinding Gesture="Escape" Command="{Binding CloseDialogCommand}" />
     </Window.KeyBindings>
+
+    <!-- Which view shows the side sheet and each dialog. The first match wins, and a template also matches subclasses. -->
+    <Window.DataTemplates>
+        <DataTemplate DataType="vm:ClassroomDetailsViewModel">
+            <views:ClassroomDetailsView />
+        </DataTemplate>
+
+        <DataTemplate DataType="dialogvm:ConfirmDialogViewModel">
+            <dialogs:ConfirmDialogView />
+        </DataTemplate>
+        <DataTemplate DataType="dialogvm:SettingsDialogViewModel">
+            <dialogs:SettingsDialogView />
+        </DataTemplate>
+        <DataTemplate DataType="dialogvm:UpdateAvailableDialogViewModel">
+            <dialogs:UpdateAvailableDialogView />
+        </DataTemplate>
+        <DataTemplate DataType="dialogvm:AddClassroomMembersDialogViewModel">
+            <dialogs:AddClassroomMembersDialogView />
+        </DataTemplate>
+        <DataTemplate DataType="dialogvm:BulkEditDialogViewModel">
+            <dialogs:BulkEditDialogView />
+        </DataTemplate>
+        <DataTemplate DataType="dialogvm:AddPeopleDialogViewModel">
+            <dialogs:AddPeopleDialogView />
+        </DataTemplate>
+        <DataTemplate DataType="dialogvm:RemovePeopleDialogViewModel">
+            <dialogs:RemovePeopleDialogView />
+        </DataTemplate>
+        <DataTemplate DataType="dialogvm:TransferOwnershipDialogViewModel">
+            <dialogs:TransferOwnershipDialogView />
+        </DataTemplate>
+
+        <!-- Last, so it only catches the bulk actions without a view of their own: archive, activate and delete -->
+        <DataTemplate DataType="dialogvm:ClassroomActionDialogViewModel">
+            <dialogs:ClassroomActionDialogView />
+        </DataTemplate>
+    </Window.DataTemplates>
 
     <Panel>
         <DockPanel>
