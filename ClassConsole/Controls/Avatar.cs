@@ -6,7 +6,7 @@ namespace ClassConsole.Controls
 {
     /// <summary>
     /// A round avatar with the first letter of someone's name on a colour picked from their email, so the same person
-    /// always gets the same colour. Shows a tick instead when IsChecked. Profile pictures can replace the letter later.
+    /// always gets the same colour. Their photo covers the letter when there is one, and a tick covers both when IsChecked.
     /// See Styles/Controls/Avatars.axaml.
     /// </summary>
     public class Avatar : TemplatedControl
@@ -14,6 +14,7 @@ namespace ClassConsole.Controls
         public static readonly StyledProperty<string?> NameTextProperty = AvaloniaProperty.Register<Avatar, string?>(nameof(NameText));
         public static readonly StyledProperty<string?> ColourKeyProperty = AvaloniaProperty.Register<Avatar, string?>(nameof(ColourKey));
         public static readonly StyledProperty<bool> IsCheckedProperty = AvaloniaProperty.Register<Avatar, bool>(nameof(IsChecked));
+        public static readonly StyledProperty<IImage?> PhotoProperty = AvaloniaProperty.Register<Avatar, IImage?>(nameof(Photo));
         public static readonly StyledProperty<string> InitialProperty = AvaloniaProperty.Register<Avatar, string>(nameof(Initial), string.Empty);
 
         // Mid-tone colours that white text reads well on in light and dark themes
@@ -45,6 +46,12 @@ namespace ClassConsole.Controls
         {
             get => GetValue(ColourKeyProperty);
             set => SetValue(ColourKeyProperty, value);
+        }
+
+        public IImage? Photo
+        {
+            get => GetValue(PhotoProperty);
+            set => SetValue(PhotoProperty, value);
         }
 
         public bool IsChecked

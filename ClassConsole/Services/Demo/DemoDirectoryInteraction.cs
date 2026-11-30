@@ -35,6 +35,12 @@ namespace ClassConsole.Services.Demo
             };
         }
 
+        // Demo people don't have photos, so they all show their letter
+        public Task<byte[]?> GetUserPhotoAsync(string email, CancellationToken cancellationToken)
+        {
+            return Task.FromResult<byte[]?>(null);
+        }
+
         // Like Google, the start of the email or of any word in the name
         private static bool Matches(DirectoryUserModel user, string text)
         {

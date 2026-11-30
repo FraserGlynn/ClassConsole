@@ -20,8 +20,8 @@ namespace ClassConsole.ViewModels.Dialogs
         [ObservableProperty]
         public partial bool IsRemovingPreviousOwner { get; set; }
 
-        public TransferOwnershipDialogViewModel(DialogNavigationStore dialogNavigationStore, ClassroomsStore classroomsStore, IDirectoryInteraction directoryInteraction, IReadOnlyList<ClassroomModel> classrooms)
-            : base(dialogNavigationStore, directoryInteraction, classrooms, Strings.TransferOwnershipDialog_Search)
+        public TransferOwnershipDialogViewModel(DialogNavigationStore dialogNavigationStore, ClassroomsStore classroomsStore, IDirectoryInteraction directoryInteraction, UserPhotoStore userPhotoStore, IReadOnlyList<ClassroomModel> classrooms)
+            : base(dialogNavigationStore, directoryInteraction, userPhotoStore, classrooms, Strings.TransferOwnershipDialog_Search)
         {
             _classroomsStore = classroomsStore;
 

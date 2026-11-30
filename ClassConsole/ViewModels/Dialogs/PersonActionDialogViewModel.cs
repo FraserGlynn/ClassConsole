@@ -1,3 +1,4 @@
+using Avalonia.Media;
 using ClassConsole.Models;
 using ClassConsole.Services.Google;
 using ClassConsole.Stores;
@@ -5,6 +6,7 @@ using ClassConsole.ViewModels.People;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace ClassConsole.ViewModels.Dialogs
 {
@@ -13,6 +15,8 @@ namespace ClassConsole.ViewModels.Dialogs
     /// </summary>
     public abstract partial class PersonActionDialogViewModel : ClassroomActionDialogViewModel
     {
+        private readonly UserPhotoStore _userPhotoStore;
+
         public PeoplePickerViewModel Picker { get; }
 
         [ObservableProperty]
@@ -23,10 +27,14 @@ namespace ClassConsole.ViewModels.Dialogs
         public string PersonName => string.IsNullOrEmpty(Person?.Name) ? Person?.Email ?? string.Empty : Person.Name;
         public string PersonEmail => Person?.Email ?? string.Empty;
 
-        protected PersonActionDialogViewModel(DialogNavigationStore dialogNavigationStore, IDirectoryInteraction directoryInteraction, IReadOnlyList<ClassroomModel> classrooms, string pickerPlaceholder)
+        [ObservableProperty]
+        public partial IImage? PersonPhoto { get; private set; }
+
+        protected PersonActionDialogViewModel(DialogNavigationStore dialogNavigationStore, IDirectoryInteraction directoryInteraction, UserPhotoStore userPhotoStore, IReadOnlyList<ClassroomModel> classrooms, string pickerPlaceholder)
             : base(dialogNavigationStore, classrooms)
         {
-            Picker = new PeoplePickerViewModel(directoryInteraction, pickerPlaceholder, user => Person = user);
+            _userPhotoStore = userPhotoStore;
+            Picker = new PeoplePickerViewModel(directoryInteraction, userPhotoStore, pickerPlaceholder, user => Person = user);
         }
 
         public override void Dispose()
@@ -37,7 +45,28 @@ namespace ClassConsole.ViewModels.Dialogs
 
         protected override bool CanRun() => Person != null;
 
-        partial void OnPersonChanged(DirectoryUserModel? value) => RaiseCanRunChanged();
+        partial void OnPersonChanged(DirectoryUserModel? value)
+        {
+            RaiseCanRunChanged();
+            _ = LoadPersonPhotoAsync(value);
+        }
+
+        private async Task LoadPersonPhotoAsync(DirectoryUserModel? person)
+        {
+            PersonPhoto = null;
+            if (person == null)
+            {
+                return;
+            }
+
+            IImage? photo = await _userPhotoStore.GetUserPhotoAsync(person.Email);
+
+            // Someone else may have been picked while it loaded
+            if (Person == person)
+            {
+                PersonPhoto = photo;
+            }
+        }
 
         [RelayCommand]
         private void ClearPerson() => Person = null;

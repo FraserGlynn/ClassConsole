@@ -14,5 +14,10 @@ namespace ClassConsole.Services.Google
         /// With no searchText it's everyone in the directory. Pass the last page's NextPageToken to get the page after it.
         /// </summary>
         Task<DirectoryUserPage> ListUsersAsync(string? searchText, int maxResults, string? pageToken, CancellationToken cancellationToken);
+
+        /// <summary>
+        /// The person's photo as image bytes, or null if they don't have one.
+        /// </summary>
+        Task<byte[]?> GetUserPhotoAsync(string email, CancellationToken cancellationToken);
     }
 }

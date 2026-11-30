@@ -21,12 +21,12 @@ namespace ClassConsole.ViewModels.Dialogs
 
         public PeopleMultiPickerViewModel People { get; }
 
-        public RemovePeopleDialogViewModel(DialogNavigationStore dialogNavigationStore, ClassroomsStore classroomsStore, IDirectoryInteraction directoryInteraction, IReadOnlyList<ClassroomModel> classrooms)
+        public RemovePeopleDialogViewModel(DialogNavigationStore dialogNavigationStore, ClassroomsStore classroomsStore, IDirectoryInteraction directoryInteraction, UserPhotoStore userPhotoStore, IReadOnlyList<ClassroomModel> classrooms)
             : base(dialogNavigationStore, classrooms)
         {
             _classroomsStore = classroomsStore;
 
-            People = new PeopleMultiPickerViewModel(directoryInteraction, Strings.RemovePeopleDialog_Search);
+            People = new PeopleMultiPickerViewModel(directoryInteraction, userPhotoStore, Strings.RemovePeopleDialog_Search);
             People.SelectionChanged += People_SelectionChanged;
 
             Title = Strings.RemovePeopleDialog_Title;

@@ -21,6 +21,7 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <controls:Avatar NameText="{Binding PersonName}"
                                  ColourKey="{Binding PersonEmail}"
+                                 Photo="{Binding PersonPhoto}"
                                  Width="24" Height="24"
                                  FontSize="12" />
                 <TextBlock Text="{Binding PersonName}" />

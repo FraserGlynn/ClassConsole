@@ -1,4 +1,6 @@
+using Avalonia.Media;
 using ClassConsole.Models;
+using ClassConsole.Stores;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System;
@@ -22,6 +24,12 @@ namespace ClassConsole.ViewModels.People
         public string Name => string.IsNullOrEmpty(Member.Name) ? Member.Email : Member.Name;
         public string Email => Member.Email;
         public bool IsTeacher => Member.Role == ClassroomRole.Teacher;
+
+        /// <summary>
+        /// Null until it's loaded, or if they don't have one, so the avatar shows their letter.
+        /// </summary>
+        [ObservableProperty]
+        public partial IImage? Photo { get; private set; }
 
         /// <summary>
         /// Ticked to be removed with other students in one go. Teachers can't be ticked, as in Classroom.
@@ -62,15 +70,22 @@ namespace ClassConsole.ViewModels.People
         public bool CanRemove => IsOwner == false && IsBusy == false;
         public bool CanMakeOwner => IsTeacher && IsOwner == false && IsBusy == false;
 
-        public ClassroomMemberViewModel(ClassroomMemberModel member, Func<ClassroomMemberViewModel, Task> removeAsync, Func<ClassroomMemberViewModel, Task> makeOwnerAsync, Action selectionChanged)
+        public ClassroomMemberViewModel(ClassroomMemberModel member, Func<ClassroomMemberViewModel, Task> removeAsync, Func<ClassroomMemberViewModel, Task> makeOwnerAsync, Action selectionChanged, UserPhotoStore userPhotoStore)
         {
             Member = member;
             _removeAsync = removeAsync;
             _makeOwnerAsync = makeOwnerAsync;
             _selectionChanged = selectionChanged;
+
+            _ = LoadPhotoAsync(userPhotoStore);
         }
 
         partial void OnIsSelectedChanged(bool value) => _selectionChanged();
+
+        private async Task LoadPhotoAsync(UserPhotoStore userPhotoStore)
+        {
+            Photo = await userPhotoStore.GetUserPhotoAsync(Email);
+        }
 
         [RelayCommand(CanExecute = nameof(CanRemove))]
         private Task RemoveAsync() => _removeAsync(this);

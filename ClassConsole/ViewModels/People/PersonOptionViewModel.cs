@@ -1,5 +1,8 @@
+using Avalonia.Media;
 using ClassConsole.Models;
+using ClassConsole.Stores;
 using CommunityToolkit.Mvvm.ComponentModel;
+using System.Threading.Tasks;
 using System.Windows.Input;
 
 namespace ClassConsole.ViewModels.People
@@ -15,6 +18,12 @@ namespace ClassConsole.ViewModels.People
         public string Email => User.Email;
 
         /// <summary>
+        /// Null until it's loaded, or if they don't have one, so the avatar shows their letter.
+        /// </summary>
+        [ObservableProperty]
+        public partial IImage? Photo { get; private set; }
+
+        /// <summary>
         /// What was searched for, so the matching part can be shown in bold.
         /// </summary>
         public string? MatchText { get; }
@@ -27,11 +36,18 @@ namespace ClassConsole.ViewModels.People
 
         public ICommand PickCommand { get; }
 
-        public PersonOptionViewModel(DirectoryUserModel user, ICommand pickCommand, string? matchText = null)
+        public PersonOptionViewModel(DirectoryUserModel user, ICommand pickCommand, UserPhotoStore userPhotoStore, string? matchText = null)
         {
             User = user;
             PickCommand = pickCommand;
             MatchText = matchText;
+
+            _ = LoadPhotoAsync(userPhotoStore);
+        }
+
+        private async Task LoadPhotoAsync(UserPhotoStore userPhotoStore)
+        {
+            Photo = await userPhotoStore.GetUserPhotoAsync(Email);
         }
     }
 }
