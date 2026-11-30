@@ -1,6 +1,7 @@
-using ClassConsole.Commands;
 using ClassConsole.Models;
 using ClassConsole.Services.Google;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -16,7 +17,7 @@ namespace ClassConsole.ViewModels.People
     /// chip and then removes it. The list loads a page at a time, and more are loaded when you get near the end.
     /// People it's told to leave out (e.g. already in the classroom) don't appear in the list.
     /// </summary>
-    public class PeopleMultiPickerViewModel : BaseViewModel
+    public partial class PeopleMultiPickerViewModel : ObservableObject, IDisposable
     {
         // Enough to fill the list without it looking busy
         private const int PageSize = 20;
@@ -38,18 +39,8 @@ namespace ClassConsole.ViewModels.People
         /// </summary>
         public ObservableCollection<object> FieldItems { get; } = new();
 
-        public string SearchText
-        {
-            get => Get(string.Empty);
-            set
-            {
-                if (Set(value))
-                {
-                    ClearChipHighlight();
-                    Search.Search(value);
-                }
-            }
-        }
+        [ObservableProperty]
+        public partial string SearchText { get; set; } = string.Empty;
 
         /// <summary>
         /// Added to as more pages load, so the list keeps its place.
@@ -59,11 +50,8 @@ namespace ClassConsole.ViewModels.People
         /// <summary>
         /// The row the keyboard is on.
         /// </summary>
-        public PersonOptionViewModel? HighlightedOption
-        {
-            get => Get<PersonOptionViewModel?>();
-            set => Set(value);
-        }
+        [ObservableProperty]
+        public partial PersonOptionViewModel? HighlightedOption { get; set; }
 
         public bool HasSelection => SelectedPeople.Count > 0;
 
@@ -91,13 +79,12 @@ namespace ClassConsole.ViewModels.People
             Search.Search(string.Empty);
         }
 
-        public override void Dispose()
+        public void Dispose()
         {
             Search.ResultsChanged -= Search_ResultsChanged;
             Search.MoreResultsLoaded -= Search_MoreResultsLoaded;
             Search.PropertyChanged -= Search_PropertyChanged;
             Search.Dispose();
-            base.Dispose();
         }
 
         /// <summary>
@@ -159,6 +146,12 @@ namespace ClassConsole.ViewModels.People
             }
 
             return true;
+        }
+
+        partial void OnSearchTextChanged(string value)
+        {
+            ClearChipHighlight();
+            Search.Search(value);
         }
 
         private void Toggle(PersonOptionViewModel option)

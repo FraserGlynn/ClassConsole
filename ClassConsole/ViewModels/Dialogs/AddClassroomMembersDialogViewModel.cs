@@ -1,10 +1,11 @@
-using ClassConsole.Commands;
 using ClassConsole.Models;
 using ClassConsole.Resources;
 using ClassConsole.Services;
 using ClassConsole.Services.Google;
 using ClassConsole.Stores;
 using ClassConsole.ViewModels.People;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Serilog;
 using System;
 using System.Collections.Generic;
@@ -21,7 +22,7 @@ namespace ClassConsole.ViewModels.Dialogs
     /// offered. Pick people, then Add shows progress like the bulk actions; each person is passed back as soon as Google
     /// has added them. If everyone's added it closes, otherwise it lists who couldn't be and why.
     /// </summary>
-    public class AddClassroomMembersDialogViewModel : DialogViewModel
+    public partial class AddClassroomMembersDialogViewModel : DialogViewModel
     {
         private static readonly ILogger _logger = Log.ForContext<AddClassroomMembersDialogViewModel>();
 
@@ -39,8 +40,6 @@ namespace ClassConsole.ViewModels.Dialogs
         private readonly ClassroomModel _classroom;
         private readonly ClassroomRole _role;
         private readonly Action<ClassroomMemberModel> _added;
-        private readonly AsyncRelayCommand _addCommand;
-        private readonly RelayCommand _stopCommand;
         private readonly CancellationTokenSource _cancellation = new();
 
         private int _addedCount;
@@ -54,23 +53,12 @@ namespace ClassConsole.ViewModels.Dialogs
         public bool IsRunning => CurrentStage == Stage.Running;
         public bool IsFinished => CurrentStage == Stage.Finished;
 
-        public int TotalCount
-        {
-            get => Get<int>();
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial int TotalCount { get; private set; }
 
-        public int CompletedCount
-        {
-            get => Get<int>();
-            private set
-            {
-                if (Set(value))
-                {
-                    OnPropertyChanged(nameof(ProgressText));
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(ProgressText))]
+        public partial int CompletedCount { get; private set; }
 
         public string ProgressText => string.Format(Strings.ClassroomAction_Progress, CompletedCount, TotalCount);
 
@@ -95,27 +83,14 @@ namespace ClassConsole.ViewModels.Dialogs
 
         // The dialog's two buttons do different things on each page, as in the bulk action dialogs
         public string? CancelButtonText => IsRunning ? Strings.ClassroomAction_Stop : Strings.Dialog_Cancel;
-        public ICommand? CancelButtonCommand => IsFinished ? null : (IsRunning ? _stopCommand : CancelCommand);
+        public ICommand? CancelButtonCommand => IsFinished ? null : (IsRunning ? StopCommand : CancelCommand);
         public string ConfirmButtonText => IsFinished ? Strings.ClassroomAction_Done : Strings.AddPeopleDialog_Action;
-        public ICommand? ConfirmButtonCommand => IsRunning ? null : (IsFinished ? CancelCommand : _addCommand);
+        public ICommand? ConfirmButtonCommand => IsRunning ? null : (IsFinished ? CancelCommand : AddCommand);
 
-        private Stage CurrentStage
-        {
-            get => Get(Stage.Picking);
-            set
-            {
-                if (Set(value))
-                {
-                    OnPropertyChanged(nameof(IsPicking));
-                    OnPropertyChanged(nameof(IsRunning));
-                    OnPropertyChanged(nameof(IsFinished));
-                    OnPropertyChanged(nameof(CancelButtonText));
-                    OnPropertyChanged(nameof(CancelButtonCommand));
-                    OnPropertyChanged(nameof(ConfirmButtonText));
-                    OnPropertyChanged(nameof(ConfirmButtonCommand));
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsPicking), nameof(IsRunning), nameof(IsFinished))]
+        [NotifyPropertyChangedFor(nameof(CancelButtonText), nameof(CancelButtonCommand), nameof(ConfirmButtonText), nameof(ConfirmButtonCommand))]
+        private partial Stage CurrentStage { get; set; } = Stage.Picking;
 
         public AddClassroomMembersDialogViewModel(DialogNavigationStore dialogNavigationStore, ClassroomsStore classroomsStore, IDirectoryInteraction directoryInteraction, ClassroomModel classroom, ClassroomRole role, IReadOnlyList<ClassroomMemberModel> currentMembers, Action<ClassroomMemberModel> added)
             : base(dialogNavigationStore)
@@ -129,9 +104,6 @@ namespace ClassConsole.ViewModels.Dialogs
 
             People = new PeopleMultiPickerViewModel(directoryInteraction, Strings.AddPeopleDialog_Search, user => IsInClassroom(user, currentMembers));
             People.SelectionChanged += People_SelectionChanged;
-
-            _addCommand = new AsyncRelayCommand(AddAsync, () => People.HasSelection);
-            _stopCommand = new RelayCommand(() => _cancellation.Cancel());
         }
 
         public override void Dispose()
@@ -143,6 +115,7 @@ namespace ClassConsole.ViewModels.Dialogs
             base.Dispose();
         }
 
+        [RelayCommand(CanExecute = nameof(CanAdd))]
         private async Task AddAsync()
         {
             List<DirectoryUserModel> people = People.SelectedPeople.Select(chip => chip.User).ToList();
@@ -180,6 +153,11 @@ namespace ClassConsole.ViewModels.Dialogs
             CurrentStage = Stage.Finished;
         }
 
+        private bool CanAdd() => People.HasSelection;
+
+        [RelayCommand]
+        private void Stop() => _cancellation.Cancel();
+
         private async Task AddOneAsync(DirectoryUserModel person)
         {
             try
@@ -202,6 +180,6 @@ namespace ClassConsole.ViewModels.Dialogs
             return members.Any(member => member.UserId == user.Id || string.Equals(member.Email, user.Email, StringComparison.OrdinalIgnoreCase));
         }
 
-        private void People_SelectionChanged(object? sender, EventArgs e) => _addCommand.RaiseCanExecuteChanged();
+        private void People_SelectionChanged(object? sender, EventArgs e) => AddCommand.NotifyCanExecuteChanged();
     }
 }

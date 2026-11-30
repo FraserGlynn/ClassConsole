@@ -1,4 +1,5 @@
 using ClassConsole.Models;
+using CommunityToolkit.Mvvm.ComponentModel;
 using System.Windows.Input;
 
 namespace ClassConsole.ViewModels.People
@@ -6,7 +7,7 @@ namespace ClassConsole.ViewModels.People
     /// <summary>
     /// Someone found by a search, shown in a people picker's list.
     /// </summary>
-    public class PersonOptionViewModel : BaseViewModel
+    public partial class PersonOptionViewModel : ObservableObject
     {
         public DirectoryUserModel User { get; }
 
@@ -21,11 +22,8 @@ namespace ClassConsole.ViewModels.People
         /// <summary>
         /// Already picked, shown with a tick in the picker that takes more than one person.
         /// </summary>
-        public bool IsSelected
-        {
-            get => Get<bool>();
-            set => Set(value);
-        }
+        [ObservableProperty]
+        public partial bool IsSelected { get; set; }
 
         public ICommand PickCommand { get; }
 

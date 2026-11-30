@@ -1,4 +1,5 @@
 using ClassConsole.Models;
+using CommunityToolkit.Mvvm.ComponentModel;
 using System.Windows.Input;
 
 namespace ClassConsole.ViewModels.Filtering
@@ -6,7 +7,7 @@ namespace ClassConsole.ViewModels.Filtering
     /// <summary>
     /// Someone found while typing in the search box, who can be turned into a teacher or student filter.
     /// </summary>
-    public class PersonFilterSuggestionViewModel : BaseViewModel
+    public partial class PersonFilterSuggestionViewModel : ObservableObject
     {
         public string Name { get; }
         public string Email { get; }
@@ -14,17 +15,11 @@ namespace ClassConsole.ViewModels.Filtering
         public ICommand AddAsTeacherCommand { get; }
         public ICommand AddAsStudentCommand { get; }
 
-        public bool IsTeacherHighlighted
-        {
-            get => Get<bool>();
-            set => Set(value);
-        }
+        [ObservableProperty]
+        public partial bool IsTeacherHighlighted { get; set; }
 
-        public bool IsStudentHighlighted
-        {
-            get => Get<bool>();
-            set => Set(value);
-        }
+        [ObservableProperty]
+        public partial bool IsStudentHighlighted { get; set; }
 
         public PersonFilterSuggestionViewModel(DirectoryUserModel user, ICommand addAsTeacherCommand, ICommand addAsStudentCommand)
         {

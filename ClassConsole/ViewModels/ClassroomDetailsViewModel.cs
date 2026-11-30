@@ -1,16 +1,16 @@
-using ClassConsole.Commands;
 using ClassConsole.Models;
 using ClassConsole.Resources;
 using ClassConsole.Services.Google;
 using ClassConsole.Stores;
 using ClassConsole.ViewModels.Dialogs;
 using ClassConsole.ViewModels.People;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Input;
 
 namespace ClassConsole.ViewModels
 {
@@ -18,7 +18,7 @@ namespace ClassConsole.ViewModels
     /// The side sheet for one classroom. Edits are made to copies of the fields, so the classroom itself only changes
     /// once Google has saved them. Changes to the people go to Google straight away.
     /// </summary>
-    public class ClassroomDetailsViewModel : BaseViewModel
+    public partial class ClassroomDetailsViewModel : ObservableObject, IDisposable
     {
         private static readonly ILogger _logger = Log.ForContext<ClassroomDetailsViewModel>();
 
@@ -28,100 +28,37 @@ namespace ClassConsole.ViewModels
         private readonly DialogFactory _dialogFactory;
         private readonly Action _close;
 
-        private readonly AsyncRelayCommand _saveCommand;
-        private readonly RelayCommand _discardChangesCommand;
         private readonly CancellationTokenSource _cancellation = new();
 
         public ClassroomModel Classroom { get; }
 
         public ClassroomPeopleViewModel People { get; }
 
-        public string Name
-        {
-            get => Get(string.Empty);
-            set
-            {
-                if (Set(value))
-                {
-                    NameError = string.IsNullOrWhiteSpace(value) ? Strings.Edit_Error_NameRequired : null;
-                    FieldChanged();
-                }
-            }
-        }
+        [ObservableProperty]
+        public partial string Name { get; set; } = string.Empty;
 
-        public string? NameError
-        {
-            get => Get<string?>();
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial string? NameError { get; private set; }
 
-        public string Section
-        {
-            get => Get(string.Empty);
-            set
-            {
-                if (Set(value))
-                {
-                    FieldChanged();
-                }
-            }
-        }
+        [ObservableProperty]
+        public partial string Section { get; set; } = string.Empty;
 
-        public string Room
-        {
-            get => Get(string.Empty);
-            set
-            {
-                if (Set(value))
-                {
-                    FieldChanged();
-                }
-            }
-        }
+        [ObservableProperty]
+        public partial string Room { get; set; } = string.Empty;
 
-        public string Heading
-        {
-            get => Get(string.Empty);
-            set
-            {
-                if (Set(value))
-                {
-                    FieldChanged();
-                }
-            }
-        }
+        [ObservableProperty]
+        public partial string Heading { get; set; } = string.Empty;
 
-        public string Description
-        {
-            get => Get(string.Empty);
-            set
-            {
-                if (Set(value))
-                {
-                    FieldChanged();
-                }
-            }
-        }
+        [ObservableProperty]
+        public partial string Description { get; set; } = string.Empty;
 
-        public bool IsSaving
-        {
-            get => Get<bool>();
-            private set
-            {
-                if (Set(value))
-                {
-                    OnPropertyChanged(nameof(IsSaveBarVisible));
-                    _saveCommand.RaiseCanExecuteChanged();
-                    _discardChangesCommand.RaiseCanExecuteChanged();
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsSaveBarVisible))]
+        [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(DiscardChangesCommand))]
+        public partial bool IsSaving { get; private set; }
 
-        public string? ErrorMessage
-        {
-            get => Get<string?>();
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial string? ErrorMessage { get; private set; }
 
         public bool HasChanges => GetChanges().HasChanges;
 
@@ -133,17 +70,9 @@ namespace ClassConsole.ViewModels
         /// <summary>
         /// 0 for Details, 1 for People. Only used when the sheet is too narrow to show both side by side.
         /// </summary>
-        public int SelectedTabIndex
-        {
-            get => Get<int>();
-            set
-            {
-                if (Set(value))
-                {
-                    OnPropertyChanged(nameof(IsPeopleTabSelected));
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsPeopleTabSelected))]
+        public partial int SelectedTabIndex { get; set; }
 
         public bool IsPeopleTabSelected => SelectedTabIndex == 1;
 
@@ -173,13 +102,6 @@ namespace ClassConsole.ViewModels
         public string Teachers => Classroom.TeacherCount?.ToString("N0") ?? Strings.Details_Loading;
         public string Students => Classroom.StudentCount?.ToString("N0") ?? Strings.Details_Loading;
 
-        public ICommand SaveCommand => _saveCommand;
-        public ICommand DiscardChangesCommand => _discardChangesCommand;
-        public ICommand CloseCommand { get; }
-        public ICommand ArchiveCommand { get; }
-        public ICommand ActivateCommand { get; }
-        public ICommand DeleteCommand { get; }
-
         public ClassroomDetailsViewModel(ClassroomModel classroom, ClassroomsStore classroomsStore, IClassroomInteraction classroomInteraction, DialogNavigationStore dialogNavigationStore, DialogFactory dialogFactory, Action close)
         {
             Classroom = classroom;
@@ -188,13 +110,6 @@ namespace ClassConsole.ViewModels
             _dialogNavigationStore = dialogNavigationStore;
             _dialogFactory = dialogFactory;
             _close = close;
-
-            _saveCommand = new AsyncRelayCommand(SaveAsync, () => HasChanges && IsSaving == false && string.IsNullOrWhiteSpace(Name) == false);
-            _discardChangesCommand = new RelayCommand(ResetFields, () => HasChanges && IsSaving == false);
-            CloseCommand = new RelayCommand(_close);
-            ArchiveCommand = new RelayCommand(() => _dialogNavigationStore.Open(_dialogFactory.CreateArchiveDialog(OnlyThisClassroom())));
-            ActivateCommand = new RelayCommand(() => _dialogNavigationStore.Open(_dialogFactory.CreateActivateDialog(OnlyThisClassroom())));
-            DeleteCommand = new RelayCommand(() => _dialogNavigationStore.Open(_dialogFactory.CreateDeleteDialog(OnlyThisClassroom())));
 
             People = new ClassroomPeopleViewModel(classroom, classroomsStore, classroomInteraction, dialogNavigationStore, dialogFactory, _cancellation.Token);
 
@@ -214,16 +129,30 @@ namespace ClassConsole.ViewModels
             _ = LoadPeopleAsync();
         }
 
-        public override void Dispose()
+        public void Dispose()
         {
+            // Also stops anything People is still doing, as it was given this token
             _cancellation.Cancel();
             _classroomsStore.ClassroomUpdated -= ClassroomsStore_ClassroomUpdated;
             _classroomsStore.ClassroomRemoved -= ClassroomsStore_ClassroomRemoved;
             _classroomsStore.ClassroomsChanged -= ClassroomsStore_ClassroomsChanged;
-            People.Dispose();
-            base.Dispose();
         }
 
+        partial void OnNameChanged(string value)
+        {
+            NameError = string.IsNullOrWhiteSpace(value) ? Strings.Edit_Error_NameRequired : null;
+            FieldChanged();
+        }
+
+        partial void OnSectionChanged(string value) => FieldChanged();
+
+        partial void OnRoomChanged(string value) => FieldChanged();
+
+        partial void OnHeadingChanged(string value) => FieldChanged();
+
+        partial void OnDescriptionChanged(string value) => FieldChanged();
+
+        [RelayCommand(CanExecute = nameof(CanSave))]
         private async Task SaveAsync()
         {
             IsSaving = true;
@@ -248,6 +177,25 @@ namespace ClassConsole.ViewModels
                 IsSaving = false;
             }
         }
+
+        private bool CanSave() => HasChanges && IsSaving == false && string.IsNullOrWhiteSpace(Name) == false;
+
+        [RelayCommand(CanExecute = nameof(CanDiscardChanges))]
+        private void DiscardChanges() => ResetFields();
+
+        private bool CanDiscardChanges() => HasChanges && IsSaving == false;
+
+        [RelayCommand]
+        private void Close() => _close();
+
+        [RelayCommand]
+        private void Archive() => _dialogNavigationStore.Open(_dialogFactory.CreateArchiveDialog(OnlyThisClassroom()));
+
+        [RelayCommand]
+        private void Activate() => _dialogNavigationStore.Open(_dialogFactory.CreateActivateDialog(OnlyThisClassroom()));
+
+        [RelayCommand]
+        private void Delete() => _dialogNavigationStore.Open(_dialogFactory.CreateDeleteDialog(OnlyThisClassroom()));
 
         private async Task LoadPeopleAsync()
         {
@@ -327,8 +275,8 @@ namespace ClassConsole.ViewModels
         {
             OnPropertyChanged(nameof(HasChanges));
             OnPropertyChanged(nameof(IsSaveBarVisible));
-            _saveCommand.RaiseCanExecuteChanged();
-            _discardChangesCommand.RaiseCanExecuteChanged();
+            SaveCommand.NotifyCanExecuteChanged();
+            DiscardChangesCommand.NotifyCanExecuteChanged();
         }
 
         private void RefreshClassroom()

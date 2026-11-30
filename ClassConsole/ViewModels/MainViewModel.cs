@@ -1,17 +1,17 @@
-﻿using ClassConsole.Commands;
-using ClassConsole.Services.Google;
+﻿using ClassConsole.Services.Google;
 using ClassConsole.Services.Settings;
 using ClassConsole.Services.Updates;
 using ClassConsole.Stores;
 using ClassConsole.ViewModels.Dialogs;
 using ClassConsole.ViewModels.Filtering;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Threading.Tasks;
-using System.Windows.Input;
 
 namespace ClassConsole.ViewModels
 {
-    public class MainViewModel : BaseViewModel
+    public partial class MainViewModel : ObservableObject, IDisposable
     {
         private readonly IClassroomInteraction _classroomInteraction;
         private readonly ClassroomsStore _classroomsStore;
@@ -30,11 +30,8 @@ namespace ClassConsole.ViewModels
         /// <summary>
         /// The side sheet, null when it's closed.
         /// </summary>
-        public ClassroomDetailsViewModel? Details
-        {
-            get => Get<ClassroomDetailsViewModel?>();
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial ClassroomDetailsViewModel? Details { get; private set; }
 
         public DialogViewModel? CurrentDialog => _dialogNavigationStore.CurrentDialog;
         public bool IsDialogOpen => _dialogNavigationStore.IsOpen;
@@ -42,9 +39,6 @@ namespace ClassConsole.ViewModels
         public bool CanConnect => _classroomInteraction.CanConnect;
         public bool ShowConnectPrompt => CanConnect == false;
         public bool ShowClassroomList => CanConnect;
-
-        public ICommand OpenSettingsCommand { get; }
-        public ICommand CloseDialogCommand { get; }
 
         public MainViewModel(IClassroomInteraction classroomInteraction, ClassroomsStore classroomsStore, ClassroomListViewModel classroomList, ClassroomFilterBarViewModel filterBar, SelectionBarViewModel selectionBar, DialogNavigationStore dialogNavigationStore, DialogFactory dialogFactory, ISettingsService settingsService, IUpdateService updateService)
         {
@@ -58,9 +52,6 @@ namespace ClassConsole.ViewModels
             FilterBar = filterBar;
             SelectionBar = selectionBar;
 
-            OpenSettingsCommand = new RelayCommand(OpenSettings);
-            CloseDialogCommand = new RelayCommand(_dialogNavigationStore.Close);
-
             _dialogNavigationStore.CurrentDialogChanged += DialogNavigationStore_CurrentDialogChanged;
             _classroomInteraction.ConnectionChanged += ClassroomInteraction_ConnectionChanged;
             ClassroomList.ClassroomOpened += ClassroomList_ClassroomOpened;
@@ -73,7 +64,7 @@ namespace ClassConsole.ViewModels
         {
             if (CanConnect)
             {
-                await ClassroomList.LoadCommand.ExecuteAsync();
+                await ClassroomList.LoadCommand.ExecuteAsync(null);
             }
 
             // After the classrooms so it never slows them down
@@ -88,13 +79,12 @@ namespace ClassConsole.ViewModels
             }
         }
 
-        public override void Dispose()
+        public void Dispose()
         {
             _dialogNavigationStore.CurrentDialogChanged -= DialogNavigationStore_CurrentDialogChanged;
             _classroomInteraction.ConnectionChanged -= ClassroomInteraction_ConnectionChanged;
             ClassroomList.ClassroomOpened -= ClassroomList_ClassroomOpened;
             CloseDetails();
-            base.Dispose();
         }
 
         // Never interrupts another dialog, e.g. one that's part way through deleting classrooms
@@ -114,7 +104,11 @@ namespace ClassConsole.ViewModels
             }
         }
 
+        [RelayCommand]
         private void OpenSettings() => _dialogNavigationStore.Open(_dialogFactory.CreateSettingsDialog());
+
+        [RelayCommand]
+        private void CloseDialog() => _dialogNavigationStore.Close();
 
         private void ClassroomList_ClassroomOpened(object? sender, ClassroomEventArgs e)
         {

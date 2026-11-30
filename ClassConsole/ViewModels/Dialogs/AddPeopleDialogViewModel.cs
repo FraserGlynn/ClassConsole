@@ -3,6 +3,7 @@ using ClassConsole.Resources;
 using ClassConsole.Services.Google;
 using ClassConsole.Stores;
 using ClassConsole.ViewModels.People;
+using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,24 +15,15 @@ namespace ClassConsole.ViewModels.Dialogs
     /// <summary>
     /// Adds the same people, as teachers or as students, to every classroom. Anyone already in a classroom is left as they are.
     /// </summary>
-    public class AddPeopleDialogViewModel : ClassroomActionDialogViewModel
+    public partial class AddPeopleDialogViewModel : ClassroomActionDialogViewModel
     {
         private readonly ClassroomsStore _classroomsStore;
 
         public PeopleMultiPickerViewModel People { get; }
 
-        public bool IsAddingTeachers
-        {
-            get => Get(true);
-            set
-            {
-                if (Set(value))
-                {
-                    OnPropertyChanged(nameof(IsAddingStudents));
-                    UpdateMessage();
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsAddingStudents))]
+        public partial bool IsAddingTeachers { get; set; } = true;
 
         public bool IsAddingStudents
         {
@@ -89,6 +81,8 @@ namespace ClassConsole.ViewModels.Dialogs
         protected override string GetResultText(int succeededCount) => string.Format(Strings.AddPeopleDialog_Result, DisplayText.Classrooms(succeededCount));
 
         protected override string GetFailuresHeading(int failedCount) => string.Format(Strings.AddPeopleDialog_Failures, DisplayText.Classrooms(failedCount));
+
+        partial void OnIsAddingTeachersChanged(bool value) => UpdateMessage();
 
         private void People_SelectionChanged(object? sender, EventArgs e) => RaiseCanRunChanged();
 

@@ -1,23 +1,27 @@
-using ClassConsole.Commands;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using System;
-using System.Windows.Input;
 
 namespace ClassConsole.ViewModels
 {
     /// <summary>
     /// One choice in the rows per page menu.
     /// </summary>
-    public class PageSizeOptionViewModel : BaseViewModel
+    public partial class PageSizeOptionViewModel : ObservableObject
     {
         public int Size { get; }
         public bool IsSelected { get; }
-        public ICommand PickCommand { get; }
+
+        private readonly Action<int> _pick;
 
         public PageSizeOptionViewModel(int size, bool isSelected, Action<int> pick)
         {
             Size = size;
             IsSelected = isSelected;
-            PickCommand = new RelayCommand(() => pick(size));
+            _pick = pick;
         }
+
+        [RelayCommand]
+        private void Pick() => _pick(Size);
     }
 }

@@ -41,7 +41,7 @@ namespace ClassConsole.Views
             DataGridRow? row = source.FindAncestorOfType<DataGridRow>(includeSelf: true);
             if (row?.DataContext is ClassroomListItemViewModel classroomRow && ViewModel != null)
             {
-                ViewModel.OpenClassroomCommand.Execute(classroomRow);
+                ViewModel.OpenClassroomRowCommand.Execute(classroomRow);
             }
         }
 

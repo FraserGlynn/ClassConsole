@@ -1,10 +1,10 @@
-using ClassConsole.Commands;
 using ClassConsole.Models;
 using ClassConsole.Services.Google;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Windows.Input;
 
 namespace ClassConsole.ViewModels.People
 {
@@ -12,7 +12,7 @@ namespace ClassConsole.ViewModels.People
     /// A search field that finds people in the directory. Picking someone hands them to whoever made the picker
     /// and empties the field, ready for the next person.
     /// </summary>
-    public class PeoplePickerViewModel : BaseViewModel
+    public partial class PeoplePickerViewModel : ObservableObject, IDisposable
     {
         // Enough to find someone while typing without a long list
         private const int MaxResults = 10;
@@ -23,45 +23,23 @@ namespace ClassConsole.ViewModels.People
 
         public string Placeholder { get; }
 
-        public string SearchText
-        {
-            get => Get(string.Empty);
-            set
-            {
-                if (Set(value))
-                {
-                    ErrorMessage = null;
-                    Search.Search(value);
-                    IsMenuOpen = string.IsNullOrWhiteSpace(value) == false;
-                    OnPropertyChanged(nameof(IsTooShortToSearch));
-                }
-            }
-        }
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsTooShortToSearch))]
+        public partial string SearchText { get; set; } = string.Empty;
 
         public bool IsTooShortToSearch => SearchText.Trim().Length < PeopleSearchViewModel.MinimumSearchLength;
 
-        public IReadOnlyList<PersonOptionViewModel> Options
-        {
-            get => Get<IReadOnlyList<PersonOptionViewModel>>(new List<PersonOptionViewModel>());
-            private set => Set(value);
-        }
+        [ObservableProperty]
+        public partial IReadOnlyList<PersonOptionViewModel> Options { get; private set; } = new List<PersonOptionViewModel>();
 
-        public bool IsMenuOpen
-        {
-            get => Get<bool>();
-            set => Set(value);
-        }
+        [ObservableProperty]
+        public partial bool IsMenuOpen { get; set; }
 
         /// <summary>
         /// Set by whoever made the picker when they can't take the person picked, e.g. they're already in the classroom.
         /// </summary>
-        public string? ErrorMessage
-        {
-            get => Get<string?>();
-            set => Set(value);
-        }
-
-        public ICommand PickFirstCommand { get; }
+        [ObservableProperty]
+        public partial string? ErrorMessage { get; set; }
 
         public PeoplePickerViewModel(IDirectoryInteraction directoryInteraction, string placeholder, Action<DirectoryUserModel> picked)
         {
@@ -70,15 +48,19 @@ namespace ClassConsole.ViewModels.People
 
             Search = new PeopleSearchViewModel(directoryInteraction, MaxResults, isListingWhenEmpty: false);
             Search.ResultsChanged += Search_ResultsChanged;
-
-            PickFirstCommand = new RelayCommand(PickFirst);
         }
 
-        public override void Dispose()
+        public void Dispose()
         {
             Search.ResultsChanged -= Search_ResultsChanged;
             Search.Dispose();
-            base.Dispose();
+        }
+
+        partial void OnSearchTextChanged(string value)
+        {
+            ErrorMessage = null;
+            Search.Search(value);
+            IsMenuOpen = string.IsNullOrWhiteSpace(value) == false;
         }
 
         private void Pick(DirectoryUserModel user)
@@ -88,6 +70,7 @@ namespace ClassConsole.ViewModels.People
             _picked(user);
         }
 
+        [RelayCommand]
         private void PickFirst()
         {
             PersonOptionViewModel? first = Options.FirstOrDefault();

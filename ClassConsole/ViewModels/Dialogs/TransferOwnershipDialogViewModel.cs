@@ -2,6 +2,7 @@ using ClassConsole.Models;
 using ClassConsole.Resources;
 using ClassConsole.Services.Google;
 using ClassConsole.Stores;
+using CommunityToolkit.Mvvm.ComponentModel;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,15 +13,12 @@ namespace ClassConsole.ViewModels.Dialogs
     /// Makes one person the owner of every classroom, e.g. when a teacher leaves. They're added as a teacher first
     /// if they aren't one already. The previous owner stays on as a teacher unless they're to be removed too.
     /// </summary>
-    public class TransferOwnershipDialogViewModel : PersonActionDialogViewModel
+    public partial class TransferOwnershipDialogViewModel : PersonActionDialogViewModel
     {
         private readonly ClassroomsStore _classroomsStore;
 
-        public bool IsRemovingPreviousOwner
-        {
-            get => Get<bool>();
-            set => Set(value);
-        }
+        [ObservableProperty]
+        public partial bool IsRemovingPreviousOwner { get; set; }
 
         public TransferOwnershipDialogViewModel(DialogNavigationStore dialogNavigationStore, ClassroomsStore classroomsStore, IDirectoryInteraction directoryInteraction, IReadOnlyList<ClassroomModel> classrooms)
             : base(dialogNavigationStore, directoryInteraction, classrooms, Strings.TransferOwnershipDialog_Search)
