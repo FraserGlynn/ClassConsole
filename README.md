@@ -3,7 +3,25 @@
   <h1><img src="docs/images/classconsole.gif" alt="" width="128"><br>ClassConsole</h1>
   <p>An admin tool/utility for Google Classroom. Lists every classroom in your Google Workspace tenant, allowing you to search, edit, archive or delete - one at a time or in bulk.</p>
   <p><a href="https://github.com/FraserGlynn/ClassConsole/actions/workflows/build-and-test.yml"><img src="https://github.com/FraserGlynn/ClassConsole/actions/workflows/build-and-test.yml/badge.svg?branch=main" alt="Build and Test"></a></p>
+  <img src="docs/images/screenshots/classroom-list.png" alt="ClassConsole listing classrooms" width="800">
 </div>
+
+## Screenshots
+
+<table>
+  <tr>
+    <td><img src="docs/images/screenshots/search-suggestions.png" alt="Search suggestions"><br>Search by name or section</td>
+    <td><img src="docs/images/screenshots/filtered.png" alt="Filtered classroom list"><br>Filter the list</td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/screenshots/bulk-selection.png" alt="Several classrooms selected"><br>Select classrooms to act on in bulk</td>
+    <td><img src="docs/images/screenshots/bulk-edit.png" alt="Editing several classrooms at once"><br>Edit many classrooms at once</td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/screenshots/classroom-details.png" alt="Classroom details"><br>View and edit a classroom's details</td>
+    <td><img src="docs/images/screenshots/classroom-people.png" alt="Classroom teachers and students"><br>Manage teachers and students</td>
+  </tr>
+</table>
 
 ## Installing
 
