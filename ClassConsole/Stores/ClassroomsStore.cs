@@ -14,7 +14,7 @@ namespace ClassConsole.Stores
         private static readonly ILogger _logger = Log.ForContext<ClassroomsStore>();
 
         // The waits between tries when removing a previous owner before Google has finished the transfer
-        private static readonly TimeSpan[] _transferRetryDelays =
+        private static readonly TimeSpan[] _defaultTransferRetryDelays =
         {
             TimeSpan.FromSeconds(5),
             TimeSpan.FromSeconds(10),
@@ -23,6 +23,7 @@ namespace ClassConsole.Stores
         };
 
         private readonly IClassroomInteraction _classroomInteraction;
+        private readonly IReadOnlyList<TimeSpan> _transferRetryDelays;
 
         private List<ClassroomModel> _classrooms = new();
         private ClassroomQuery _query = new();
@@ -43,9 +44,15 @@ namespace ClassConsole.Stores
         /// </summary>
         public event EventHandler<ClassroomEventArgs>? ClassroomRemoved;
 
-        public ClassroomsStore(IClassroomInteraction classroomInteraction)
+        public ClassroomsStore(IClassroomInteraction classroomInteraction) : this(classroomInteraction, _defaultTransferRetryDelays)
+        {
+        }
+
+        // So tests don't have to wait a minute for the retries
+        public ClassroomsStore(IClassroomInteraction classroomInteraction, IReadOnlyList<TimeSpan> transferRetryDelays)
         {
             _classroomInteraction = classroomInteraction;
+            _transferRetryDelays = transferRetryDelays;
         }
 
         /// <summary>
@@ -200,7 +207,7 @@ namespace ClassConsole.Stores
                 {
                     return await _classroomInteraction.RemoveMemberAsync(classroom.Id, member.UserId, member.Role, cancellationToken);
                 }
-                catch (OwnershipTransferInProgressException) when (attempt < _transferRetryDelays.Length)
+                catch (OwnershipTransferInProgressException) when (attempt < _transferRetryDelays.Count)
                 {
                     TimeSpan delay = _transferRetryDelays[attempt];
                     attempt++;
