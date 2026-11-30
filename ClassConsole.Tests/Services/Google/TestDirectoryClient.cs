@@ -40,5 +40,14 @@ namespace ClassConsole.Tests.Services.Google
         {
             return Task.FromResult(new Users { UsersValue = new List<User>() });
         }
+
+        // People missing from here have no photo
+        public Dictionary<string, UserPhoto> Photos { get; } = new();
+
+        public Task<UserPhoto?> GetUserPhotoAsync(string userKey, CancellationToken cancellationToken)
+        {
+            Photos.TryGetValue(userKey, out UserPhoto? photo);
+            return Task.FromResult(photo);
+        }
     }
 }

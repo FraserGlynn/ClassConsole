@@ -17,6 +17,7 @@ namespace ClassConsole.ViewModels
         private readonly ClassroomsStore _classroomsStore;
         private readonly DialogNavigationStore _dialogNavigationStore;
         private readonly DialogFactory _dialogFactory;
+        private readonly UserPhotoStore _userPhotoStore;
         private readonly ISettingsService _settingsService;
         private readonly IUpdateService _updateService;
 
@@ -40,12 +41,13 @@ namespace ClassConsole.ViewModels
         public bool ShowConnectPrompt => CanConnect == false;
         public bool ShowClassroomList => CanConnect;
 
-        public MainViewModel(IClassroomInteraction classroomInteraction, ClassroomsStore classroomsStore, ClassroomListViewModel classroomList, ClassroomFilterBarViewModel filterBar, SelectionBarViewModel selectionBar, DialogNavigationStore dialogNavigationStore, DialogFactory dialogFactory, ISettingsService settingsService, IUpdateService updateService)
+        public MainViewModel(IClassroomInteraction classroomInteraction, ClassroomsStore classroomsStore, ClassroomListViewModel classroomList, ClassroomFilterBarViewModel filterBar, SelectionBarViewModel selectionBar, DialogNavigationStore dialogNavigationStore, DialogFactory dialogFactory, UserPhotoStore userPhotoStore, ISettingsService settingsService, IUpdateService updateService)
         {
             _classroomInteraction = classroomInteraction;
             _classroomsStore = classroomsStore;
             _dialogNavigationStore = dialogNavigationStore;
             _dialogFactory = dialogFactory;
+            _userPhotoStore = userPhotoStore;
             _settingsService = settingsService;
             _updateService = updateService;
             ClassroomList = classroomList;
@@ -118,7 +120,7 @@ namespace ClassConsole.ViewModels
             }
 
             Details?.Dispose();
-            Details = new ClassroomDetailsViewModel(e.Classroom, _classroomsStore, _classroomInteraction, _dialogNavigationStore, _dialogFactory, CloseDetails);
+            Details = new ClassroomDetailsViewModel(e.Classroom, _classroomsStore, _classroomInteraction, _dialogNavigationStore, _dialogFactory, _userPhotoStore, CloseDetails);
             ClassroomList.OpenClassroom = e.Classroom;
         }
 

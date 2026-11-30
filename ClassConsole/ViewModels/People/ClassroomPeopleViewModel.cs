@@ -33,6 +33,7 @@ namespace ClassConsole.ViewModels.People
         private readonly IClassroomInteraction _classroomInteraction;
         private readonly DialogNavigationStore _dialogNavigationStore;
         private readonly DialogFactory _dialogFactory;
+        private readonly UserPhotoStore _userPhotoStore;
         private readonly CancellationToken _cancellationToken;
 
         public ObservableCollection<ClassroomMemberViewModel> Teachers { get; } = new();
@@ -111,13 +112,14 @@ namespace ClassConsole.ViewModels.People
         }
 
         /// <param name="cancellationToken">Cancelled when the side sheet closes.</param>
-        public ClassroomPeopleViewModel(ClassroomModel classroom, ClassroomsStore classroomsStore, IClassroomInteraction classroomInteraction, DialogNavigationStore dialogNavigationStore, DialogFactory dialogFactory, CancellationToken cancellationToken)
+        public ClassroomPeopleViewModel(ClassroomModel classroom, ClassroomsStore classroomsStore, IClassroomInteraction classroomInteraction, DialogNavigationStore dialogNavigationStore, DialogFactory dialogFactory, UserPhotoStore userPhotoStore, CancellationToken cancellationToken)
         {
             _classroom = classroom;
             _classroomsStore = classroomsStore;
             _classroomInteraction = classroomInteraction;
             _dialogNavigationStore = dialogNavigationStore;
             _dialogFactory = dialogFactory;
+            _userPhotoStore = userPhotoStore;
             _cancellationToken = cancellationToken;
         }
 
@@ -346,7 +348,7 @@ namespace ClassConsole.ViewModels.People
 
         private ClassroomMemberViewModel CreateMemberViewModel(ClassroomMemberModel member)
         {
-            ClassroomMemberViewModel memberViewModel = new(member, RemoveAsync, MakeOwnerAsync, SelectionChanged);
+            ClassroomMemberViewModel memberViewModel = new(member, RemoveAsync, MakeOwnerAsync, SelectionChanged, _userPhotoStore);
             memberViewModel.IsOwner = member.UserId == _classroom.OwnerId;
             return memberViewModel;
         }

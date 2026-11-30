@@ -1,4 +1,4 @@
-<!-- The round avatar for people: their initial on a colour, or a tick on the primary colour when they're picked -->
+<!-- The round avatar for people: their photo, or their initial on a colour, or a tick on the primary colour when they're picked -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="using:ClassConsole.Controls">
@@ -14,11 +14,19 @@
                 <Panel>
                     <Border Name="PART_Circle"
                             Background="{TemplateBinding Background}"
-                            CornerRadius="999">
+                            CornerRadius="999"
+                            IsVisible="{TemplateBinding Photo, Converter={x:Static ObjectConverters.IsNull}}">
                         <TextBlock Text="{TemplateBinding Initial}"
                                    Foreground="{TemplateBinding Foreground}"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center" />
+                    </Border>
+                    <Border Name="PART_Photo"
+                            CornerRadius="999"
+                            ClipToBounds="True"
+                            IsVisible="{TemplateBinding Photo, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <Image Source="{TemplateBinding Photo}"
+                               Stretch="UniformToFill" />
                     </Border>
                     <Border Name="PART_Check"
                             Background="{DynamicResource PrimaryBrush}"

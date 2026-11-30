@@ -92,7 +92,7 @@ namespace ClassConsole.ViewModels.Dialogs
         [NotifyPropertyChangedFor(nameof(CancelButtonText), nameof(CancelButtonCommand), nameof(ConfirmButtonText), nameof(ConfirmButtonCommand))]
         private partial Stage CurrentStage { get; set; } = Stage.Picking;
 
-        public AddClassroomMembersDialogViewModel(DialogNavigationStore dialogNavigationStore, ClassroomsStore classroomsStore, IDirectoryInteraction directoryInteraction, ClassroomModel classroom, ClassroomRole role, IReadOnlyList<ClassroomMemberModel> currentMembers, Action<ClassroomMemberModel> added)
+        public AddClassroomMembersDialogViewModel(DialogNavigationStore dialogNavigationStore, ClassroomsStore classroomsStore, IDirectoryInteraction directoryInteraction, UserPhotoStore userPhotoStore, ClassroomModel classroom, ClassroomRole role, IReadOnlyList<ClassroomMemberModel> currentMembers, Action<ClassroomMemberModel> added)
             : base(dialogNavigationStore)
         {
             _classroomsStore = classroomsStore;
@@ -102,7 +102,7 @@ namespace ClassConsole.ViewModels.Dialogs
 
             Title = role == ClassroomRole.Teacher ? Strings.AddMembersDialog_TeachersTitle : Strings.AddMembersDialog_StudentsTitle;
 
-            People = new PeopleMultiPickerViewModel(directoryInteraction, Strings.AddPeopleDialog_Search, user => IsInClassroom(user, currentMembers));
+            People = new PeopleMultiPickerViewModel(directoryInteraction, userPhotoStore, Strings.AddPeopleDialog_Search, user => IsInClassroom(user, currentMembers));
             People.SelectionChanged += People_SelectionChanged;
         }
 
