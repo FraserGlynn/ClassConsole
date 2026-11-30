@@ -168,8 +168,9 @@
                                 Command="{Binding RestartCommand}"
                                 IsVisible="{Binding ShowRestartButton}" />
                         <HyperlinkButton Theme="{StaticResource TextButton}"
-                                         Content="{x:Static resources:Strings.Updates_ReleaseNotes}"
-                                         NavigateUri="{Binding ReleaseNotesUri}" />
+                                         Content="{x:Static resources:Strings.Updates_ViewOnGitHub}"
+                                         NavigateUri="{Binding ReleaseNotesUri}"
+                                         IsVisible="{Binding ShowGitHubButton}" />
                     </StackPanel>
 
                     <CheckBox Theme="{StaticResource M3CheckBox}"

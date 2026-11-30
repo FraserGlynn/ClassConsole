@@ -783,9 +783,6 @@ In the Google Admin console, add them to the service account's domain-wide deleg
   <data name="Updates_ReadyToRestart" xml:space="preserve">
     <value>Version {0} is ready. Restart ClassConsole to finish updating, or it'll be installed when you close it.</value>
   </data>
-  <data name="Updates_ReleaseNotes" xml:space="preserve">
-    <value>Release notes</value>
-  </data>
   <data name="Updates_RestartNow" xml:space="preserve">
     <value>Restart now</value>
   </data>
