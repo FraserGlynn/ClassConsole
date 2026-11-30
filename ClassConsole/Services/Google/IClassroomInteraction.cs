@@ -41,8 +41,7 @@ namespace ClassConsole.Services.Google
 
         /// <summary>
         /// Someone who isn't in the classroom with that role counts as done, and false is returned.
-        /// userId can be an email. Throws OwnershipTransferInProgressException if they're the previous owner
-        /// and Google hasn't finished moving the classroom to its new owner yet.
+        /// userId can be an email.
         /// </summary>
         Task<bool> RemoveMemberAsync(string classroomId, string userId, ClassroomRole role, CancellationToken cancellationToken);
 

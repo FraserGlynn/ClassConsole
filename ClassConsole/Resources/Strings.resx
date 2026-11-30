@@ -474,9 +474,6 @@ In the Google Admin console, add them to the service account's domain-wide deleg
   <data name="MemberError_CannotRemoveOwner" xml:space="preserve">
     <value>The owner can't be removed from their own classroom. Transfer ownership to someone else first.</value>
   </data>
-  <data name="MemberError_OwnershipTransferInProgress" xml:space="preserve">
-    <value>Google is still finishing the ownership transfer. Try removing them again in a few minutes.</value>
-  </data>
   <data name="MemberError_UserNotFound" xml:space="preserve">
     <value>Couldn't find {0}. Check they're in your organisation and their account hasn't been deleted.</value>
   </data>

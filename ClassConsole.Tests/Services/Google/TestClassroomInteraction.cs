@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace ClassConsole.Tests.Services.Google
 {
     /// <summary>
-    /// Answers with whatever is set on it, and counts the tries at removing someone.
+    /// Answers with whatever is set on it.
     /// </summary>
     public class TestClassroomInteraction : IClassroomInteraction
     {
@@ -23,10 +23,6 @@ namespace ClassConsole.Tests.Services.Google
 
         public bool MemberWasRemoved { get; set; } = true;
 
-        // How many tries at removing someone are refused because an ownership transfer isn't finished
-        public int TransferInProgressCount { get; set; }
-
-        public int RemoveMemberAttempts { get; private set; }
         public int SetOwnerCount { get; private set; }
 
         public bool CanConnect => true;
@@ -67,13 +63,6 @@ namespace ClassConsole.Tests.Services.Google
 
         public Task<bool> RemoveMemberAsync(string classroomId, string userId, ClassroomRole role, CancellationToken cancellationToken)
         {
-            RemoveMemberAttempts++;
-
-            if (RemoveMemberAttempts <= TransferInProgressCount)
-            {
-                throw new OwnershipTransferInProgressException();
-            }
-
             return Task.FromResult(MemberWasRemoved);
         }
 
