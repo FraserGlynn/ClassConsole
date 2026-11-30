@@ -34,7 +34,10 @@ namespace ClassConsole.ViewModels
             return string.Format(Strings.Count_People, count);
         }
 
-                public static string Date(DateTimeOffset? date)
+        /// <summary>
+        /// The date in the computer's short date format, or an empty string when there's no date.
+        /// </summary>
+        public static string Date(DateTimeOffset? date)
         {
             if (date == null)
             {
