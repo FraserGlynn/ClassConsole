@@ -74,7 +74,7 @@ namespace ClassConsole.Services.Google
                     listRequest.PageSize = 1;
                     await listRequest.ExecuteAsync(cancellationToken);
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex) when (cancellationToken.IsCancellationRequested == false)
                 {
                     classroomProblem = GoogleErrors.ToClassConsoleException(ex, adminEmail, GoogleScopes.Classroom).Message;
                 }
@@ -88,7 +88,7 @@ namespace ClassConsole.Services.Google
                 {
                     await directoryService.Users.Get(adminEmail).ExecuteAsync(cancellationToken);
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex) when (cancellationToken.IsCancellationRequested == false)
                 {
                     directoryProblem = GoogleErrors.ToClassConsoleException(ex, adminEmail, GoogleScopes.Directory).Message;
                 }
@@ -213,6 +213,10 @@ namespace ClassConsole.Services.Google
             _directoryService = null;
         }
 
-        private record ConnectionDetails(string AdminEmail, string ServiceAccountEmail, string PrivateKey);
+        private record ConnectionDetails(string AdminEmail, string ServiceAccountEmail, string PrivateKey)
+        {
+            // Records print every property by default, which would put the private key in any log or message this ends up in
+            public override string ToString() => ServiceAccountEmail + " acting as " + AdminEmail;
+        }
     }
 }

@@ -1,3 +1,4 @@
+using Avalonia.Threading;
 using ClassConsole.Filtering;
 using ClassConsole.Models;
 using ClassConsole.Resources;
@@ -24,6 +25,9 @@ namespace ClassConsole.ViewModels
         private readonly DialogFactory _dialogFactory;
 
         private List<ClassroomModel> _selectedClassrooms = new();
+        private bool _hasAnyToArchive;
+        private bool _hasAnyToActivate;
+        private bool _isRefreshQueued;
 
         public bool HasSelection => _selectedClassrooms.Count > 0;
 
@@ -77,20 +81,37 @@ namespace ClassConsole.ViewModels
         [RelayCommand]
         private void ClearSelection() => _selectedClassroomsStore.Clear();
 
-        private bool CanArchive() => GetToArchive().Count > 0;
+        private bool CanArchive() => _hasAnyToArchive;
 
-        private bool CanActivate() => GetToActivate().Count > 0;
+        private bool CanActivate() => _hasAnyToActivate;
 
         // Classrooms already in the state are left out
         private List<ClassroomModel> GetToArchive() => _selectedClassrooms.Where(classroom => classroom.State != ClassroomState.Archived).ToList();
 
         private List<ClassroomModel> GetToActivate() => _selectedClassrooms.Where(classroom => classroom.State != ClassroomState.Active).ToList();
 
+        // A bulk action changes classrooms one after another, so this waits for a quiet moment and refreshes once
         private void Selection_Changed(object? sender, EventArgs e)
         {
+            if (_isRefreshQueued)
+            {
+                return;
+            }
+
+            _isRefreshQueued = true;
+            Dispatcher.UIThread.Post(Refresh, DispatcherPriority.Background);
+        }
+
+        private void Refresh()
+        {
+            _isRefreshQueued = false;
+
             _selectedClassrooms = _classroomsStore.Classrooms
                 .Where(classroom => _selectedClassroomsStore.IsSelected(classroom.Id) && _filterManager.Matches(classroom))
                 .ToList();
+
+            _hasAnyToArchive = _selectedClassrooms.Any(classroom => classroom.State != ClassroomState.Archived);
+            _hasAnyToActivate = _selectedClassrooms.Any(classroom => classroom.State != ClassroomState.Active);
 
             OnPropertyChanged(nameof(HasSelection));
             OnPropertyChanged(nameof(SelectedText));
