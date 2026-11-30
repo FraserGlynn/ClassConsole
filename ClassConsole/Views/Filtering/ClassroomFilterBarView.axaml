@@ -139,15 +139,19 @@
                             <ItemsControl ItemsSource="{Binding PersonSuggestions}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:PersonFilterSuggestionViewModel">
-                                        <Grid ColumnDefinitions="*,Auto,Auto" Margin="12,4,4,4">
-                                            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="12,4,4,4">
+                                            <controls:Avatar NameText="{Binding Name}"
+                                                             ColourKey="{Binding Email}"
+                                                             Photo="{Binding Photo}"
+                                                             VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0,12,0">
                                                 <TextBlock Classes="BodyLarge" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
                                                 <TextBlock Classes="BodySmall"
                                                            TextTrimming="CharacterEllipsis"
                                                            Foreground="{DynamicResource OnSurfaceVariantBrush}"
                                                            Text="{Binding Email}" />
                                             </StackPanel>
-                                            <Button Grid.Column="1"
+                                            <Button Grid.Column="2"
                                                     Name="AsTeacherButton"
                                                     Theme="{StaticResource TextButton}"
                                                     Classes.Highlighted="{Binding IsTeacherHighlighted}"
@@ -156,7 +160,7 @@
                                                     ToolTip.Tip="{x:Static resources:Strings.FilterBar_AsTeacherTip}"
                                                     Command="{Binding AddAsTeacherCommand}"
                                                     PointerEntered="Suggestion_PointerEntered" />
-                                            <Button Grid.Column="2"
+                                            <Button Grid.Column="3"
                                                     Name="AsStudentButton"
                                                     Theme="{StaticResource TextButton}"
                                                     Classes.Highlighted="{Binding IsStudentHighlighted}"
