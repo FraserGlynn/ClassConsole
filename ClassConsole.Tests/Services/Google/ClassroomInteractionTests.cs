@@ -268,14 +268,6 @@ namespace ClassConsole.Tests.Services.Google
         }
 
         [Fact]
-        public async Task RemoveMemberAsync_OwnershipTransferNotFinished_SaysSo()
-        {
-            _classroomClient.RemoveMemberException = TestGoogleExceptions.Create(HttpStatusCode.BadRequest, "@CannotRemoveCourseOwnerTransferIncomplete");
-
-            await Assert.ThrowsAsync<OwnershipTransferInProgressException>(() => _classroomInteraction.RemoveMemberAsync("1", "id", ClassroomRole.Teacher, CancellationToken));
-        }
-
-        [Fact]
         public async Task RemoveMemberAsync_TeacherRefused_SaysTheyAreTheOwner()
         {
             _classroomClient.RemoveMemberException = TestGoogleExceptions.Create(HttpStatusCode.BadRequest, "Precondition check failed.");

@@ -20,7 +20,7 @@ namespace ClassConsole.Tests.Stores
 
         public ClassroomsStoreTests()
         {
-            _classroomsStore = new ClassroomsStore(_classroomInteraction, new[] { TimeSpan.Zero, TimeSpan.Zero });
+            _classroomsStore = new ClassroomsStore(_classroomInteraction);
             _classroomsStore.ClassroomUpdated += (sender, e) => _updated.Add(e.Classroom);
             _classroomsStore.ClassroomRemoved += (sender, e) => _removed.Add(e.Classroom);
 
@@ -166,28 +166,6 @@ namespace ClassConsole.Tests.Stores
 
             Assert.Empty(_classroomsStore.Classrooms);
             Assert.Same(_classroom, Assert.Single(_removed));
-        }
-
-        [Fact]
-        public async Task RemoveMemberAsync_TransferNotFinished_TriesAgain()
-        {
-            await LoadAsync(ClassroomState.Active);
-            _classroomInteraction.TransferInProgressCount = 2;
-
-            await _classroomsStore.RemoveMemberAsync(_classroom, CreateMember("old-owner@school.org", ClassroomRole.Teacher), CancellationToken);
-
-            Assert.Equal(3, _classroomInteraction.RemoveMemberAttempts);
-            Assert.Equal(0, _classroom.TeacherCount);
-        }
-
-        [Fact]
-        public async Task RemoveMemberAsync_TransferNeverFinishes_GivesUp()
-        {
-            _classroomInteraction.TransferInProgressCount = 10;
-
-            await Assert.ThrowsAsync<OwnershipTransferInProgressException>(() => _classroomsStore.RemoveMemberAsync(_classroom, CreateMember("old-owner@school.org", ClassroomRole.Teacher), CancellationToken));
-
-            Assert.Equal(3, _classroomInteraction.RemoveMemberAttempts);
         }
 
         [Fact]
