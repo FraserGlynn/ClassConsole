@@ -47,10 +47,6 @@ export default function ReleaseHistory({releases}: Props): ReactNode {
     <Layout title="Releases" description="Every ClassConsole release, with its notes and downloads.">
       <main className="container margin-vert--xl">
         <Heading as="h1">Releases</Heading>
-        <p>
-          ClassConsole updates itself, so you only need these if you're installing it for the first time or want an
-          older version. The installer supports automatic updates; the portable version doesn't.
-        </p>
 
         {releases.length === 0 ? (
           <p>
