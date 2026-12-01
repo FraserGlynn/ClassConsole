@@ -28,14 +28,8 @@ on:
     types:
       - completed
 
-  # Release notes changed or a release removed by hand. GitHub doesn't send these for draft releases,
-  # so Release Drafter updating the next draft doesn't rebuild the site.
-  release:
-    types:
-      - edited
-      - deleted
-      - unpublished
-
+  # Run this by hand after editing or deleting a release, to update the releases page.
+  # A release trigger can't do it, as those runs are on the release's tag and Pages only deploys from main.
   workflow_dispatch:
 
 permissions:
