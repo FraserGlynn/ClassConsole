@@ -121,7 +121,7 @@
                 <StackPanel IsVisible="{Binding ShowConnectPrompt}"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
-                            MaxWidth="480"
+                            MaxWidth="540"
                             Spacing="12">
                     <Image Source="{StaticResource ClassConsoleLogo}"
                            Width="96" Height="96"
@@ -139,6 +139,10 @@
                             Margin="0,12,0,0"
                             Content="{x:Static resources:Strings.MainWindow_ConnectButton}"
                             Command="{Binding OpenSettingsCommand}" />
+                    <HyperlinkButton Theme="{StaticResource TextButton}"
+                                     HorizontalAlignment="Center"
+                                     Content="{x:Static resources:Strings.MainWindow_SetupGuideButton}"
+                                     NavigateUri="https://classconsole.fraserglynn.co.uk/docs/setup" />
                 </StackPanel>
 
                 <!--
