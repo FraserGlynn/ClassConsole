@@ -1224,6 +1224,15 @@ namespace ClassConsole.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Setup guide.
+        /// </summary>
+        public static string MainWindow_SetupGuideButton {
+            get {
+                return ResourceManager.GetString("MainWindow_SetupGuideButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Connect ClassConsole to Google.
         /// </summary>
         public static string MainWindow_ConnectTitle {

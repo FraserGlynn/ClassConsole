@@ -444,6 +444,9 @@ In the Google Admin console, add them to the service account's domain-wide deleg
   <data name="MainWindow_ConnectButton" xml:space="preserve">
     <value>Connect to Google</value>
   </data>
+  <data name="MainWindow_SetupGuideButton" xml:space="preserve">
+    <value>Setup guide</value>
+  </data>
   <data name="MainWindow_ConnectTitle" xml:space="preserve">
     <value>Connect ClassConsole to Google</value>
   </data>
