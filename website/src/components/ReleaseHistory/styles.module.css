@@ -1,0 +1,52 @@
+.release {
+  margin-top: 2rem;
+  /* Wider at the sides so the # link (see .name) has room between it and the edge of the card */
+  padding: 1.5rem 2rem;
+  border-radius: var(--cc-radius);
+  background: var(--cc-surface-container);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.name {
+  position: relative;
+  margin: 0;
+}
+
+/* The # link to the release hangs in the card's padding, left of the name, rather than sitting between the name and the date */
+.name :global(.hash-link) {
+  position: absolute;
+  right: 100%;
+  padding: 0 0.3rem 0 0;
+}
+
+.date {
+  color: var(--cc-on-surface-variant);
+}
+
+.notes > :last-child {
+  margin-bottom: 0;
+}
+
+.noNotes {
+  color: var(--cc-on-surface-variant);
+  margin-bottom: 0;
+}
+
+.downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.size {
+  font-weight: normal;
+  opacity: 0.8;
+}

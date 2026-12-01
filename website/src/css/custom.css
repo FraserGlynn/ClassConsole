@@ -1,0 +1,98 @@
+/*
+ * Colours and font from the app, so the site looks like ClassConsole.
+ * The --cc-* colours are copied from ClassConsole/Styles/Tokens/Colours.axaml; update both together.
+ * The --ifm-color-primary shades are the primary colour mixed 10/15/30% towards black (dark) or white (light).
+ */
+
+@font-face {
+  font-family: 'Roboto';
+  src: url('/Fonts/Roboto-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Roboto';
+  src: url('/Fonts/Roboto-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Roboto';
+  src: url('/Fonts/Roboto-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --cc-surface: #f9f9ff;
+  --cc-surface-container-low: #f3f3fa;
+  --cc-surface-container: #ededf4;
+  --cc-on-surface: #191c20;
+  --cc-on-surface-variant: #44474e;
+  --cc-outline-variant: #c4c6d0;
+  --cc-radius: 12px;
+
+  --ifm-color-primary: #415f91;
+  --ifm-color-primary-dark: #3b5683;
+  --ifm-color-primary-darker: #37517b;
+  --ifm-color-primary-darkest: #2e4366;
+  --ifm-color-primary-light: #546f9c;
+  --ifm-color-primary-lighter: #5e77a2;
+  --ifm-color-primary-lightest: #7a8fb2;
+
+  --ifm-font-family-base: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ifm-heading-font-weight: 500;
+  --ifm-background-color: var(--cc-surface);
+  --ifm-font-color-base: var(--cc-on-surface);
+  --ifm-navbar-background-color: var(--cc-surface-container-low);
+  --ifm-footer-background-color: var(--cc-surface-container);
+  --ifm-toc-border-color: var(--cc-outline-variant);
+  --ifm-button-border-radius: 20px;
+  --ifm-code-font-size: 95%;
+}
+
+[data-theme='dark'] {
+  --cc-surface: #111318;
+  --cc-surface-container-low: #191c20;
+  --cc-surface-container: #1d2024;
+  --cc-on-surface: #e2e2e9;
+  --cc-on-surface-variant: #c4c6d0;
+  --cc-outline-variant: #44474e;
+
+  --ifm-color-primary: #aac7ff;
+  --ifm-color-primary-dark: #99b3e6;
+  --ifm-color-primary-darker: #91a9d9;
+  --ifm-color-primary-darkest: #778bb3;
+  --ifm-color-primary-light: #b3cdff;
+  --ifm-color-primary-lighter: #b7cfff;
+  --ifm-color-primary-lightest: #c4d8ff;
+}
+
+/* Text on primary buttons uses the app's "on primary" colour, which is dark in dark mode */
+[data-theme='dark'] .button--primary {
+  --ifm-button-color: #0a305f;
+}
+
+.navbar {
+  box-shadow: none;
+  border-bottom: 1px solid var(--cc-outline-variant);
+}
+
+.footer {
+  color: var(--cc-on-surface-variant);
+}
+
+/* Screenshots in the guide are mostly white, so a border stops them blending into the page */
+.markdown img {
+  display: block;
+  margin-top: 0.75rem;
+  border: 1px solid var(--cc-outline-variant);
+  border-radius: 8px;
+}
+
+.navbar-download {
+  font-weight: 500;
+  color: var(--ifm-color-primary);
+}
