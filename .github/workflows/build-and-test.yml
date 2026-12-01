@@ -1,11 +1,18 @@
 # Builds and tests every pull request, so a broken build is caught before it's merged.
+# Changes to the website alone are skipped, as website.yml builds those.
 name: Build and Test
 
 on:
   pull_request:
+    paths-ignore:
+      - website/**
+      - .github/workflows/website.yml
   push:
     branches:
       - main
+    paths-ignore:
+      - website/**
+      - .github/workflows/website.yml
 
 jobs:
   build:

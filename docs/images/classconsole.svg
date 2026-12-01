@@ -1,0 +1,13 @@
+<!-- ClassConsole logo, drawn from the same shapes as ClassConsole/Styles/Logo.axaml so the two stay matching -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Wooden frame -->
+  <path fill="#A0703F" d="M38,24 H218 A26,26 0 0 1 244,50 V206 A26,26 0 0 1 218,232 H38 A26,26 0 0 1 12,206 V50 A26,26 0 0 1 38,24 Z" />
+  <!-- Chalkboard -->
+  <path fill="#2B3133" d="M42,46 H214 A8,8 0 0 1 222,54 V188 A8,8 0 0 1 214,196 H42 A8,8 0 0 1 34,188 V54 A8,8 0 0 1 42,46 Z" />
+  <!-- Ledge -->
+  <path fill="#7A5032" d="M38,208 H218 A4,4 0 0 1 218,216 H38 A4,4 0 0 1 38,208 Z" />
+  <!-- Chalk -->
+  <path fill="#F1EDE3" d="M168.5,199 H193.5 A4.5,4.5 0 0 1 193.5,208 H168.5 A4.5,4.5 0 0 1 168.5,199 Z" />
+  <!-- Prompt >_ -->
+  <path fill="none" stroke="#F1EDE3" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" d="M64,76 L90,96 L64,116 M102,118 L134,118" />
+</svg>
