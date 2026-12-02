@@ -90,6 +90,7 @@ const config: Config = {
           items: [
             {label: 'Setup guide', to: '/docs/setup'},
             {label: 'Releases', to: '/releases'},
+            {label: 'Privacy policy', to: '/privacy'},
           ],
         },
         {
@@ -100,7 +101,7 @@ const config: Config = {
           ],
         },
       ],
-      copyright: 'ClassConsole is released under the MIT License. It isn\'t affiliated with or endorsed by Google. Google Classroom and Google Workspace are trademarks of Google LLC.',
+      copyright: '<br />Made by <a href="https://fraserglynn.co.uk">Fraser Glynn</a>.<br />ClassConsole is released under the MIT License. It isn\'t affiliated with or endorsed by Google.<br />Google Classroom and Google Workspace are trademarks of Google LLC.'
     },
   } satisfies Preset.ThemeConfig,
 };
