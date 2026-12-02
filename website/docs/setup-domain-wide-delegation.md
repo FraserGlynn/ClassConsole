@@ -5,7 +5,7 @@ title: 3. Allow domain-wide delegation
 
 # 3. Allow domain-wide delegation
 
-1. In the [Google Admin console](https://admin.google.com/), go to **Security → Access and data control > API controls > Manage domain-wide delegation**.
+1. In the [Google Admin console](https://admin.google.com/), go to **Security > Access and data control > API controls > Manage domain-wide delegation**.
 2. Click **Add new** and paste the client ID you copied in the last step.
 3. Add these scopes (comma-separated):
 

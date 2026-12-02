@@ -146,5 +146,29 @@ namespace ClassConsole.Tests.Services.Settings
             Assert.Equal(50, settingsService.Current.PageSize);
             Assert.Equal("{ not json", File.ReadAllText(_filePath + ".broken"));
         }
+
+        [Fact]
+        public void ClearSecrets_SavedKey_DeletesItFromTheStoreAndCurrent()
+        {
+            SettingsService settingsService = new(_secretStore, _filePath);
+            settingsService.Update(settings => settings.PrivateKey = PrivateKey);
+
+            settingsService.ClearSecrets();
+
+            Assert.Empty(_secretStore.Secrets);
+            Assert.Equal(string.Empty, settingsService.Current.PrivateKey);
+        }
+
+        [Fact]
+        public void ClearSecrets_NothingSaved_DoesNotRaiseSettingsChanged()
+        {
+            SettingsService settingsService = new(_secretStore, _filePath);
+            bool raised = false;
+            settingsService.SettingsChanged += (sender, e) => raised = true;
+
+            settingsService.ClearSecrets();
+
+            Assert.False(raised);
+        }
     }
 }

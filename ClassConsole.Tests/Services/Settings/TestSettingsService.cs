@@ -31,5 +31,11 @@ namespace ClassConsole.Tests.Services.Settings
             UpdateCount++;
             SettingsChanged?.Invoke(this, EventArgs.Empty);
         }
+
+        public void ClearSecrets()
+        {
+            _current.PrivateKey = string.Empty;
+            SettingsChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
 }
