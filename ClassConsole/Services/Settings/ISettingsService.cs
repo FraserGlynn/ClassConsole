@@ -18,5 +18,10 @@ namespace ClassConsole.Services.Settings
         /// Saves straight away, e.g. Update(settings => settings.PageSize = 100). If saving fails, Current is left as it was.
         /// </summary>
         void Update(Action<UserSettings> change);
+
+        /// <summary>
+        /// Deletes every secret from secure storage, e.g. the private key.
+        /// </summary>
+        void ClearSecrets();
     }
 }

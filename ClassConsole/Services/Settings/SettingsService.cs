@@ -70,6 +70,25 @@ namespace ClassConsole.Services.Settings
             SettingsChanged?.Invoke(this, EventArgs.Empty);
         }
 
+        public void ClearSecrets()
+        {
+            UserSettings updated = CreateCopy(_current);
+            foreach (PropertyInfo property in _secretProperties)
+            {
+                // Deleted even if Current has no value, in case the store has one Current couldn't read
+                _secretStore.Delete(property.Name);
+                property.SetValue(updated, string.Empty);
+            }
+
+            if (AreTheSame(updated, _current))
+            {
+                return;
+            }
+
+            _current = updated;
+            SettingsChanged?.Invoke(this, EventArgs.Empty);
+        }
+
         private static List<PropertyInfo> FindSecretProperties()
         {
             List<PropertyInfo> secretProperties = typeof(UserSettings).GetProperties()

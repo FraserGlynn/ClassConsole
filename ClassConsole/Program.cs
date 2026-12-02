@@ -1,4 +1,5 @@
 ﻿using Avalonia;
+using ClassConsole.Services.Settings;
 using ClassConsole.Styles;
 using Serilog;
 using System;
@@ -14,7 +15,13 @@ namespace ClassConsole
         public static void Main(string[] args)
         {
             // Has to be first, as when Velopack is installing or removing ClassConsole it does its work here and then exits
-            VelopackApp.Build().Run();
+            VelopackApp velopackApp = VelopackApp.Build();
+            if (OperatingSystem.IsWindows())
+            {
+                velopackApp.OnBeforeUninstallFastCallback(version => DeleteUserData());
+            }
+
+            velopackApp.Run();
 
             ConfigureLogging();
             Log.Information("ClassConsole {Version} starting", AppVersion.Full);
@@ -50,6 +57,28 @@ namespace ClassConsole
                 .WithDeveloperTools()
 #endif
                 .LogToTrace();
+        }
+
+        // Uninstalling only removes the app's own folder, so the settings and saved key would otherwise be left behind
+        private static void DeleteUserData()
+        {
+            try
+            {
+                if (OperatingSystem.IsWindows())
+                {
+                    SettingsService settingsService = new(new WindowsCredentialSecretStore());
+                    settingsService.ClearSecrets();
+                }
+
+                if (Directory.Exists(ApplicationPaths.SettingsFolder))
+                {
+                    Directory.Delete(ApplicationPaths.SettingsFolder, recursive: true);
+                }
+            }
+            catch (Exception)
+            {
+                // Uninstalling shouldn't fail because of this, and there's nowhere to report it
+            }
         }
 
         private static void ConfigureLogging()
